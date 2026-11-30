@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "nota": "Tramos del guion y su plano de cámara. Coordenadas en metros de la maqueta: [x este, altura, y sur], origen en la esquina noroeste (mapa-ampliado.json). Valores provisionales: los decide Astra. La fábrica de CV2 está en el origen antiguo [103, 22]; la muralla va de [207, 44] a [113, 117].",
+  "duracion": 180,
+  "tramos": [
+    {
+      "id": "tramo.llegada", "desde": 0, "hasta": 20,
+      "describe": "Diorama completo y descenso a la fábrica en marcha.",
+      "planos": [
+        { "id": "plano.diorama", "en": 0, "posicion": [200, 260, 330], "mira": [200, 0, 104], "fov": 30 },
+        { "id": "plano.fabrica", "en": 10, "posicion": [150, 28, 70], "mira": [170, 0, 50], "fov": 35 }
+      ]
+    },
+    {
+      "id": "tramo.tierra", "desde": 20, "hasta": 50,
+      "describe": "Orugas y arañas por el vado; disparan la torreta y el T1.",
+      "planos": [
+        { "id": "plano.muralla", "en": 20, "posicion": [190, 14, 95], "mira": [215, 0, 78], "fov": 40 },
+        { "id": "plano.vado", "en": 36, "posicion": [235, 6, 90], "mira": [215, 1, 78], "fov": 45 }
+      ]
+    },
+    {
+      "id": "tramo.cielo", "desde": 50, "hasta": 80,
+      "describe": "Enjambre de drones; explosiones aéreas y barrido del rayo.",
+      "planos": [
+        { "id": "plano.cielo", "en": 50, "posicion": [200, 4, 82], "mira": [230, 6, 78], "fov": 50 }
+      ]
+    },
+    {
+      "id": "tramo.asedio", "desde": 80, "hasta": 110,
+      "describe": "Los tanques bombardean la muralla; salen el VEH y la WHL.",
+      "planos": [
+        { "id": "plano.asedio", "en": 80, "posicion": [255, 22, 110], "mira": [210, 2, 80], "fov": 38 },
+        { "id": "plano.seguir-whl", "en": 96, "sigue": "unidad.whl", "distancia": 5, "altura": 1.5, "fov": 55 }
+      ]
+    },
+    {
+      "id": "tramo.climax", "desde": 110, "hasta": 150,
+      "describe": "Oleada final; la singularidad carga el piso y la devora.",
+      "planos": [
+        { "id": "plano.oleada", "en": 110, "posicion": [205, 18, 100], "mira": [235, 0, 78], "fov": 42 },
+        { "id": "plano.singularidad", "en": 124, "posicion": [228, 3, 88], "mira": [238, 2, 78], "fov": 35 }
+      ]
+    },
+    {
+      "id": "tramo.calma", "desde": 150, "hasta": 180,
+      "describe": "Humo y fuegos residuales; retirada al diorama.",
+      "planos": [
+        { "id": "plano.retirada", "en": 150, "posicion": [230, 60, 160], "mira": [215, 0, 80], "fov": 34 },
+        { "id": "plano.diorama-final", "en": 168, "posicion": [200, 260, 330], "mira": [200, 0, 104], "fov": 30 }
+      ]
+    }
+  ]
+}

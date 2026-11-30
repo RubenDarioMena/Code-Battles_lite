@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "nota": "Vocabulario de la demo. Las claves son los nombres que se usan en el código, en el panel y en el feedback. Valores provisionales: los ajusta Astra (dirección de arte). Claves nuevas: las añade Claude a petición.",
+  "terminos": {
+    "calidad.render": {
+      "valor": "alta",
+      "describe": "Preset de coste. «media» baja sombras, partículas y la lente de la singularidad.",
+      "opciones": [
+        "alta",
+        "media"
+      ]
+    },
+    "calidad.densidad-pixeles": {
+      "valor": 1.5,
+      "describe": "Tope de devicePixelRatio. 2 = Retina completa.",
+      "rango": [
+        1,
+        2
+      ]
+    },
+    "calidad.sombras.tamano": {
+      "valor": 2048,
+      "describe": "Resolución del mapa de sombras del sol.",
+      "unidad": "px",
+      "opciones": [
+        1024,
+        2048,
+        4096
+      ]
+    },
+    "ambiente.activo": {
+      "valor": "atardecer",
+      "describe": "Ambiente elegido. Cada uno redefine valores en «ambientes».",
+      "opciones": [
+        "atardecer",
+        "noche"
+      ]
+    },
+    "luz.sol.direccion": {
+      "valor": [
+        0.67,
+        1,
+        0.48
+      ],
+      "describe": "Dirección desde la que llega el sol (x este, y arriba, z sur)."
+    },
+    "luz.sol.color": {
+      "valor": "#FFD19E",
+      "describe": "Color del sol."
+    },
+    "luz.sol.intensidad": {
+      "valor": 3.05,
+      "describe": "Energía del sol.",
+      "rango": [
+        0,
+        8
+      ]
+    },
+    "luz.relleno.direccion": {
+      "valor": [
+        -0.7,
+        0.9,
+        -0.45
+      ],
+      "describe": "Dirección de la luz de relleno, sin sombras."
+    },
+    "luz.relleno.color": {
+      "valor": "#A3BFFF",
+      "describe": "Color del relleno: enfría las sombras."
+    },
+    "luz.relleno.intensidad": {
+      "valor": 0.86,
+      "describe": "Energía del relleno.",
+      "rango": [
+        0,
+        4
+      ]
+    },
+    "luz.exposicion": {
+      "valor": 1.0,
+      "describe": "Exposición del tonemapping.",
+      "rango": [
+        0.2,
+        3
+      ]
+    },
+    "cielo.fondo": {
+      "valor": "#14181F",
+      "describe": "Color del fondo alrededor del diorama."
+    },
+    "cielo.niebla.densidad": {
+      "valor": 0.0015,
+      "describe": "Niebla de distancia; 0 la apaga.",
+      "rango": [
+        0,
+        0.01
+      ]
+    },
+    "material.papel.grano": {
+      "valor": 0.35,
+      "describe": "Fuerza del relieve de fibra en la maqueta.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "material.papel.borde": {
+      "valor": 0.6,
+      "describe": "Brillo del alma blanca en los bordes rasgados.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "material.miniatura.rugosidad": {
+      "valor": 0.0,
+      "describe": "Suma a la rugosidad de las unidades (miniaturas pintadas).",
+      "rango": [
+        -0.3,
+        0.3
+      ]
+    },
+    "sombra.contacto.intensidad": {
+      "valor": 0.55,
+      "describe": "Oscuridad de la sombra de contacto bajo cada unidad.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "sombra.ao.intensidad": {
+      "valor": 0.5,
+      "describe": "Oclusión ambiental en pantalla.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "maqueta.canto.color": {
+      "valor": "#5B4630",
+      "describe": "Color del canto (corte lateral) de la maqueta."
+    },
+    "maqueta.canto.grosor": {
+      "valor": 6,
+      "describe": "Profundidad visible del canto.",
+      "unidad": "m",
+      "rango": [
+        1,
+        20
+      ]
+    },
+    "maqueta.decorado.densidad": {
+      "valor": 1.0,
+      "describe": "Fracción de las 1296 colocaciones del kit que se dibujan.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "maqueta.decorado.viento": {
+      "valor": 0.2,
+      "describe": "Balanceo de pinos y espigas.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "fabrica.velocidad": {
+      "valor": 1.0,
+      "describe": "Velocidad del bucle de la fábrica respecto al guion.",
+      "rango": [
+        0.25,
+        3
+      ]
+    },
+    "fabrica.luces.intensidad": {
+      "valor": 1.0,
+      "describe": "Brillo de las luces de estado de las máquinas.",
+      "rango": [
+        0,
+        3
+      ]
+    },
+    "bando.defensa.color": {
+      "valor": "#2E8C93",
+      "describe": "Color de rol de las unidades propias."
+    },
+    "bando.ataque.color": {
+      "valor": "#D35C38",
+      "describe": "Color de rol de los atacantes (Astra lo decide)."
+    },
+    "unidad.arana.velocidad": {
+      "valor": 0.9,
+      "describe": "Velocidad de marcha de la araña.",
+      "unidad": "m/s",
+      "rango": [
+        0.2,
+        3
+      ]
+    },
+    "unidad.oruga.velocidad": {
+      "valor": 0.8,
+      "describe": "Velocidad de la oruga.",
+      "unidad": "m/s",
+      "rango": [
+        0.2,
+        3
+      ]
+    },
+    "unidad.dron.velocidad": {
+      "valor": 2.0,
+      "describe": "Velocidad del dron.",
+      "unidad": "m/s",
+      "rango": [
+        0.5,
+        5
+      ]
+    },
+    "unidad.dron.altura": {
+      "valor": 2.5,
+      "describe": "Altura de vuelo del dron.",
+      "unidad": "m",
+      "rango": [
+        1,
+        8
+      ]
+    },
+    "unidad.tanque.alcance": {
+      "valor": 40,
+      "describe": "Distancia desde la que el tanque bombardea la muralla.",
+      "unidad": "m",
+      "rango": [
+        15,
+        80
+      ]
+    },
+    "unidad.veh.velocidad": {
+      "valor": 1.6,
+      "describe": "Velocidad del VEH al salir por la puerta.",
+      "unidad": "m/s",
+      "rango": [
+        0.5,
+        4
+      ]
+    },
+    "unidad.whl.velocidad": {
+      "valor": 3.0,
+      "describe": "Velocidad de la rueda kamikaze.",
+      "unidad": "m/s",
+      "rango": [
+        1,
+        6
+      ]
+    },
+    "unidad.torreta.cadencia": {
+      "valor": 1.0,
+      "describe": "Disparos por segundo de torreta y T1.",
+      "unidad": "1/s",
+      "rango": [
+        0.2,
+        4
+      ]
+    },
+    "unidad.chips.escala": {
+      "valor": 1.0,
+      "describe": "Tamaño de las etiquetas flotantes.",
+      "rango": [
+        0.5,
+        2
+      ]
+    },
+    "vfx.estela.longitud": {
+      "valor": 1.0,
+      "describe": "Longitud de la estela de los cohetes.",
+      "rango": [
+        0.2,
+        3
+      ]
+    },
+    "vfx.explosion-tierra.escala": {
+      "valor": 1.0,
+      "describe": "Tamaño del flipbook de explosión en tierra.",
+      "rango": [
+        0.3,
+        3
+      ]
+    },
+    "vfx.explosion-aerea.escala": {
+      "valor": 1.0,
+      "describe": "Tamaño del flipbook de explosión aérea.",
+      "rango": [
+        0.3,
+        3
+      ]
+    },
+    "vfx.incendio.duracion": {
+      "valor": 12,
+      "describe": "Lo que arde un incendio antes de quedar en humo.",
+      "unidad": "s",
+      "rango": [
+        2,
+        60
+      ]
+    },
+    "vfx.humo.opacidad": {
+      "valor": 0.7,
+      "describe": "Opacidad del humo residual.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "vfx.destello.intensidad": {
+      "valor": 1.0,
+      "describe": "Fuerza del destello de cada impacto.",
+      "rango": [
+        0,
+        3
+      ]
+    },
+    "vfx.destello.luz-alcance": {
+      "valor": 6,
+      "describe": "Radio de la luz breve que deja una explosión en el entorno.",
+      "unidad": "m",
+      "rango": [
+        0,
+        20
+      ]
+    },
+    "vfx.chispas.cantidad": {
+      "valor": 1.0,
+      "describe": "Multiplicador de chispas.",
+      "rango": [
+        0,
+        3
+      ]
+    },
+    "vfx.onda.radio": {
+      "valor": 1.0,
+      "describe": "Radio de la onda expansiva.",
+      "rango": [
+        0,
+        3
+      ]
+    },
+    "vfx.quemadura.duracion": {
+      "valor": 60,
+      "describe": "Lo que dura una quemadura en suelo o muralla.",
+      "unidad": "s",
+      "rango": [
+        5,
+        300
+      ]
+    },
+    "vfx.rayo.color": {
+      "valor": "#7FE8FF",
+      "describe": "Color del núcleo del rayo láser."
+    },
+    "vfx.rayo.grosor": {
+      "valor": 0.08,
+      "describe": "Grosor del rayo.",
+      "unidad": "m",
+      "rango": [
+        0.02,
+        0.4
+      ]
+    },
+    "vfx.rayo.serpenteo": {
+      "valor": 0.5,
+      "describe": "Cuánto ondula el rayo.",
+      "rango": [
+        0,
+        1
+      ]
+    },
+    "vfx.singularidad.radio-final": {
+      "valor": 1.4,
+      "describe": "Radio del disco justo antes de colapsar.",
+      "unidad": "casillas",
+      "rango": [
+        0.5,
+        4
+      ]
+    },
+    "vfx.singularidad.color-disco": {
+      "valor": "#0B1030",
+      "describe": "Color del disco (azul casi negro)."
+    },
+    "vfx.singularidad.color-borde": {
+      "valor": "#9B5CFF",
+      "describe": "Resplandor morado del borde interior."
+    },
+    "vfx.singularidad.lente": {
+      "valor": 1.0,
+      "describe": "Fuerza de la distorsión del espacio.",
+      "rango": [
+        0,
+        2
+      ]
+    },
+    "destruccion.piezas.impulso": {
+      "valor": 1.0,
+      "describe": "Fuerza con la que salen despedidas las piezas.",
+      "rango": [
+        0,
+        3
+      ]
+    },
+    "destruccion.piezas.vida": {
+      "valor": 8,
+      "describe": "Lo que tardan los restos en hundirse.",
+      "unidad": "s",
+      "rango": [
+        1,
+        60
+      ]
+    },
+    "camara.fov": {
+      "valor": 30,
+      "describe": "Campo de visión vertical por defecto.",
+      "unidad": "°",
+      "rango": [
+        15,
+        70
+      ]
+    },
+    "camara.transicion.duracion": {
+      "valor": 1.6,
+      "describe": "Duración de un travelling entre planos.",
+      "unidad": "s",
+      "rango": [
+        0,
+        6
+      ]
+    },
+    "camara.libre.sensibilidad": {
+      "valor": 1.0,
+      "describe": "Velocidad de giro y zoom en cámara libre.",
+      "rango": [
+        0.2,
+        3
+      ]
+    },
+    "guion.velocidad": {
+      "valor": 1.0,
+      "describe": "Velocidad de todo el guion.",
+      "rango": [
+        0.25,
+        4
+      ]
+    },
+    "guion.bucle": {
+      "valor": true,
+      "describe": "Al terminar, vuelve a empezar."
+    },
+    "interfaz.titulo": {
+      "valor": "Code Battle · Maqueta",
+      "describe": "Nombre en la cabecera."
+    },
+    "interfaz.papel.color": {
+      "valor": "#F3EEE4",
+      "describe": "Color de la cartulina de la interfaz."
+    },
+    "interfaz.tinta.color": {
+      "valor": "#26272B",
+      "describe": "Color del texto y los trazos de la interfaz."
+    }
+  },
+  "ambientes": {
+    "atardecer": {},
+    "noche": {
+      "luz.sol.color": "#8FA8FF",
+      "luz.sol.intensidad": 0.5,
+      "luz.relleno.color": "#3A4C80",
+      "luz.relleno.intensidad": 0.35,
+      "luz.exposicion": 1.2,
+      "cielo.fondo": "#07090D",
+      "fabrica.luces.intensidad": 2.2,
+      "vfx.destello.luz-alcance": 10
+    }
+  }
+}

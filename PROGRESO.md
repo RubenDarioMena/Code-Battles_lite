@@ -1,3 +1,13 @@
+## Demo técnica «Code Battle · Maqueta» · Porción 0 · 30 de noviembre de 2026
+
+Grill con el autor para acotar los intentos de 3D (campaign-nivel-1 y Campaign-V2) a una demo técnica: una batalla con guion sobre la maqueta papercraft entera, con todos los modelos finales y todos los VFX. No cambia Campaign-V2.
+
+- **Plan y decisiones:** `docs/demo-tecnica/PLAN.md` (31 decisiones del grill, reparto de modelos, guion de 6 tramos, porciones 0–7 con 4 puntos de revisión y 8 criterios de aceptación).
+- **Brief de Astra:** `docs/demo-tecnica/BRIEF-ASTRA.md`. Astra hace todo lo de Blender (GLB de transporte, araña y WHL; oruga, dron y tanque a distancia nuevos; flipbooks de artillería) y la dirección de arte a través del Vocabulario.
+- **Vocabulario:** `Prototypes/Demo-Tecnica/parametros.json` (62 términos y los ambientes atardecer y noche) y `planos.json` (tramos y planos de cámara). Valores provisionales.
+- **Verificado:** los dos JSON se validan con `python3 -m json.tool`. No hay código todavía.
+- **Pendiente:** porción 1 (escena fija) y el encargo a Astra.
+
 ## Campaign-V2 · Hallazgos medios del QA · 27 de noviembre de 2026
 
 Segunda tanda de los dos informes del 26-nov (`docs/qa/campaign-v2-*-2026-11-26/`), tras C1, A1 y A2.
