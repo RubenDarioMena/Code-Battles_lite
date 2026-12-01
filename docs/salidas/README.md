@@ -8,3 +8,4 @@ Nombre: `AAAA-MM-DD-tema.html`. Añade una línea por archivo, la más reciente 
 
 | Fecha | Archivo | Para qué |
 | --- | --- | --- |
+| 2026-11-30 | [2026-11-30-demo-tecnica-glosario.html](2026-11-30-demo-tecnica-glosario.html) | Glosario del Vocabulario de la demo técnica (términos, ambientes y guion). Se regenera con `node scripts/glosario-demo-tecnica.mjs`. |

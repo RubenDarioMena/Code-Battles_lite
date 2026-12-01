@@ -35,25 +35,34 @@ export function puertasDelMarco(marco) {
 }
 
 /** @param {any} estado la vista común (escena = mundo de la planta, selección) @param {any} deps */
-export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, reglas: C, radioDe, origen = [103, 22], puertas = [] }) {
+export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, reglas: C, radioDe, origen = [103, 22], puertas = [], montarEn, altoLosa = .12 }) {
   if (typeof THREE === 'undefined') return null;
-  const canvas = $('c3d');
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { return null; }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  const [ox, oy] = origen;
-  const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(38, 1, .1, 500);
-  const hemi = new THREE.HemisphereLight(0xfff5da, 0x898175, 1.9), sol = new THREE.DirectionalLight(0xffeed6, 2.3);
-  sol.position.set(-20, 45, 18);
+  const [ox, oy] = montarEn ? [0, 0] : origen;
   const FONDO = 0xd8cdb5, FONDO_BATALLA = 0x09131a;
-  escena.background = new THREE.Color(FONDO);
-  escena.fog = new THREE.Fog(escena.background, 30, 60);
+  let canvas, renderer, escena, camara, paisaje;
+  if (!montarEn) {
+    canvas = $('c3d');
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { return null; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    escena = new THREE.Scene();
+    camara = new THREE.PerspectiveCamera(38, 1, .1, 500);
+    const hemi = new THREE.HemisphereLight(0xfff5da, 0x898175, 1.9), sol = new THREE.DirectionalLight(0xffeed6, 2.3);
+    sol.position.set(-20, 45, 18);
+    escena.background = new THREE.Color(FONDO);
+    escena.fog = new THREE.Fog(escena.background, 30, 60);
+    escena.add(hemi, sol);
+  }
   const planta = new THREE.Group(), fijo = new THREE.Group(), movil = new THREE.Group();
   planta.position.set(ox, 0, oy);
   planta.add(fijo, movil);
-  escena.add(hemi, sol, planta);
-  const paisaje = crearPaisaje(THREE, escena, renderer, cargarGLTFLoader);
-  paisaje.montarMuralla(puertas);
+  (montarEn ?? escena).add(planta);
+  if (!montarEn) {
+    paisaje = crearPaisaje(THREE, escena, renderer, cargarGLTFLoader);
+    paisaje.montarMuralla(puertas);
+  }
+  const marcar = (objeto, tipo) => {
+    if (montarEn) objeto.traverse(nodo => { nodo.userData.vocabulario = `fabrica.${tipo}`; });
+  };
 
   // ---------- Materiales: uno por color, con su contorno ----------
   const mats = new Map(), geos = new Set(), texturas = new Set();
@@ -116,7 +125,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
     pintar(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.anisotropy = Math.min(8, renderer?.capabilities.getMaxAnisotropy() ?? 1);
     texturas.add(t);
     return t;
   }
@@ -176,11 +185,16 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
   const bordeLosa = new THREE.LineSegments(geo(new THREE.EdgesGeometry(losa.geometry)), tinta);
   bordeLosa.raycast = () => {};
   losa.add(bordeLosa);
-  escena.add(losa);
+  if (montarEn) {
+    planta.add(losa);
+    losa.scale.y = Math.max(.4, altoLosa + .3);
+    losa.position.set(L.x0 + anchoL / 2, altoLosa - losa.scale.y / 2, L.y0 + fondoL / 2);
+    fijo.position.y = movil.position.y = altoLosa;
+  } else escena.add(losa);
   // La losa se apoya en lo más alto del relieve bajo ella y baja como un zócalo hasta lo más hondo.
   let alto = 0, revision = -1;
   function asentar() {
-    if (revision === paisaje.revisionRelieve) return false;
+    if (!paisaje || revision === paisaje.revisionRelieve) return false;
     revision = paisaje.revisionRelieve;
     let max = -Infinity, min = Infinity;
     for (let x = L.x0; x <= L.x1; x += 1.5) for (let y = L.y0; y <= L.y1; y += 1.5) {
@@ -415,6 +429,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
       const o = C.esMaquina(e) ? maquinaObj(e) : C.esRobot(e) ? robotObj(e) : otroObj(e);
       if (!o) continue;
       o.grupo.userData.id = e.id;
+      marcar(o.grupo, C.esRobot(e) ? `robot.${e.id.toLowerCase()}` : e.clase);
       (C.esRobot(e) ? movil : fijo).add(o.grupo);
       objetos.set(e.id, o);
     }
@@ -426,6 +441,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
       r.rotation.x = Math.PI / 2; r.position.y = .34; camion.add(r);
     }
     camion.visible = false; camion.traverse(x => { x.raycast = () => {}; });
+    marcar(camion, 'camion');
     movil.add(camion);
   }
 
@@ -551,6 +567,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
         const g = new THREE.Group();
         g.add(caja(1.25, .08, 1.25, PALETA.madera[0], 0, .06, 0), caja(1.25, .06, .16, PALETA.madera[2], 0, 0, .45), caja(1.25, .06, .16, PALETA.madera[2], 0, 0, -.45));
         o = { grupo: g, firma: null, piezas: piezas(g, C.TARIMA_CAP, i => [-.42 + (i % 4) * .28, .14, -.34 + Math.floor(i / 4) * .34]) };
+        marcar(g, 'tarima');
         movil.add(g); tarimas.set(ta.id, o);
       }
       const en = m.porId[ta.en];
@@ -583,6 +600,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
         gg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(30), 3));
         const estela = new THREE.Line(gg, especiales.estela);
         estela.frustumCulled = false; o = { bola, estela }; misiles.set(mi.id, o); movil.add(bola, estela);
+        marcar(bola, 'misil'); marcar(estela, 'misil');
       }
       o.bola.position.set(...posMisil(mi, t));
       const arr = o.estela.geometry.attributes.position.array;
@@ -594,7 +612,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
     for (const x of m.explosiones) {
       const k = `${x.t0}|${x.x}|${x.y}`; vistos.add(k);
       let o = efectos.get(k);
-      if (!o) { o = new THREE.Mesh(geo(new THREE.SphereGeometry(1, 14, 10)), especiales.explosion.clone()); efectos.set(k, o); movil.add(o); }
+      if (!o) { o = new THREE.Mesh(geo(new THREE.SphereGeometry(1, 14, 10)), especiales.explosion.clone()); efectos.set(k, o); movil.add(o); marcar(o, 'explosion'); }
       const u = Math.min(1, (t - x.t0) / .4);
       o.position.set(x.x, x.z + .3, x.y); o.scale.setScalar(2.2 * (.25 + .75 * Math.min(1, u * 1.4)));
       o.material.opacity = .45 * (1 - Math.max(0, (t - x.t0 - .25) / .5));
@@ -609,6 +627,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
         const r = radioDe(e);
         a = new THREE.Mesh(geo(new THREE.RingGeometry(r - .07, r + .07, 64)), especiales.sel);
         a.rotation.x = -Math.PI / 2; a.raycast = () => {}; movil.add(a); aros.set(id, a);
+        marcar(a, 'seleccion');
       }
       a.position.set(e.cx, .06, e.cy);
     }
@@ -621,9 +640,23 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
       if (!a) {
         a = new THREE.Mesh(geo(new THREE.RingGeometry(e.alcance - .05, e.alcance + .05, 72)), especiales.alcance);
         a.rotation.x = -Math.PI / 2; a.raycast = () => {}; movil.add(a); alcances.set(e.id, a);
+        marcar(a, 'alcance');
       }
       a.position.set(e.base.x, .05, e.base.y); a.visible = true;
     }
+  }
+
+  function liberar(raiz) {
+    for (const t of texturas) t.dispose();
+    liberarEscena(raiz, renderer, [...mats.values(), ...geos, tinta, ...Object.values(especiales), ...Object.values(luces), ...Object.values(MT), ...veladas.values(),
+      ...Object.values(fantasmaMat), ...Object.values(fantasmaTinta)]);
+  }
+  if (montarEn) {
+    marcar(planta, 'planta');
+    marcar(losa, 'losa');
+    /** Brillo de los pilotos de estado (1 = color de la paleta; más, para la noche con mapeo de tonos). */
+    const intensidadLuces = k => { for (const [c, m] of Object.entries(luces)) if (c !== 'off') m.color.setHex(LUZ[c]).multiplyScalar(Math.max(0, k)); };
+    return { construir, actualizar, planta, intensidadLuces, destruir() { planta.removeFromParent(); liberar(planta); } };
   }
 
   // ---------- Cámara: la de las Batallas de V2, encuadrando la losa ----------
@@ -687,9 +720,7 @@ export function crearFabricaCV2(estado, { THREE, cargarGLTFLoader, $, mapa, regl
     camara: () => control.camara(),
     destruir() {
       control.destruir(); paisaje.destruir();
-      for (const t of texturas) t.dispose();
-      liberarEscena(escena, renderer, [...mats.values(), ...geos, tinta, ...Object.values(especiales), ...Object.values(luces), ...Object.values(MT), ...veladas.values(),
-        ...Object.values(fantasmaMat), ...Object.values(fantasmaTinta)]);
+      liberar(escena);
     },
   };
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nota": "Vocabulario de la demo. Las claves son los nombres que se usan en el código, en el panel y en el feedback. Valores provisionales: los ajusta Astra (dirección de arte). Claves nuevas: las añade Claude a petición.",
+  "nota": "Primera pasada de dirección de arte. Las claves planas se resuelven sobre el ambiente elegido antes de aplicarlas al montaje.",
   "terminos": {
     "calidad.render": {
       "valor": "alta",
@@ -38,18 +38,18 @@
     },
     "luz.sol.direccion": {
       "valor": [
-        0.67,
-        1,
-        0.48
+        -0.94,
+        0.85,
+        0.57
       ],
       "describe": "Dirección desde la que llega el sol (x este, y arriba, z sur)."
     },
     "luz.sol.color": {
-      "valor": "#FFD19E",
+      "valor": "#FFD1A3",
       "describe": "Color del sol."
     },
     "luz.sol.intensidad": {
-      "valor": 3.05,
+      "valor": 2.75,
       "describe": "Energía del sol.",
       "rango": [
         0,
@@ -58,18 +58,18 @@
     },
     "luz.relleno.direccion": {
       "valor": [
-        -0.7,
-        0.9,
-        -0.45
+        0.68,
+        1,
+        -0.4
       ],
       "describe": "Dirección de la luz de relleno, sin sombras."
     },
     "luz.relleno.color": {
-      "valor": "#A3BFFF",
+      "valor": "#C2D5F0",
       "describe": "Color del relleno: enfría las sombras."
     },
     "luz.relleno.intensidad": {
-      "valor": 0.86,
+      "valor": 1.05,
       "describe": "Energía del relleno.",
       "rango": [
         0,
@@ -85,11 +85,11 @@
       ]
     },
     "cielo.fondo": {
-      "valor": "#14181F",
+      "valor": "#242833",
       "describe": "Color del fondo alrededor del diorama."
     },
     "cielo.niebla.densidad": {
-      "valor": 0.0015,
+      "valor": 0.00065,
       "describe": "Niebla de distancia; 0 la apaga.",
       "rango": [
         0,
@@ -97,7 +97,7 @@
       ]
     },
     "material.papel.grano": {
-      "valor": 0.35,
+      "valor": 0.29,
       "describe": "Fuerza del relieve de fibra en la maqueta.",
       "rango": [
         0,
@@ -113,7 +113,7 @@
       ]
     },
     "material.miniatura.rugosidad": {
-      "valor": 0.0,
+      "valor": 0.07,
       "describe": "Suma a la rugosidad de las unidades (miniaturas pintadas).",
       "rango": [
         -0.3,
@@ -121,7 +121,7 @@
       ]
     },
     "sombra.contacto.intensidad": {
-      "valor": 0.55,
+      "valor": 0.82,
       "describe": "Oscuridad de la sombra de contacto bajo cada unidad.",
       "rango": [
         0,
@@ -137,11 +137,11 @@
       ]
     },
     "maqueta.canto.color": {
-      "valor": "#5B4630",
+      "valor": "#976B49",
       "describe": "Color del canto (corte lateral) de la maqueta."
     },
     "maqueta.canto.grosor": {
-      "valor": 6,
+      "valor": 5.2,
       "describe": "Profundidad visible del canto.",
       "unidad": "m",
       "rango": [
@@ -158,7 +158,7 @@
       ]
     },
     "maqueta.decorado.viento": {
-      "valor": 0.2,
+      "valor": 0.28,
       "describe": "Balanceo de pinos y espigas.",
       "rango": [
         0,
@@ -182,12 +182,12 @@
       ]
     },
     "bando.defensa.color": {
-      "valor": "#2E8C93",
+      "valor": "#247E88",
       "describe": "Color de rol de las unidades propias."
     },
     "bando.ataque.color": {
-      "valor": "#D35C38",
-      "describe": "Color de rol de los atacantes (Astra lo decide)."
+      "valor": "#BC4635",
+      "describe": "Laca bermellón de las unidades de ataque."
     },
     "unidad.arana.velocidad": {
       "valor": 0.9,
@@ -270,7 +270,7 @@
       ]
     },
     "vfx.estela.longitud": {
-      "valor": 1.0,
+      "valor": 0.84,
       "describe": "Longitud de la estela de los cohetes.",
       "rango": [
         0.2,
@@ -278,7 +278,7 @@
       ]
     },
     "vfx.explosion-tierra.escala": {
-      "valor": 1.0,
+      "valor": 0.88,
       "describe": "Tamaño del flipbook de explosión en tierra.",
       "rango": [
         0.3,
@@ -286,7 +286,7 @@
       ]
     },
     "vfx.explosion-aerea.escala": {
-      "valor": 1.0,
+      "valor": 0.72,
       "describe": "Tamaño del flipbook de explosión aérea.",
       "rango": [
         0.3,
@@ -294,7 +294,7 @@
       ]
     },
     "vfx.incendio.duracion": {
-      "valor": 12,
+      "valor": 15,
       "describe": "Lo que arde un incendio antes de quedar en humo.",
       "unidad": "s",
       "rango": [
@@ -303,7 +303,7 @@
       ]
     },
     "vfx.humo.opacidad": {
-      "valor": 0.7,
+      "valor": 0.4,
       "describe": "Opacidad del humo residual.",
       "rango": [
         0,
@@ -311,7 +311,7 @@
       ]
     },
     "vfx.destello.intensidad": {
-      "valor": 1.0,
+      "valor": 1.18,
       "describe": "Fuerza del destello de cada impacto.",
       "rango": [
         0,
@@ -353,11 +353,11 @@
       ]
     },
     "vfx.rayo.color": {
-      "valor": "#7FE8FF",
+      "valor": "#FFF0B6",
       "describe": "Color del núcleo del rayo láser."
     },
     "vfx.rayo.grosor": {
-      "valor": 0.08,
+      "valor": 0.064,
       "describe": "Grosor del rayo.",
       "unidad": "m",
       "rango": [
@@ -365,8 +365,12 @@
         0.4
       ]
     },
+    "vfx.rayo.color-vaina": {
+      "valor": "#FF7230",
+      "describe": "Naranja de la vaina alrededor del núcleo (pedido por Astra)."
+    },
     "vfx.rayo.serpenteo": {
-      "valor": 0.5,
+      "valor": 0.32,
       "describe": "Cuánto ondula el rayo.",
       "rango": [
         0,
@@ -383,15 +387,15 @@
       ]
     },
     "vfx.singularidad.color-disco": {
-      "valor": "#0B1030",
+      "valor": "#090F26",
       "describe": "Color del disco (azul casi negro)."
     },
     "vfx.singularidad.color-borde": {
-      "valor": "#9B5CFF",
+      "valor": "#CB54FF",
       "describe": "Resplandor morado del borde interior."
     },
     "vfx.singularidad.lente": {
-      "valor": 1.0,
+      "valor": 1.06,
       "describe": "Fuerza de la distorsión del espacio.",
       "rango": [
         0,
@@ -469,14 +473,19 @@
   "ambientes": {
     "atardecer": {},
     "noche": {
-      "luz.sol.color": "#8FA8FF",
-      "luz.sol.intensidad": 0.5,
-      "luz.relleno.color": "#3A4C80",
-      "luz.relleno.intensidad": 0.35,
-      "luz.exposicion": 1.2,
-      "cielo.fondo": "#07090D",
+      "luz.sol.color": "#ADCEFA",
+      "luz.sol.intensidad": 0.92,
+      "luz.relleno.color": "#949CC8",
+      "luz.relleno.intensidad": 0.58,
+      "luz.exposicion": 1.26,
+      "cielo.fondo": "#101522",
       "fabrica.luces.intensidad": 2.2,
-      "vfx.destello.luz-alcance": 10
+      "luz.sol.direccion": [
+        -0.76,
+        1,
+        0.33
+      ],
+      "cielo.niebla.densidad": 0.00087
     }
   }
 }

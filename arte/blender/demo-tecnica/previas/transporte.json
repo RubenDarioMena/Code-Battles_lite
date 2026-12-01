@@ -1,0 +1,17 @@
+{
+  "triangulos": 7198,
+  "pivotes": [
+    "RobotTransporte",
+    "carga",
+    "codo",
+    "cuerpo",
+    "dedo_d",
+    "dedo_i",
+    "hombro",
+    "muneca",
+    "torreta"
+  ],
+  "clips": [
+    "ciclo"
+  ]
+}

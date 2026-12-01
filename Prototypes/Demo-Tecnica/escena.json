@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "nota": "Rutas relativas a Prototypes/Demo-Tecnica/. Posiciones x este, y sur en metros; giro en radianes como colocaciones.json (Three usa -giro). El frente local de las unidades es -Z. La muralla reutiliza las colocaciones lienzo y torre en orden de archivo; ajustes por índice dentro de cada tipo. El ancho de tramo sigue el original salvo largo explícito. La reserva local [xmin, ymin, xmax, ymax] deja limpia la losa de la fábrica H6. La altura de vuelo se suma al terreno.",
+  "terreno": {
+    "metros": [400, 208], "filas": 4, "columnas": 4,
+    "directorio": "../../arte/blender/papercraft/glb/mapa/",
+    "canto": {"techo": -0.5, "base": -3.5, "material": "maqueta.canto.color", "grosor": "maqueta.canto.grosor"},
+    "fondo": "cielo.fondo"
+  },
+  "kit": {
+    "colocaciones": "../../arte/blender/papercraft/colocaciones.json",
+    "directorio": "../../arte/blender/papercraft/glb/kit/"
+  },
+  "muralla": {
+    "puerta": [207, 81.5],
+    "directorio": "../../arte/blender/papercraft/glb/muralla/",
+    "modelos": {"tramo": "opcion-03-tramo", "torreon": "opcion-03-nudo", "nudo": "opcion-07-nudo"},
+    "escalaPerfil": 0.46,
+    "lienzo": {
+      "4": {"y": 74.58, "largo": 6.15},
+      "5": {"y": 86.2, "largo": 3.4},
+      "6": {"x": 206.65, "y": 90.10, "largo": 4.5}
+    },
+    "torre": {
+      "0": {"tipo": "torreon"}, "1": {"tipo": "torreon", "y": 76.12},
+      "2": {"tipo": "torreon", "y": 86.55, "giro": 1.570796},
+      "3": {"tipo": "nudo"}, "4": {"tipo": "nudo"}, "5": {"tipo": "torreon"}
+    }
+  },
+  "fabrica": {"x": 103, "y": 22, "giro": 0, "reservaLocal": [70, 42, 103, 62]},
+  "modelos": {
+    "unidad.transporte": {"glb": "modelos/transporte.glb", "bando": "defensa"},
+    "unidad.torreta": {"glb": "../Campaign-V2/modelos/torreta_observacion.glb", "bando": "defensa"},
+    "unidad.t1": {"glb": "../Campaign-V2/modelos/t1.glb", "bando": "defensa"},
+    "unidad.veh": {"glb": "../Campaign-V2/modelos/vehiculo_tubular.glb", "bando": "defensa"},
+    "unidad.whl": {"glb": "modelos/whl.glb", "bando": "defensa"},
+    "unidad.arana": {"glb": "modelos/arana.glb", "bando": "ataque"},
+    "unidad.oruga": {"glb": "modelos/oruga.glb", "bando": "ataque"},
+    "unidad.dron": {"glb": "modelos/dron.glb", "bando": "ataque"},
+    "unidad.tanque": {"glb": "modelos/tanque.glb", "bando": "ataque"}
+  },
+  "unidades": [
+    {"id":"transporte-1","clave":"unidad.transporte","x":195.6,"y":81.9,"giro":1.48},
+    {"id":"torreta-1","clave":"unidad.torreta","x":201.7,"y":86.6,"giro":1.57},
+    {"id":"t1-1","clave":"unidad.t1","x":198.4,"y":85.7,"giro":1.77},
+    {"id":"veh-1","clave":"unidad.veh","x":201.9,"y":81.8,"giro":1.63},
+    {"id":"whl-1","clave":"unidad.whl","x":207,"y":82,"giro":1.46},
+    {"id":"arana-1","clave":"unidad.arana","x":211.8,"y":80.9,"giro":-1.7},
+    {"id":"oruga-1","clave":"unidad.oruga","x":215.1,"y":82.2,"giro":-1.4},
+    {"id":"dron-1","clave":"unidad.dron","x":214.3,"y":79.6,"giro":-1.48,"pose":{"altura":"unidad.dron.altura"}},
+    {"id":"tanque-1","clave":"unidad.tanque","x":243,"y":81.5,"giro":-1.57}
+  ]
+}

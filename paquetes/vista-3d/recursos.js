@@ -9,7 +9,7 @@ export function liberarEscena(escena, renderer, extras = []) {
     if (recurso?.isMaterial) for (const valor of Object.values(recurso)) if (valor?.isTexture) recursos.add(valor);
   }
   for (const recurso of recursos) recurso?.dispose?.();
-  renderer.dispose();
+  renderer?.dispose();
   escena.clear();
 }
 

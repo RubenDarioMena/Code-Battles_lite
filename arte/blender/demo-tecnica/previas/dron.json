@@ -1,0 +1,11 @@
+{
+  "triangulos": 1360,
+  "pivotes": [
+    "Dron",
+    "rotor_1",
+    "rotor_2",
+    "rotor_3",
+    "rotor_4"
+  ],
+  "clips": []
+}

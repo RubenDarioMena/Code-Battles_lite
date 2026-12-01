@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Banco de escena · Code Battle · Maqueta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#242833;color:#f4edde;font:14px system-ui}canvas{display:block;width:100vw;height:100dvh}
+nav{position:fixed;bottom:10px;left:10px;max-width:calc(100vw - 20px);display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:9px 12px;background:#242833eb;border:1px solid #5d5854;border-radius:5px}
+select{font:inherit}output{font-variant-numeric:tabular-nums}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../../../shared/vendor/three-r180/three.module.min.js","three/addons/":"../../../../shared/vendor/three-r180/"}}
+</script>
+<canvas aria-label="Maqueta 3D. Arrastra para orbitar y usa la rueda para acercarte."></canvas>
+<nav><label>Plano <select id="plano"></select></label><label>Ambiente <select id="ambiente"><option>atardecer</option><option>noche</option></select></label><output id="estado">Cargando maqueta…</output></nav>
+<script type="module" src="./banco.js"></script>
+</html>

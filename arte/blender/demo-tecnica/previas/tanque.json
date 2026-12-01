@@ -1,0 +1,12 @@
+{
+  "triangulos": 6836,
+  "pivotes": [
+    "Tanque",
+    "boca",
+    "elevacion",
+    "oruga_d",
+    "oruga_i",
+    "torreta"
+  ],
+  "clips": []
+}

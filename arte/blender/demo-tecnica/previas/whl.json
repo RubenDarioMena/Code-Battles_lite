@@ -1,0 +1,21 @@
+{
+  "triangulos": 7262,
+  "pivotes": [
+    "RuedaKamikaze",
+    "aro",
+    "cabeza",
+    "centro",
+    "iman_1",
+    "iman_2",
+    "nucleo",
+    "pata_d1",
+    "pata_d2",
+    "pata_i1",
+    "pata_i2",
+    "rodilla_d1",
+    "rodilla_d2",
+    "rodilla_i1",
+    "rodilla_i2"
+  ],
+  "clips": []
+}

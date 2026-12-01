@@ -1,0 +1,37 @@
+{
+  "triangulos": 7238,
+  "pivotes": [
+    "RobotArana",
+    "abdomen",
+    "antena",
+    "cabeza",
+    "cuerpo",
+    "femur_d1",
+    "femur_d2",
+    "femur_d3",
+    "femur_d4",
+    "femur_i1",
+    "femur_i2",
+    "femur_i3",
+    "femur_i4",
+    "pata_d1",
+    "pata_d2",
+    "pata_d3",
+    "pata_d4",
+    "pata_i1",
+    "pata_i2",
+    "pata_i3",
+    "pata_i4",
+    "rodilla_d1",
+    "rodilla_d2",
+    "rodilla_d3",
+    "rodilla_d4",
+    "rodilla_i1",
+    "rodilla_i2",
+    "rodilla_i3",
+    "rodilla_i4"
+  ],
+  "clips": [
+    "ciclo"
+  ]
+}

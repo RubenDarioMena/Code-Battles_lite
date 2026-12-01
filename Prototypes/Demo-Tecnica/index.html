@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Battle · Maqueta</title>
+<link rel="stylesheet" href="css/demo.css?v=1">
+<script type="importmap">
+{ "imports": {
+  "three": "../../shared/vendor/three-r180/three.module.min.js",
+  "three/addons/": "../../shared/vendor/three-r180/"
+} }
+</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Maqueta 3D"></canvas>
+<div id="chips" aria-hidden="true"></div>
+
+<header class="recorte cabecera" data-vocabulario="interfaz.titulo">
+  <h1 id="titulo">Code Battle · Maqueta</h1>
+  <p id="tramo" class="tramo">Cargando…</p>
+</header>
+
+<div id="carga" class="recorte carga" role="status">Recortando la maqueta…</div>
+
+<aside id="ficha" class="recorte ficha" hidden>
+  <button class="cerrar" type="button" aria-label="Cerrar ficha" data-cerrar="ficha">×</button>
+  <h2 id="ficha-nombre"></h2>
+  <p id="ficha-clave" class="clave"></p>
+  <p id="ficha-describe"></p>
+</aside>
+
+<aside id="vocabulario" class="recorte panel" hidden aria-label="Vocabulario">
+  <header>
+    <h2>Vocabulario</h2>
+    <button class="cerrar" type="button" aria-label="Cerrar Vocabulario" data-cerrar="vocabulario">×</button>
+  </header>
+  <input id="filtro" type="search" placeholder="Filtrar claves (luz, vfx.rayo…)" autocomplete="off">
+  <div id="terminos" class="terminos"></div>
+  <footer>
+    <button id="copiar" type="button">Copiar cambios <span id="n-cambios">0</span></button>
+    <button id="deshacer" type="button">Volver a los valores</button>
+  </footer>
+</aside>
+
+<div id="pista" class="pista" hidden></div>
+
+<nav class="recorte barra" aria-label="Controles de la demo">
+  <button id="reproducir" type="button" aria-label="Pausa" title="Pausa (espacio)">❚❚</button>
+  <label class="velocidad">×<select id="velocidad" aria-label="Velocidad del guion">
+    <option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option>
+  </select></label>
+  <input id="linea" type="range" min="0" max="180" step="0.1" value="0" aria-label="Línea de tiempo">
+  <output id="reloj">0:00</output>
+  <span class="separador"></span>
+  <button id="camara" type="button" title="Cámara del guion o libre (C)">Guion</button>
+  <select id="ambiente" aria-label="Ambiente"></select>
+  <button id="senalar" type="button" aria-pressed="false" title="Señalar (S)">Señalar</button>
+  <button id="abrir-vocabulario" type="button" title="Vocabulario (V)">Vocabulario</button>
+  <output id="fps" title="Fotogramas por segundo">— fps</output>
+</nav>
+
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
