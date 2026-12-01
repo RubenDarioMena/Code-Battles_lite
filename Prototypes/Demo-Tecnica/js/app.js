@@ -19,10 +19,8 @@ const $ = id => document.getElementById(id);
 const lienzo = $('lienzo');
 
 async function moduloOpcional(relativa) {
-  // Las piezas de otros autores pueden no existir todavía: la demo arranca sin ellas.
+  // Si una pieza falla al cargar, la demo arranca sin ella. Sin sondeo HEAD: raw.githack responde 403 a HEAD.
   try {
-    const r = await fetch(new URL(relativa, import.meta.url), { method: 'HEAD' });
-    if (!r.ok) return null;
     return await import(relativa);
   } catch (e) {
     console.info('Demo · sin', relativa, e.message);
