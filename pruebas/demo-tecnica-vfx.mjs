@@ -181,12 +181,15 @@ if (atlasReales.has('vfx/incendio.json')) {
 
 const tAire = guion.sucesos.find(s => s.tipo === 'derribo' && guion.porId.get(s.unidad).vuelo).paso * DT + .03;
 a.efecto.actualizar(tAire);
-assert.ok(visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-aerea'));
+// Feedback del autor (1 dic.): el dron derribado no estalla en el aire; queda la explosión de tierra de su impacto.
+assert.ok(!visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-aerea' && o.count), 'el dron no estalla en el aire');
+assert.ok(visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-tierra' && o.count), 'su impacto estalla en el suelo');
 const alta = a.efecto.medir();
 a.efecto.aplicar({ ...p, 'calidad.render': 'media' });
 a.efecto.actualizar(tAire);
 assert.ok(a.efecto.medir().particulas < alta.particulas);
-assert.ok(a.efecto.medir().luces < alta.luces);
+// Con una sola explosión en tierra ambas calidades caben en el tope de luces de «media».
+assert.ok(a.efecto.medir().luces <= alta.luces);
 assert.equal(a.efecto.medir().piezas, alta.piezas);
 a.efecto.aplicar({ ...p, 'vfx.destello.intensidad': 0, 'destruccion.piezas.vida': .01 });
 a.efecto.actualizar(tAire);

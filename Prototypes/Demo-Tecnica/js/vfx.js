@@ -51,7 +51,10 @@ function prepararSucesos(THREE, escena, mundo, guion, eventos, dt) {
     const semilla = semillaDe(s);
     const golpe = {
       t, tipo: s.tipo, unidad: s.unidad, x: d.x, y: d.y, suelo: h, altura, pared, semilla,
-      aereo: s.tipo === 'derribo' && dron, detona: s.tipo === 'detonacion',
+      aereo: s.tipo === 'derribo' && dron,
+      // Feedback del autor (1 dic.): el dron no estalla en el aire; su derribo solo suelta las piezas que caen
+      // y la explosión queda en el suelo, la de su impacto.
+      soloPiezas: s.tipo === 'derribo' && dron, detona: s.tipo === 'detonacion',
       alcance: d.radio ?? 4, muestra: i => muestra(semilla, i), chispas: new Float32Array(MAX_CHISPAS * 5),
     };
     golpes.push(golpe);
@@ -181,7 +184,7 @@ export async function crearVFX({ THREE, escena, ancla, mundo, sucesos, dt, ruta,
     for (const g of golpes) {
       const edad = t - g.t;
       g.quemadura?.actualizar(edad, vidaQuemadura);
-      if (edad < 0) continue;
+      if (edad < 0 || g.soloPiezas) continue;
       const duracion = g.meta?.duracion_s ?? .8;
       const x = g.xVFX, y = g.yVFX, z = g.zVFX;
       const escala = (g.aereo ? escalaAerea : escalaTierra) * (g.detona ? .75 + g.alcance * .14 : 1);

@@ -89,3 +89,41 @@ Proyecté el origen y el blanco durante los seis barridos y comprobé la línea 
 - En `cielo` se aprecia que el rayo nace en el aire. El origen está a 6,2 m sobre el terreno y la torreta llega a 1,1 m en reposo. Conviene tomar el origen del emisor visible en el rig y revisar la oclusión al cruzar la muralla.
 - La captura original de `muralla` muestra etiquetas sobre la piedra. El raycast confirma que a 30 s el lienzo tapa a la torreta, T1 y VEH mientras sus chips entran en pantalla. En los planos nuevos ocurre con VEH en `vado` a 42 s y con el transporte durante los barridos de `cielo`.
 - Para cerrar la noche falta conectar `fabrica.luces.intensidad` a las luces de estado de H6. El preset ya pide 2,2.
+
+## Pasada 2 · escena (Sol)
+
+1 de diciembre de 2026 · rama `Campaign-V2` · revisión de las porciones 1 y 2.
+
+- `muralla.escalaAlto: 2` duplica la altura de tramos, torreones y nudos. Sus pies se ajustan al relieve. Entre los torreones, las hiladas del kit 03 forman las jambas y el dintel almenado de un vano de 3,20 × 4,20 m en `[207, 81.5]`.
+- Las hojas de acero reutilizan `puerta-metal.glb` a ambos lados del vano. Cada una sube y se retranquea por su propia guía hasta quedar dentro del dintel.
+- `torreta-1` se apoya en el adarve del torreón sur en `[207, 86.42]`, a 14,42 m de cota mundial. Su consulta de apoyo descarta las almenas en el kit 03. La junta central del torreón queda fuera del centro de apoyo.
+- `esfera-1` usa `esfera-electrica.glb` en `[212.5, 79]`. Quedan visibles 49 cm, con el vacío `emisor` en el punto más alto. La franja `maqueta.cable` mide 0,50 m de ancho, sigue los triángulos del terreno y lleva grano y grietas. El Vocabulario ofrece `maqueta.cable.color` y `unidad.esfera.radio` (11 m).
+- `transporte-1` combina el carro y el brazo L0 del T1. Conserva los nombres de los pivotes, el clip `ciclo` del carro y la clave `unidad.transporte`. El brazo visible lleva `userData.pivote = 'torreta'` en `L0_torreta`. Los acentos azules del carro y del brazo comparten `#4B92B7`. El dron vuela a 4,25 m.
+
+### API del montaje
+
+```js
+const { alturaMuralla, puertas } = await montarEscena(opciones);
+
+alturaMuralla(x, y); // Superficie de muralla en metros del mundo, con alturaEn(x, y) como respaldo.
+puertas.interior;   // Object3D, muralla.puerta-interior, cara oeste.
+puertas.exterior;   // Object3D, muralla.puerta-exterior, cara este.
+puertas.abrir('interior', 0.5); // 0 cerrada, 1 abierta. La pose depende solo de k.
+```
+
+Los dos GLB se regeneran con Blender 5.3 en modo fondo. Las mallas de cada modelo se agrupan por material.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 \
+  --python arte/blender/demo-tecnica/puerta_y_esfera.py -- Prototypes/Demo-Tecnica/modelos
+node Prototypes/Demo-Tecnica/js/escena/verificar.mjs --con-fabrica
+```
+
+### Capturas y verificación
+
+Renders de inspección de las geometrías y poses de Three r180, montadas en Node y dibujadas en Cycles. Incluyen la fábrica H6 y la textura procedural del cable. La iluminación es de inspección. [Muralla exterior](capturas/2026-12-01/01-muralla-exterior.png) · [Esfera y cable](capturas/2026-12-01/02-esfera-y-cable.png) · [Vano abierto](capturas/2026-12-01/03-vano-abierto.png) · [Transporte con T1](capturas/2026-12-01/04-transporte-t1.png)
+
+- El verificador de escena pasa con y sin H6. Comprobó rayos a través del vano, altura del adarve, recorrido de las dos hojas, contacto del decal, nodo `emisor`, ambos juegos de pivotes y claves de todas las mallas. El máximo desfase de apoyo en el kit y la muralla es 1,62 cm. La escena fija cuenta 358.026 triángulos, 715 mallas y 1.299 instancias.
+- Pasan las cuatro suites de la demo. Durante la pasada, VFX esperaba que `dron-2` produjera fragmentos en el aire. La prueba actualizada con el motor en paralelo ya pasa. Una comprobación integrada en Node confirmó el apoyo de la torreta al buscar tiempos del guion, la apertura y el reinicio de la puerta y los sucesos de arco de la esfera.
+- `npm test` dio 97 correctas y los siete fallos previos del entorno. Pasaron también `node --check` en los módulos de escena modificados y `git diff --check`.
+- El entorno bloqueó el servidor en el puerto 8771 y el arranque de ego-browser. La consola del navegador y la selección interactiva de «Señalar» quedan sin verificar en WebGL. El montaje y el verificador de escena en Node completan sin avisos de Three.js.

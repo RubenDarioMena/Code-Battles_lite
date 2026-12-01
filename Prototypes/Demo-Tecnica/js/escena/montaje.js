@@ -1,5 +1,7 @@
 import { asentar, apoyos, reservaFabrica } from './apoyo.js';
 import { superficie, acabadoTerreno } from './terreno.js';
+import { consultaMuralla, marcarAdarve, montarPuertas, piezasPorton } from './porton.js';
+import { montarCable } from './cable.js';
 
 async function leer(url) {
   const r = await fetch(url);
@@ -19,6 +21,31 @@ function marcar(obj, clave) {
   obj.userData.vocabulario = clave;
   if (obj.isMesh) obj.castShadow = obj.receiveShadow = true;
   return obj;
+}
+
+function nivelDetalle(gltf) {
+  return gltf.scene.children.find(n => n.name.startsWith('L0_')) ?? gltf.scene;
+}
+
+function integrarBrazo(carro, gltf) {
+  const anterior = carro.getObjectByName('torreta');
+  const brazo = nivelDetalle(gltf).clone(true);
+  const torreta = brazo.getObjectByName('L0_torreta');
+  const cuerpo = anterior.parent;
+  const montaje = torreta.getWorldPosition(anterior.position.clone());
+  brazo.position.add(anterior.position).sub(montaje);
+  for (const nombre of ['hombro', 'codo', 'muneca', 'dedo_i', 'dedo_d']) {
+    brazo.getObjectByName('L0_' + nombre).quaternion.copy(anterior.getObjectByName(nombre).quaternion);
+  }
+  // Se conservan los pivotes del clip original, sin duplicar la silueta del brazo.
+  const mallasDuplicadas = [];
+  anterior.traverse(n => { if (n.isMesh) mallasDuplicadas.push(n); });
+  brazo.traverse(n => {
+    if (n.isMesh && !torreta.getObjectById(n.id)) mallasDuplicadas.push(n);
+  });
+  mallasDuplicadas.forEach(n => n.removeFromParent());
+  anterior.removeFromParent();
+  cuerpo.add(brazo, anterior);
 }
 
 export async function montarEscena({ THREE, renderer, escena, parametros, ruta, cargarGLB }) {
@@ -60,6 +87,8 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     acabados.push(acabadoTerreno(THREE, malla, d.terreno.canto));
   });
   const suelo = superficie(terrenos, d.terreno.metros);
+  const cable = montarCable(THREE, terrenos, d.cable, marcar);
+  raiz.add(cable.malla);
   let losa = null, cajaLosa = null, revisarLosa = true;
   const rayoLosa = new THREE.Raycaster();
   rayoLosa.ray.direction.set(0, -1, 0);
@@ -90,14 +119,20 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
       const tipo = punto.tipo ?? 'tramo', perfil = d.muralla.escalaPerfil;
       clave = 'muralla.' + tipo;
       archivo = d.muralla.directorio + d.muralla.modelos[tipo] + '.glb';
-      escala = [tipo === 'tramo' ? (punto.largo ?? punto.escala * 7) / 7 : perfil, perfil, perfil];
+      // El tramo y las hiladas estrechas del torreón comparten grosor en el kit.
+      // Un pequeño resalte evita caras coplanares donde se solapan.
+      const fondo = tipo === 'torreon' ? perfil * 1.015 : perfil;
+      escala = [tipo === 'tramo' ? (punto.largo ?? punto.escala * 7) / 7 : perfil, perfil * d.muralla.escalaAlto, fondo];
     }
     if (!lotes.has(clave)) lotes.set(clave, { clave, archivo, puntos: [] });
     lotes.get(clave).puntos.push({ punto, escala });
   }
+  const muros = [];
+  const cotaPorton = suelo(...d.muralla.puerta);
   await enLotes([...lotes.values()], async ({ clave, archivo, puntos }) => {
-    const geometria = await pieza(archivo);
-    const huella = apoyos(geometria);
+    const original = await pieza(archivo);
+    marcarAdarve(original, clave);
+    const huella = apoyos(original);
     const esMuro = clave.startsWith('muralla.');
     const porGeometria = new Map();
     const obj = new THREE.Object3D();
@@ -105,15 +140,30 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
       obj.position.set(p.x, 0, p.y);
       obj.rotation.y = -p.giro;
       obj.scale.fromArray(escala);
-      const geo = asentar(obj, geometria, huella, suelo, esMuro, reserva);
+      const geo = asentar(obj, original, huella, suelo, esMuro, reserva);
       if (!porGeometria.has(geo)) porGeometria.set(geo, []);
       porGeometria.get(geo).push(obj.matrix.clone());
+    }
+    if (clave === 'muralla.tramo') {
+      for (const { geometria, desde, hasta, x, fondo, cota } of piezasPorton(THREE, original, d.muralla, cotaPorton)) {
+        obj.position.set(x, cota ?? 0, (desde + hasta) / 2);
+        obj.rotation.y = -Math.PI / 2;
+        obj.scale.set((hasta - desde) / 7, 1, fondo / 3.2);
+        obj.updateMatrix();
+        const geo = cota === undefined
+          ? asentar(obj, geometria, apoyos(geometria), suelo, true, reserva, cotaPorton)
+          : geometria;
+        geo.userData.dintel = cota !== undefined;
+        if (!porGeometria.has(geo)) porGeometria.set(geo, []);
+        porGeometria.get(geo).push(obj.matrix.clone());
+      }
     }
     for (const [geo, matrices] of porGeometria) {
       const malla = marcar(new THREE.InstancedMesh(geo, papel, matrices.length), clave);
       malla.name = clave;
       matrices.forEach((matriz, i) => malla.setMatrixAt(i, matriz));
       if (!esMuro) lotesDecorado.push({ malla, total: matrices.length });
+      if (esMuro) muros.push(malla);
       if (/\.(pino-alto|pino-joven|espigas)$/.test(clave)) {
         lotesVegetacion.push(malla);
         malla.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -124,6 +174,9 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     }
   });
 
+  const alturaMuralla = consultaMuralla(THREE, muros, alturaEn);
+  raiz.updateMatrixWorld(true);
+  const puertas = montarPuertas(THREE, raiz, (await cargarGLB(d.muralla.vano.glb)).scene, d.muralla, cotaPorton, marcar);
   await enLotes(Object.entries(d.modelos), async ([clave, modelo]) => {
     let gltf;
     try {
@@ -136,15 +189,15 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     }
     const base = new THREE.Group();
     base.animations = gltf.animations;
-    // Los tres GLB de CV2 llevan niveles hermanos con un rig completo por nivel.
-    const nivel = gltf.scene.children.find(n => n.name.startsWith('L0_'));
-    const fuente = (nivel ?? gltf.scene).clone(true);
+    // Los GLB de CV2 llevan niveles hermanos con un rig completo por nivel.
+    const fuente = nivelDetalle(gltf).clone(true);
+    if (modelo.brazo) integrarBrazo(fuente, await cargarGLB(modelo.brazo));
     const paleta = new Map();
     function material(original) {
       if (!paleta.has(original)) {
         const copia = original.clone();
         paleta.set(original, copia);
-        materiales.push({ copia, rugosidad: original.roughness, bando: modelo.bando });
+        materiales.push({ copia, rugosidad: original.roughness, bando: modelo.bando, tono: modelo.tono });
       }
       return paleta.get(original);
     }
@@ -156,8 +209,8 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
       if (n.isMesh) n.material = Array.isArray(n.material) ? n.material.map(material) : material(n.material);
     });
     // Se conserva el nombre que realmente trae cada GLB para getObjectByName y AnimationMixer.
-    const min = new THREE.Box3().setFromObject(fuente, true).min.y;
-    fuente.position.y -= min;
+    const caja = new THREE.Box3().setFromObject(fuente, true);
+    fuente.position.y -= caja.min.y + (caja.max.y - caja.min.y) * (modelo.enterrada ?? 0);
     base.add(fuente);
     marcar(base, clave);
     plantillas.set(clave, () => base.clone(true));
@@ -167,7 +220,9 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     const obj = plantillas.get(u.clave)?.();
     if (!obj) continue;
     obj.name = u.id;
-    obj.position.set(u.x, alturaEn(u.x, u.y), u.y);
+    const apoyo = u.apoyo === 'muralla' ? alturaMuralla : alturaEn;
+    obj.position.set(u.x, apoyo(u.x, u.y), u.y);
+    obj.userData.apoyo = u.apoyo ?? 'terreno';
     obj.rotation.y = -u.giro;
     unidades.set(u.id, obj);
     raiz.add(obj);
@@ -204,11 +259,12 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     renderer.toneMappingExposure = p['luz.exposicion'];
     escena.background = new THREE.Color(p[d.terreno.fondo]);
     escena.fog = new THREE.FogExp2(escena.background, p['cielo.niebla.densidad']);
-    for (const { copia, rugosidad, bando } of materiales) {
+    for (const { copia, rugosidad, bando, tono } of materiales) {
       copia.roughness = THREE.MathUtils.clamp(rugosidad + p['material.miniatura.rugosidad'], .04, 1);
-      if (copia.name === 'rol') copia.color.set(p['bando.' + bando + '.color']);
+      if (copia.name === 'rol') copia.color.set(tono ?? p['bando.' + bando + '.color']);
     }
     papel.normalScale.setScalar(p['material.papel.grano']);
+    cable.aplicar(p);
     for (const acabado of acabados) acabado(p);
     for (const { malla, total } of lotesDecorado) malla.count = Math.round(total * p['maqueta.decorado.densidad']);
     viento = p['maqueta.decorado.viento'];
@@ -222,7 +278,8 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
     // superficie transitable también a las unidades del guion.
     if (revisarLosa) {
       revisarLosa = false;
-      const anteriores = new Map([...unidades.values()].map(u => [u, alturaEn(u.position.x, u.position.z)]));
+      const anteriores = new Map([...unidades.values()].filter(u => u.userData.apoyo !== 'muralla')
+        .map(u => [u, alturaEn(u.position.x, u.position.z)]));
       losa = null;
       anclas.fabrica.traverse(n => {
         if (n.isMesh && n.userData.vocabulario === 'fabrica.losa') losa = n;
@@ -254,5 +311,5 @@ export async function montarEscena({ THREE, renderer, escena, parametros, ruta, 
   }
   aplicar(parametros);
   escena.add(raiz);
-  return { raiz, sol, anclas, unidades, plantillas, alturaEn, aplicar, actualizar, medir };
+  return { raiz, sol, anclas, unidades, plantillas, alturaEn, alturaMuralla, puertas, aplicar, actualizar, medir };
 }

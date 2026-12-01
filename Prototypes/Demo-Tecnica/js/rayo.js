@@ -15,21 +15,27 @@ attribute float aS;     // 0 en el origen, 1 en el blanco
 attribute float aLado;  // -1 / +1
 varying vec2 vUv;
 varying float vLargo;
+float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 void main() {
   vec3 eje = uDestino - uOrigen;
   float largo = length(eje);
   vec3 dir = eje / max(largo, 1e-4);
   float d = aS * largo;
-  // Serpenteo: dos ondas que viajan hacia el blanco más un término irregular; se suelta del origen en 0,7 m.
-  float suelta = smoothstep(0.0, 0.7, d) * smoothstep(0.0, 0.35, largo - d);
-  float onda = 0.035 * sin(6.2832 * (d / 3.4 - uTiempo * 26.0 / 3.4))
-             + 0.012 * sin(6.2832 * (d / 1.1 - uTiempo * 41.0 / 1.1))
-             + 0.035 * sin(6.2832 * (d / 1.8 - uTiempo * 33.0 / 1.8) + 1.7 * sin(d * 2.3));
+  // Arco eléctrico: quiebros rectos entre nudos cada 0,9 m (y otros finos cada 0,3 m) que cambian de forma
+  // 22 veces por segundo; envolvente nula en los extremos para que el arco nazca y muera en su sitio.
+  float paso = floor(uTiempo * 22.0) * 17.0;
+  float s1 = d / 0.9, i1 = floor(s1), f1 = fract(s1);
+  float s2 = d / 0.3, i2 = floor(s2), f2 = fract(s2);
+  float jx = mix(azar(i1 + paso), azar(i1 + 1.0 + paso), f1) * 2.0 - 1.0
+           + (mix(azar(i2 + paso + 53.0), azar(i2 + 1.0 + paso + 53.0), f2) * 2.0 - 1.0) * 0.35;
+  float jy = mix(azar(i1 + paso + 91.0), azar(i1 + 1.0 + paso + 91.0), f1) * 2.0 - 1.0;
+  float env = sin(3.14159 * clamp(aS, 0.0, 1.0));
   vec3 p = uOrigen + dir * d;
   vec3 haciaCam = normalize(cameraPosition - p);
   vec3 lado = normalize(cross(dir, haciaCam));
   vec3 normalOnda = normalize(cross(lado, dir));
-  p += (lado * onda + normalOnda * onda * 0.6) * uSerpenteo * suelta * 9.0;
+  float amp = uSerpenteo * 1.5 * env * min(1.0, largo / 4.0);
+  p += (lado * jx + normalOnda * jy * 0.7) * amp;
   // Grosor que late: pulsos que viajan por el haz.
   float pulso = 1.0 + 0.22 * sin(6.2832 * (d / 1.7 - uTiempo * 30.0 / 1.7)) + 0.14 * sin(6.2832 * (d / 0.55 - uTiempo * 52.0 / 0.55));
   p += lado * aLado * uAncho * pulso;
@@ -108,14 +114,22 @@ export function crearRayos({ THREE, ancla, sucesos, dt, mundo }) {
   function emisorDe(id) {
     if (!emisores.has(id)) {
       const u = mundo.unidades.get(id);
-      let eje = null, cabezal = null;
-      u?.traverse(o => { if (!eje && /telescopio_4$/.test(o.name)) eje = o; if (!cabezal && /base_giro$/.test(o.name)) cabezal = o; });
-      emisores.set(id, eje && cabezal ? { eje, cabezal } : null);
+      let eje = null, cabezal = null, emisor = null;
+      u?.traverse(o => {
+        if (!emisor && /emisor$/.test(o.name)) emisor = o;
+        if (!eje && /telescopio_4$/.test(o.name)) eje = o;
+        if (!cabezal && /base_giro$/.test(o.name)) cabezal = o;
+      });
+      emisores.set(id, emisor ? { emisor } : eje && cabezal ? { eje, cabezal } : null);
     }
     return emisores.get(id);
   }
   function origenDe(d, v) {
     const e = emisorDe(d.tirador);
+    if (e?.emisor && mundo.unidades.get(d.tirador)?.visible) {
+      e.emisor.updateWorldMatrix(true, false);
+      return e.emisor.getWorldPosition(v);
+    }
     if (e && mundo.unidades.get(d.tirador)?.visible) {
       e.cabezal.updateWorldMatrix(true, true);
       caja.setFromObject(e.cabezal);
@@ -130,8 +144,8 @@ export function crearRayos({ THREE, ancla, sucesos, dt, mundo }) {
     aplicar(p) {
       for (const h of haces) {
         const u = h.material.uniforms;
-        u.uNucleo.value.set(p['vfx.rayo.color'] ?? '#FFF0B6').convertSRGBToLinear();
-        u.uVaina.value.set(p['vfx.rayo.color-vaina'] ?? '#FF7230').convertSRGBToLinear();
+        u.uNucleo.value.set(p['vfx.rayo.color'] ?? '#F2F8FF').convertSRGBToLinear();
+        u.uVaina.value.set(p['vfx.rayo.color-vaina'] ?? '#6FB6FF').convertSRGBToLinear();
         u.uHalo.value.copy(u.uVaina.value).multiplyScalar(.28).lerp(new THREE.Color(.3, .016, .004), .5);
         // grosor = sigma del núcleo; la cinta cubre el halo (≈ 0,4 / 0,05 = 8 veces el núcleo, acotado).
         u.uAncho.value = Math.min(.6, (p['vfx.rayo.grosor'] ?? .064) * 3.2);

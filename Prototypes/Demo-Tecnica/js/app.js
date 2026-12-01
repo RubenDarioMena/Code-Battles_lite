@@ -14,6 +14,7 @@ import { crearActores } from './actores.js';
 import { crearRayos } from './rayo.js';
 import { crearSingularidad } from './singularidad.js';
 import { crearVFX } from './vfx.js';
+import { leerRig } from '../../../paquetes/rig/index.js';
 
 const $ = id => document.getElementById(id);
 const lienzo = $('lienzo');
@@ -87,6 +88,20 @@ if (viva?.montarFabricaViva) {
 }
 
 // ---------- Guion técnico: actores y sucesos ----------
+/** Rig de la torreta esfera (mismo GLB y mapa de controles que Campaign-V2). Sin él, la torreta usa el animador simple. */
+const rigs = {};
+const glbTorreta = escenaJSON?.modelos?.['unidad.torreta']?.glb;
+if (mundo && glbTorreta) {
+  try {
+    rigs['unidad.torreta'] = { rig: leerRig((await cargarGLB(glbTorreta)).parser.json),
+      mapa: { raiz: 'TorretaObservacion', azimut: 'azimut', inclinacion: 'inclinacion', hojas: 'hojas', extension: 'extension' } };
+  } catch (e) { console.info('Demo · torreta sin rig', e.message); }
+}
+/** Unidades de escena.json con su altura sobre el terreno (las que van sobre la muralla). */
+const iniciales = () => (escenaJSON?.unidades ?? []).map(u => {
+  const obj = mundo?.unidades?.get(u.id);
+  return obj ? { ...u, z: Math.max(0, obj.position.y - mundo.alturaEn(u.x, u.y)) } : u;
+});
 let sucesos = null, actores = null, rayos = null, singularidad = null, vfx = null, firmaGuion = '';
 /** VFX de la porción 4 (Sol): se montan de forma asíncrona y se descartan si el guion cambió entretanto. */
 function montarVFX(s) {
@@ -102,8 +117,8 @@ function rehacerGuion(v) {
   const firma = firmaDe(v);
   if (firma === firmaGuion) return;
   firmaGuion = firma;
-  sucesos = crearSucesos(v, planos, escenaJSON?.unidades ?? []);
-  actores = crearActores({ THREE, mundo, guion: sucesos, dt: DT });
+  sucesos = crearSucesos(v, planos, iniciales());
+  actores = crearActores({ THREE, mundo, guion: sucesos, dt: DT, rigs });
   actores.aplicar(v);
   rayos?.destruir(); singularidad?.destruir();
   rayos = crearRayos({ THREE, ancla: anclas.vfx, sucesos, dt: DT, mundo });

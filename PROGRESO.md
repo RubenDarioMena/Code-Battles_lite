@@ -1,3 +1,21 @@
+## Demo técnica «Code Battle · Maqueta» · Feedback del 1 de diciembre (motor y planos) · 1 de diciembre de 2026
+
+- **Drones:** el derribo de un dron ya no estalla en el aire. Suelta sus piezas y la única explosión es la de su impacto en el suelo (`js/vfx.js`, `soloPiezas`).
+- **Torreta del torreón:** recorre la secuencia completa del rig de Campaign: inclina, abre hojas, saca el telescopio, apunta y tiene retroceso en cada disparo. El tirador es `conectarRig` con `estadoRig`, y el rig se lee del mismo GLB (`js/actores.js`, `js/app.js`). Apunta como mínimo 12° hacia arriba, porque el cañón sale por el ecuador de la esfera y, más bajo, atravesaría su anillo. El misil nace en el centro de la esfera.
+- **Esfera eléctrica:** lanza un arco al blanco más cercano en 11 m (`unidad.esfera.radio`), con descarga de 0,55 s y recarga de 3 s (`unidad.esfera.recarga`, `unidad.esfera.descarga`). Los atacantes se reparten a partes iguales entre la esfera y la torreta. El rayo sale del nodo `emisor` como arco en zigzag, en blanco azulado (`#F2F8FF`) con halo azul (`#6FB6FF`).
+- **Puertas:** se abren y se cierran con sucesos `puerta` cuando el VEH o la WHL cruzan el vano. Sale primero la interior y la exterior la sigue 0,5 s después; al volver, al revés.
+- **Planos:** reencuadrados para la muralla doble: `muralla`, `vado`, `cielo` (contrapicado de drones, esfera y torreta) y `oleada`. Rótulos sin el T1 ni explosiones aéreas.
+- **Comprobación:**
+  - Pasan las cuatro suites de la demo. `demo-tecnica-vfx` ahora exige que el dron no estalle en el aire.
+  - `npm test` sigue en 97 correctas.
+  - En `?aceptacion`, C2 descuenta la torreta sobre el adarve y la esfera enterrada, y pasan C1–C3 y C6–C8.
+  - C5 (fps) no es fiable con el panel del navegador oculto.
+
+## Demo técnica «Code Battle · Maqueta» · Pasada 2 de escena (Sol) · 1 de diciembre de 2026
+
+- Las porciones 1 y 2 incorporan la muralla al doble de altura, el vano de 3,20 × 4,20 m con dos hojas de acero, la torreta sobre el adarve y la esfera enterrada con cable en el terreno. El carro integra el brazo T1 y el dron vuela a 4,25 m. El montaje expone `alturaMuralla` y `puertas.abrir`. [Entrega y cuatro capturas](docs/demo-tecnica/ENTREGA-ASTRA.md#pasada-2--escena-sol)
+- Pasaron el verificador geométrico con H6, la comprobación de sintaxis y las cuatro suites de la demo. `npm test` dio 97 correctas y los siete fallos previos. Queda pendiente la comprobación interactiva del navegador, bloqueada en este entorno.
+
 ## Demo técnica «Code Battle · Maqueta» · Banco de aceptación (porción 7) · 30 de noviembre de 2026
 
 - `Prototypes/Demo-Tecnica/index.html?aceptacion` abre un panel de papel con el informe plegable, 11 enlaces PNG y los datos en `window.demo.aceptacion`. Solo esa URL carga el banco. El muestreo en pausa cubre segundos enteros, nacimientos y sucesos. C5 mide 10 s reales desde el segundo 124 y registra la media, el percentil 5 y el tiempo que avanzó el guion.

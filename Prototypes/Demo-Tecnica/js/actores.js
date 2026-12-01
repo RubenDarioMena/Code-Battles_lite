@@ -2,10 +2,15 @@
 // y la anima por código sobre los pivotes con nombre de su GLB (PLAN Q22). El transporte y la araña usan
 // su clip horneado «ciclo» con un AnimationMixer llevado al tiempo del guion (determinista al saltar).
 import { poseEn } from './sucesos.js';
+import { conectarRig } from '../../../paquetes/vista-3d/rig.js';
+import { estadoRig } from '../../../paquetes/vista-3d/cv2/torreta.js';
 
 const TAU = Math.PI * 2;
 /** Rumbo del guion (radianes desde +x hacia +y) → giro Y de un modelo que mira a −Z. */
 const giroDe = rumbo => -rumbo - Math.PI / 2;
+const ELEV_MIN = 12 * Math.PI / 180;
+const suave = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+const mezclarAngulo = (a, b, k) => a + ((((b - a) + Math.PI) % TAU + TAU) % TAU - Math.PI) * k;
 
 function pivotes(obj, nombres) {
   const out = {};
@@ -83,7 +88,7 @@ const ANIMADORES = {
 /**
  * @param {{ THREE: any, mundo: any, guion: { actores: any[], sucesos: any[] }, dt: number }} opciones
  */
-export function crearActores({ THREE, mundo, guion, dt }) {
+export function crearActores({ THREE, mundo, guion, dt, rigs = {} }) {
   const vivos = [];
   const raiz = mundo.raiz;
   const vuelo = { v: 2.5 };
@@ -92,8 +97,21 @@ export function crearActores({ THREE, mundo, guion, dt }) {
   for (const s of guion.sucesos) {
     if (s.tipo !== 'disparo') continue;
     if (!disparos.has(s.unidad)) disparos.set(s.unidad, []);
-    disparos.get(s.unidad).push({ t: s.paso * dt, x: s.datos.x, y: s.datos.y });
+    disparos.get(s.unidad).push({ t: s.paso * dt, x: s.datos.x, y: s.datos.y, z: s.datos.z ?? 0 });
   }
+  // Puertas de la muralla: cada una con su lista de sucesos abre/cierra (función pura de t).
+  const puertas = new Map();
+  for (const s of guion.sucesos) {
+    if (s.tipo !== 'puerta') continue;
+    if (!puertas.has(s.datos.puerta)) puertas.set(s.datos.puerta, []);
+    puertas.get(s.datos.puerta).push({ t: s.paso * dt, abre: s.datos.estado === 'abre' });
+  }
+  const aperturaPuerta = (lista, t) => {
+    const e = lista.findLast(x => x.t <= t);
+    if (!e) return 0;
+    const k = suave((t - e.t) / 1.4);
+    return e.abre ? k : 1 - k;
+  };
   const carga = guion.sucesos.find(s => s.tipo === 'singularidad-carga');
   const fin = guion.sucesos.find(s => s.tipo === 'singularidad');
   // Espaguetificación: los devorados se estiran hacia el centro desde que se forma el horizonte.
@@ -111,12 +129,73 @@ export function crearActores({ THREE, mundo, guion, dt }) {
       mundo.unidades.set(a.id, obj);
     }
     obj.userData.chip = a.id.replace(/^oleada-/, '').toUpperCase();
-    const anim = ANIMADORES[a.clave];
+    // Torreta esfera: su rig completo (azimut, inclinación, hojas y telescopio-cañón) con el solver de Campaign.
+    let rig = null;
+    const datosRig = rigs[a.clave];
+    if (datosRig && obj.getObjectByName('L0_' + datosRig.mapa.raiz)) {
+      try { rig = { solver: conectarRig(THREE, obj, datosRig.rig, 0), mapa: datosRig.mapa, ...combate(disparos.get(a.id) ?? []) }; }
+      catch (e) { console.info('Demo · rig sin conectar', a.id, e.message); }
+    }
+    const anim = rig ? null : ANIMADORES[a.clave];
     const pv = anim ? pivotes(obj, anim.pivotes) : {};
     let mezcla = null;
     const clip = obj.animations?.find(c => c.name === 'ciclo') ?? obj.children[0]?.animations?.find?.(c => c.name === 'ciclo');
     if (clip) { mezcla = new THREE.AnimationMixer(obj); mezcla.clipAction(clip).play(); }
-    vivos.push({ a, obj, anim, pv, mezcla, clipDur: clip?.duration ?? 1 });
+    vivos.push({ a, obj, anim, pv, mezcla, clipDur: clip?.duration ?? 1, rig });
+  }
+
+  /** Ventanas de combate de un tirador: abierta desde 2,5 s antes del primer disparo hasta 3,5 s tras el último. */
+  function combate(tiros) {
+    const ventanas = [];
+    for (const d of tiros) {
+      const v = ventanas[ventanas.length - 1];
+      if (v && d.t - 2.5 <= v.t1) v.t1 = d.t + 3.5;
+      else ventanas.push({ t0: d.t - 2.5, t1: d.t + 3.5 });
+    }
+    return { tiros, ventanas };
+  }
+  /** Apertura 0..1 de la torreta: sube en 2 s al entrar en combate y baja en 1,8 s al acabar. */
+  function apertura(ventanas, t) {
+    const v = ventanas.findLast(w => w.t0 <= t);
+    if (!v) return 0;
+    if (t <= v.t1) return suave((t - v.t0) / 2);
+    return suave((v.t1 - v.t0) / 2) * (1 - suave((t - v.t1) / 1.8));
+  }
+  /** Pose del rig de la torreta en t: secuencia de Blender (inclina, abre hojas, saca el cañón), puntería
+   * interpolada entre objetivos y un golpe de retroceso del cañón en cada disparo. */
+  function poseTorreta(v, x, y, t, kCarga) {
+    const { tiros, ventanas, solver, mapa } = v.rig;
+    const obj = v.obj;
+    const altura = obj.position.y + .595;
+    let o = apertura(ventanas, t);
+    // Desde lo alto del torreón los blancos quedan a ~45° por debajo y el cañón se escondería en su anillo:
+    // la puntería baja como mucho ELEV_MIN (el disparo sale igual hacia su blanco).
+    const angulos = q => {
+      const h = Math.hypot(q.x - x, q.y - y), suelo = mundo.alturaEn(q.x, q.y);
+      q = { ...q, z: Math.max(q.z ?? 0, altura - suelo + Math.tan(ELEV_MIN) * h) };
+      const st = estadoRig({ lugar: q, cx: x, cy: y, yaw: Math.atan2(q.y - y, q.x - x) + obj.rotation.y, modo: 'activo' }, t, -Infinity, altura, mundo.alturaEn(q.x, q.y));
+      return [st.azimut, st.inclinacion];
+    };
+    let az, inc, retro = 0;
+    if (kCarga > 0 && centro) {
+      o = Math.max(o, suave(kCarga * 3));
+      [az, inc] = angulos({ x: centro[0], y: centro[1], z: 6 });
+    } else if (tiros.length) {
+      let i = tiros.findLastIndex(d => d.t <= t + .6);
+      if (i < 0) i = 0;
+      const actual = angulos(tiros[i]), previo = i > 0 ? angulos(tiros[i - 1]) : actual;
+      const k = suave((t - (tiros[i].t - .6)) / .45);
+      az = mezclarAngulo(previo[0], actual[0], k);
+      inc = mezclarAngulo(previo[1], actual[1], k);
+      const ultimo = tiros.findLast(d => d.t <= t);
+      const edad = ultimo ? t - ultimo.t : Infinity;
+      retro = edad < .25 ? 1 - edad / .25 : 0;
+    } else [az, inc] = angulos({ x: x + 10, y, z: 0 });
+    solver.aplicar({
+      [mapa.azimut]: az, [mapa.inclinacion]: inc,
+      [mapa.hojas]: suave((o - .25) / .35),
+      [mapa.extension]: suave((o - .55) / .4) * (1 - .35 * retro),
+    });
   }
 
   function apuntar(x, y, giroCuerpo, t, tiros) {
@@ -144,7 +223,7 @@ export function crearActores({ THREE, mundo, guion, dt }) {
         if (!pose.vivo) continue;
         const x = pose.x, y = pose.y;
         const suelo = mundo.alturaEn(x, y);
-        obj.position.set(x, suelo + (a.vuelo ? vuelo.v + Math.sin(t * 2.3 + x) * .08 : 0), y);
+        obj.position.set(x, suelo + (a.vuelo ? vuelo.v + Math.sin(t * 2.3 + x) * .08 : a.z ?? 0), y);
         let giro = giroDe(pose.rumbo);
         const td = devorados.get(a.id);
         if (td !== undefined && t >= tForma && t < td) {
@@ -156,9 +235,11 @@ export function crearActores({ THREE, mundo, guion, dt }) {
         if (a.vuelo) obj.rotation.z = Math.min(.25, pose.vel * .04) * Math.sin(t * .7 + x); // alabeo leve
         const ctx = { ...apuntar(x, y, giro, t, disparos.get(a.id)), carga: a.clave === 'unidad.torreta' ? kCarga : 0 };
         v.anim?.animar(v.pv, pose, t, ctx);
+        if (v.rig) poseTorreta(v, x, y, t, ctx.carga);
         // Clip horneado al paso del guion: avanza con la marcha (o en sitio mientras trabaja).
         if (v.mezcla) v.mezcla.setTime((pose.vel > 0 ? pose.recorrido / Math.max(.3, pose.vel) : t) % v.clipDur);
       }
+      if (mundo.puertas) for (const [nombre, lista] of puertas) mundo.puertas.abrir(nombre, aperturaPuerta(lista, t));
     },
   };
 }

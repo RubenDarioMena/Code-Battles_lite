@@ -28,7 +28,7 @@ export function reservaFabrica({ x, y, giro, reservaLocal }) {
   };
 }
 
-export function asentar(obj, geometria, huella, alturaEn, esMuro, reserva) {
+export function asentar(obj, geometria, huella, alturaEn, esMuro, reserva, cotaFija) {
   let { x, z } = obj.position;
   const giro = obj.rotation.y;
   const caja = geometria.boundingBox;
@@ -66,9 +66,10 @@ export function asentar(obj, geometria, huella, alturaEn, esMuro, reserva) {
       }
     }
   }
-  obj.position.set(x + sitio.dx, sitio.alto, z + sitio.dz);
+  const cota = cotaFija ?? sitio.alto;
+  obj.position.set(x + sitio.dx, cota, z + sitio.dz);
   obj.updateMatrix();
-  if (!esMuro || sitio.alto - sitio.bajo <= .018) return geometria;
+  if (!esMuro || Math.max(sitio.alto - cota, cota - sitio.bajo) <= .018) return geometria;
 
   // En la J se conserva la traza exacta. Solo la primera hilada del GLB baja
   // hasta el relieve. Las almenas y las juntas superiores quedan horizontales.
@@ -77,7 +78,7 @@ export function asentar(obj, geometria, huella, alturaEn, esMuro, reserva) {
   for (const i of huella.vertices) {
     const u = pos.getX(i) * obj.scale.x, v = pos.getZ(i) * obj.scale.z;
     const h = alturaEn(x + c * u + s * v, z - s * u + c * v);
-    pos.setY(i, (h - sitio.alto) / obj.scale.y);
+    pos.setY(i, (h - cota) / obj.scale.y);
   }
   propia.userData.verticesApoyo = huella.vertices;
   propia.computeVertexNormals();

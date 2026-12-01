@@ -120,6 +120,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     }
     return Infinity;
   }
+  const altoMuro = p['muralla.escala-alto'] ?? 2;
   const alto = a => a.vuelo ? (p['unidad.dron.altura'] ?? 2.5) : 0.6;
   function muere(a, t, tipo = 'derribo') {
     a.muere = t;
@@ -130,7 +131,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
   function disparo(tirador, objetivo, tImpacto, vuelo = 0.6, arma = 'misil') {
     const o = poseEn(objetivo, tImpacto);
     const s = poseEn(tirador, tImpacto - vuelo);
-    const z0 = tirador.vuelo ? alto(tirador) : 1.6;
+    const z0 = tirador.vuelo ? alto(tirador) : (tirador.z ?? 0) + (tirador.canon ?? 1.6);
     suceso(tImpacto - vuelo, 'disparo', tirador.id, { x: o.x, y: o.y, z: alto(objetivo), origen: [s.x, s.y, z0], arma, objetivo: objetivo.id });
     suceso(tImpacto, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo), arma });
   }
@@ -140,10 +141,14 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
   const sitio = (clave, def) => ini[clave] ? [ini[clave].x, ini[clave].y] : def;
   // escena.json: giro desde el norte hacia el este (−giro sobre Y con frente −Z) → rumbo desde +x hacia +y.
   const giroIni = clave => ini[clave] ? ini[clave].giro - Math.PI / 2 : Math.PI;
-  const fijo = (id, clave, pos) => actor(id, clave, -1, [{ t: 0, x: pos[0], y: pos[1] }], { rumbo0: giroIni(clave), rumboFinal: giroIni(clave), escena: true });
-  const torreta = fijo(ini.torreta?.id ?? 'torreta-1', 'torreta', sitio('torreta', [201.7, 86.6]));
-  const t1 = fijo(ini.t1?.id ?? 't1-1', 't1', sitio('t1', [198.4, 85.7]));
-  const tiradores = [torreta, t1];
+  // z: altura sobre el terreno de las unidades apoyadas en la muralla (la calcula app.js tras el montaje).
+  const fijo = (id, clave, pos, extra = {}) => actor(id, clave, -1, [{ t: 0, x: pos[0], y: pos[1] }], { rumbo0: giroIni(clave), rumboFinal: giroIni(clave), escena: true, z: ini[clave]?.z ?? 0, ...extra });
+  // Torreta esfera sobre la muralla: dispara con el cañón (telescopio) a ~1,1 m sobre su base.
+  const torreta = fijo(ini.torreta?.id ?? 'torreta-1', 'torreta', sitio('torreta', [201.7, 86.6]), { canon: .65 });
+  const tiradores = [torreta];
+  if (ini.t1) tiradores.push(fijo(ini.t1.id, 't1', sitio('t1', [198.4, 85.7])));
+  // Esfera eléctrica enterrada: lanza un arco al objetivo más cercano dentro de su radio.
+  const esfera = ini.esfera ? fijo(ini.esfera.id, 'esfera', sitio('esfera', [212.5, 79])) : null;
 
   // Transporte: lleva munición del almacén a la torreta durante la llegada y vuelve.
   const [tx, ty] = sitio('transporte', LUGARES.almacen);
@@ -165,7 +170,6 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     const r = rutaHasta(27 + i * 2.5, vel('arana'), [320, y0], [240, y0 + entre(-4, 4)], [LUGARES.vado[0] + entre(-2, 3), LUGARES.vado[1] + entre(-6, 6)]);
     tierra.push(actor(`arana-${i + 1}`, 'arana', r[0].t, r));
   }
-  programarDerribos(tierra, 28, 49.5);
 
   // ---------- Tramo cielo (50–80 s): enjambre de drones ----------
   const cielo = [];
@@ -174,7 +178,12 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     const r = rutaHasta(62 + i * 1.1, vel('dron'), [330, y0], [250, y0 + entre(-5, 5)], [222 + entre(-6, 6), 70 + entre(0, 22)], [212 + entre(-4, 4), 72 + entre(0, 18)]);
     cielo.push(actor(`dron-${i + 1}`, 'dron', Math.max(r[0].t, 40), r, { vuelo: true }));
   }
-  programarDerribos(cielo, 56, 79, true);
+  // Primero la esfera (defensa automática): lo que alcanza su arco ya no lo derriba la torreta.
+  // Reparto: uno de cada dos atacantes (por orden de llegada) queda para el arco; el resto, para la torreta.
+  const paraArco = g => [...g].sort((a, b) => a.nace - b.nace).filter((_, i) => i % 2 === 0);
+  const arcados = programarArcos([...paraArco(tierra), ...paraArco(cielo)], 20, 82);
+  programarDerribos(tierra.filter(a => !arcados.has(a)), 28, 49.5);
+  programarDerribos(cielo.filter(a => !arcados.has(a)), 56, 79);
 
   // ---------- Tramo asedio (80–110 s): tanques, VEH y WHL ----------
   const tanques = [];
@@ -186,7 +195,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     tanques.push(a);
     // Bombardeo de la muralla junto a la puerta (quemaduras).
     for (let k = 0, t = 84 + i * 1.7; t < 112; k++, t += 5 + entre(0, 1.5)) {
-      const objetivo = [LUGARES.puerta[0] + .5, LUGARES.puerta[1] - 14 + entre(0, 28), entre(1.5, 4)];
+      const objetivo = [LUGARES.puerta[0] + .5, LUGARES.puerta[1] - 14 + entre(0, 28), entre(1.5, 4 * altoMuro)];
       const s = poseEn(a, t);
       suceso(t, 'disparo', a.id, { x: objetivo[0], y: objetivo[1], z: objetivo[2], origen: [s.x - 2, s.y, 1.4], arma: 'obus' });
       suceso(t + 1.6, 'impacto-muralla', a.id, { x: objetivo[0], y: objetivo[1], z: objetivo[2], arma: 'obus' });
@@ -196,7 +205,9 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
   const veh = actor(ini.veh?.id ?? 'veh-1', 'veh', -1, ruta(86, vel('veh'), [vx, vy], [LUGARES.puerta[0] + 1, LUGARES.puerta[1]], [226, 92, 30], [LUGARES.puerta[0] + 1, LUGARES.puerta[1]], [vx, vy]), { escena: true, rumbo0: giroIni('veh') });
   const disparosVeh = [];
   for (let t = 96; t < 112; t += 2.2) disparosVeh.push([t + 1.2, Math.floor(entre(0, 3))]);
-  const [wx, wy] = sitio('whl', LUGARES.puerta);
+  // La muralla está cerrada: lo que esperaba en el vano de la puerta aguarda dentro, tras la puerta interior.
+  const dentro = ([x, y]) => Math.abs(x - LUGARES.puerta[0]) < 1.6 && Math.abs(y - LUGARES.puerta[1]) < 2.5 ? [LUGARES.puerta[0] - 3, y] : [x, y];
+  const [wx, wy] = dentro(sitio('whl', LUGARES.puerta));
   const victima = tanques[1];
   const destino = poseEn(victima, 100);
   const whl = actor(ini.whl?.id ?? 'whl-1', 'whl', -1, ruta(96, vel('whl'), [wx, wy], [LUGARES.puerta[0] + 3, LUGARES.puerta[1]], [destino.x - 1.2, destino.y]), { escena: true, rumbo0: giroIni('whl') });
@@ -210,6 +221,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     const vivos = tanques.filter(a => a.muere > t);
     if (vivos.length) disparo(veh, vivos[k % vivos.length], t, 1.2, 'misil-veh');
   }
+  programarPuertas([veh, whl]);
 
   // ---------- Clímax (110–150 s): oleada final y singularidad ----------
   const oleada = [];
@@ -224,7 +236,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     oleada.push(actor(`oleada-dron-${i + 1}`, 'dron', Math.max(r[0].t, 100), r, { vuelo: true }));
   }
   const [sx, sy] = LUGARES.singularidad;
-  suceso(124, 'singularidad-carga', torreta.id, { x: sx, y: sy, z: 0, origen: [torreta.puntos[0].x, torreta.puntos[0].y, 3] });
+  suceso(124, 'singularidad-carga', torreta.id, { x: sx, y: sy, z: 0, origen: [torreta.puntos[0].x, torreta.puntos[0].y, torreta.z + 1.2] });
   suceso(132, 'singularidad', torreta.id, { x: sx, y: sy, z: 1.5, radio: p['vfx.singularidad.radio-final'] ?? 12 });
   for (const a of [...oleada, ...tanques.filter(x => x.muere > 132)]) {
     const t = 133 + entre(0, 6) + Math.hypot(poseEn(a, 133).x - sx, poseEn(a, 133).y - sy) * .05;
@@ -238,20 +250,70 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
   sucesos.sort((a, b) => a.paso - b.paso);
   return { actores, sucesos, porId, duracion };
 
-  /** Reparte derribos deterministas entre t0 y t1, cada uno precedido de su disparo. */
-  /** Barrido del rayo desde lo alto de la torreta: sigue al objetivo durante `dur` s y lo derriba. */
-  function rayo(objetivo, t, dur = .9) {
+  /** Arco eléctrico de la esfera enterrada: une su emisor con el objetivo durante `dur` s y lo derriba. */
+  function rayo(objetivo, t, dur) {
     const o = poseEn(objetivo, t);
-    suceso(t - dur, 'rayo', torreta.id, { x: o.x, y: o.y, z: alto(objetivo), origen: [torreta.puntos[0].x, torreta.puntos[0].y, 6.2], objetivo: objetivo.id, duracion: dur });
+    const [ex, ey] = [esfera.puntos[0].x, esfera.puntos[0].y];
+    suceso(t - dur, 'rayo', esfera.id, { x: o.x, y: o.y, z: alto(objetivo), origen: [ex, ey, .5], objetivo: objetivo.id, duracion: dur });
     suceso(t, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo), arma: 'rayo' });
   }
+  /** La esfera dispara cada `recarga` s al atacante vivo más cercano dentro de su radio (distancia 3D). */
+  function programarArcos(grupo, t0, t1) {
+    const arcados = new Set();
+    if (!esfera) return arcados;
+    const radio = p['unidad.esfera.radio'] ?? 11, recarga = p['unidad.esfera.recarga'] ?? 3, dur = p['unidad.esfera.descarga'] ?? .55;
+    const [ex, ey] = [esfera.puntos[0].x, esfera.puntos[0].y];
+    for (let t = t0; t < t1; t += .25) {
+      let mejor = null, dMejor = radio;
+      for (const a of grupo) {
+        if (arcados.has(a) || t < a.nace) continue;
+        const q = poseEn(a, t);
+        const d = Math.hypot(q.x - ex, q.y - ey, alto(a) - .5);
+        if (d < dMejor) { dMejor = d; mejor = a; }
+      }
+      if (!mejor) continue;
+      arcados.add(mejor);
+      rayo(mejor, t + dur, dur);
+      muere(mejor, t + dur);
+      t += dur + recarga - .25;
+    }
+    return arcados;
+  }
+  /** Ventanas de las dos puertas: se abren (la interior primero al salir) cuando una unidad cruza el vano. */
+  function programarPuertas(moviles) {
+    const [px, py] = LUGARES.puerta;
+    const cruces = [];
+    for (const a of moviles) {
+      let antes = null;
+      for (let t = 0; t <= duracion; t += .1) {
+        const q = poseEn(a, t);
+        if (!q.vivo) { antes = null; continue; }
+        const lado = Math.abs(q.y - py) < 3 ? Math.sign(q.x - px) : 0;
+        if (lado && antes && lado !== antes) cruces.push({ t, sale: lado > 0 });
+        if (lado) antes = lado;
+      }
+    }
+    const ventanas = [];
+    for (const c of cruces.sort((a, b) => a.t - b.t)) {
+      const v = ventanas[ventanas.length - 1];
+      if (v && c.t - 2.4 <= v.t1 + 1) v.t1 = c.t + 1.6;
+      else ventanas.push({ t0: c.t - 2.4, t1: c.t + 1.6, sale: c.sale });
+    }
+    for (const v of ventanas) {
+      const [primera, segunda] = v.sale ? ['interior', 'exterior'] : ['exterior', 'interior'];
+      suceso(v.t0, 'puerta', null, { puerta: primera, estado: 'abre' });
+      suceso(v.t0 + .5, 'puerta', null, { puerta: segunda, estado: 'abre' });
+      suceso(v.t1, 'puerta', null, { puerta: primera, estado: 'cierra' });
+      suceso(v.t1 + .5, 'puerta', null, { puerta: segunda, estado: 'cierra' });
+    }
+  }
 
-  function programarDerribos(grupo, t0, t1, conRayo = false) {
+  /** Reparte derribos deterministas entre t0 y t1, cada uno precedido de su disparo. */
+  function programarDerribos(grupo, t0, t1) {
     const orden = [...grupo].sort((a, b) => a.nace - b.nace);
     orden.forEach((a, i) => {
       const enRango = alcanza(a, [torreta.puntos[0].x, torreta.puntos[0].y], 48);
       const t = Math.max(t0 + (t1 - t0) * (i + entre(.2, .8)) / orden.length, Math.min(enRango + 1.5, t1 + 1));
-      if (conRayo && i % 2 === 0) { rayo(a, t); muere(a, t); return; }
       const tirador = tiradores[i % tiradores.length];
       disparo(tirador, a, t, a.vuelo ? .9 : .7);
       if (entre(0, 1) < .5) disparo(tirador, a, t - 1.6, .7); // fallo previo cerca

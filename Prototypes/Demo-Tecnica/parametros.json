@@ -140,6 +140,10 @@
       "valor": "#976B49",
       "describe": "Color del canto (corte lateral) de la maqueta."
     },
+    "maqueta.cable.color": {
+      "valor": "#8C7051",
+      "describe": "Color de la tierra removida entre la muralla y la esfera."
+    },
     "maqueta.canto.grosor": {
       "valor": 5.2,
       "describe": "Profundidad visible del canto.",
@@ -217,13 +221,31 @@
       ]
     },
     "unidad.dron.altura": {
-      "valor": 2.5,
+      "valor": 4.25,
       "describe": "Altura de vuelo del dron.",
       "unidad": "m",
       "rango": [
         1,
         8
       ]
+    },
+    "unidad.esfera.radio": {
+      "valor": 11,
+      "describe": "Radio en el que la esfera lanza su arco al objetivo más cercano.",
+      "unidad": "m",
+      "rango": [4, 25]
+    },
+    "unidad.esfera.recarga": {
+      "valor": 3,
+      "describe": "Pausa de la esfera entre un arco y el siguiente.",
+      "unidad": "s",
+      "rango": [0.5, 10]
+    },
+    "unidad.esfera.descarga": {
+      "valor": 0.55,
+      "describe": "Duración de cada arco hasta destruir su objetivo.",
+      "unidad": "s",
+      "rango": [0.2, 2]
     },
     "unidad.tanque.alcance": {
       "valor": 40,
@@ -353,8 +375,8 @@
       ]
     },
     "vfx.rayo.color": {
-      "valor": "#FFF0B6",
-      "describe": "Color del núcleo del rayo láser."
+      "valor": "#F2F8FF",
+      "describe": "Color del núcleo del arco eléctrico de la esfera."
     },
     "vfx.rayo.grosor": {
       "valor": 0.064,
@@ -366,12 +388,12 @@
       ]
     },
     "vfx.rayo.color-vaina": {
-      "valor": "#FF7230",
-      "describe": "Naranja de la vaina alrededor del núcleo (pedido por Astra)."
+      "valor": "#6FB6FF",
+      "describe": "Azul eléctrico del halo alrededor del núcleo del arco."
     },
     "vfx.rayo.serpenteo": {
       "valor": 0.32,
-      "describe": "Cuánto ondula el rayo.",
+      "describe": "Cuánto zigzaguea el arco eléctrico.",
       "rango": [
         0,
         1

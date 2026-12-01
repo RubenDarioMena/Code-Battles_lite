@@ -17,19 +17,19 @@
       "id": "tramo.tierra",
       "desde": 20,
       "hasta": 50,
-      "describe": "Orugas y arañas por el vado; disparan la torreta y el T1.",
+      "describe": "Orugas y arañas por el vado; disparan la torreta del torreón y la esfera eléctrica.",
       "planos": [
-        {"id": "plano.muralla", "en": 20, "posicion": [220, 11.4, 98], "mira": [207, 2.5, 81], "fov": 40},
-        {"id": "plano.vado", "en": 37, "posicion": [225, 6.5, 93], "mira": [215, 1.3, 81.8], "fov": 41}
+        {"id": "plano.muralla", "en": 20, "posicion": [235, 17.5, 103], "mira": [210, 5.5, 83], "fov": 40},
+        {"id": "plano.vado", "en": 37, "posicion": [230, 9.5, 97], "mira": [213, 2.5, 81.5], "fov": 41}
       ]
     },
     {
       "id": "tramo.cielo",
       "desde": 50,
       "hasta": 80,
-      "describe": "Enjambre de drones; explosiones aéreas y barrido del rayo.",
+      "describe": "Enjambre de drones; arcos de la esfera y misiles de la torreta.",
       "planos": [
-        {"id": "plano.cielo", "en": 50, "posicion": [249, 7.5, 62], "mira": [227.2, 2.1, 82.2], "fov": 42}
+        {"id": "plano.cielo", "en": 50, "posicion": [238, 2.6, 68], "mira": [214, 6, 85], "fov": 44}
       ]
     },
     {
@@ -48,7 +48,7 @@
       "hasta": 150,
       "describe": "Oleada final; la singularidad carga el piso y la devora.",
       "planos": [
-        {"id": "plano.oleada", "en": 110.6, "posicion": [302, 9, 96], "mira": [255.1, 1.6, 74], "fov": 36},
+        {"id": "plano.oleada", "en": 110.6, "posicion": [290, 7, 96], "mira": [246, 3.2, 79], "fov": 36},
         {"id": "plano.singularidad", "en": 125, "posicion": [234, 4.3, 88.2], "mira": [238, 1.65, 81.5], "fov": 39}
       ]
     },

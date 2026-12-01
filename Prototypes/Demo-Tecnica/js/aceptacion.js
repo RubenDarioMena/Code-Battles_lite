@@ -186,7 +186,8 @@ function medirSuelo(filas, t) {
   const caja = new THREE.Box3(), cajaInstancias = new THREE.Box3();
   const posicion = new THREE.Vector3(), vertice = new THREE.Vector3();
   for (const a of sucesos.actores) {
-    if (a.vuelo || a.clave === 'unidad.dron' || !poseEn(a, t).vivo) continue;
+    // La esfera eléctrica va enterrada a propósito (asoma ~0,5 m): no tiene pies que apoyar.
+    if (a.vuelo || a.clave === 'unidad.dron' || a.clave === 'unidad.esfera' || !poseEn(a, t).vivo) continue;
     const objeto = mundo.unidades.get(a.id);
     caja.makeEmpty();
     objeto?.traverseVisible(o => {
@@ -207,7 +208,9 @@ function medirSuelo(filas, t) {
     if (objeto && !caja.isEmpty()) {
       objeto.getWorldPosition(posicion);
       // alturaEn consulta el triángulo superior bajo la vertical del actor, y la losa cuando corresponde.
-      suelo = mundo.alturaEn(posicion.x, posicion.z);
+      // Las unidades con apoyo «muralla» (la torreta del torreón) pisan el adarve, no el terreno.
+      suelo = objeto.userData.apoyo === 'muralla' && mundo.alturaMuralla
+        ? mundo.alturaMuralla(posicion.x, posicion.z) : mundo.alturaEn(posicion.x, posicion.z);
     }
     const diferencia = caja.min.y - suelo;
     const medida = Number.isFinite(diferencia);
