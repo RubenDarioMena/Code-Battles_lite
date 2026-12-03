@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R4 · Mosaico · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fira+Code:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r4.css">
+</head>
+<body data-dir="r4" data-inicio="campana">
+
+<!-- ================= TABLERO (CAMPAÑA) ================= -->
+<section data-pantalla="campana" data-titulo="Tablero" class="r4-pagina">
+<header class="r4-cab">
+<strong class="flex1 r4-marca">Code Battle</strong>
+<span class="mono tenue peque">Bodega 31 · ₵ 300 · Energía 6/10</span>
+<button type="button" class="b discontinuo" data-abrir="r4-menu-tarjetas" aria-haspopup="true">+ Tarjeta</button>
+<div class="r4-menu" id="r4-menu-tarjetas" data-capa data-menu><button type="button" data-tarjeta="glosario">Glosario</button><button type="button" data-tarjeta="estadisticas">Estadísticas</button><button type="button" data-tarjeta="retos">Retos de la comunidad</button></div>
+<a href="#ajustes" class="b">Personalizar</a>
+</header>
+<div class="r4-tablero" id="r4-tablero">
+<section class="t c7 sin-pad" aria-labelledby="t-seguir">
+<div class="r4-portada"><img src="../img/mapa-b6.jpg" alt="Vista de combate de la Batalla B6"><span class="pastilla">Continuar donde lo dejaste</span></div>
+<div class="fila-wrap pad18 g16"><div class="col g4 flex1"><span class="lbl acento-t">Batalla B6 · intentos: <span data-sim-txt="ejecuciones">0</span></span><h1 id="t-seguir" class="r4-h1">Fuera de la muralla</h1><span class="tenue">Meta: 12 derribos de 14 y como mucho 2 brechas.</span></div>
+<a href="#juego" class="b grande acento">Continuar</a></div>
+</section>
+<section class="t c5" aria-labelledby="t-cam">
+<div class="fila-entre"><span class="lbl" id="t-cam">Nivel 1 · camino</span><span class="tenue peque">11 de 15</span></div>
+<div class="r4-pasos" aria-hidden="true" id="r4-pasos"></div>
+<ol class="r4-lista-hitos" id="r4-hitos-cortos"></ol>
+<button type="button" class="enlace" data-abrir="dlg-hitos">Ver los 15 hitos y sus checkpoints</button>
+</section>
+<section class="t c4" aria-labelledby="t-arch">
+<span class="lbl" id="t-arch">Archivo de programas</span>
+<div class="col g6 mono" id="r4-archivo"></div>
+</section>
+<section class="t c5" aria-labelledby="t-dist">
+<div class="fila-entre"><span class="lbl" id="t-dist">Mis distribuciones</span><button type="button" class="b chico" data-abrir="dlg-importar">Importar código</button></div>
+<div class="r4-dists" id="r4-dists"></div>
+<span class="tenue peque">Comparte una distribución con su código: <code class="mono acento-t" id="r4-codigo-dist">CBL-L-7Q2F</code></span>
+</section>
+<section class="t c3 r4-anadir" aria-label="Añadir tarjeta"><button type="button" class="r4-anadir-b" data-abrir="r4-menu-tarjetas"><span>+</span>Añade una tarjeta: Glosario, Estadísticas, Retos de la comunidad…</button></section>
+</div>
+</section>
+
+<!-- ================= JUEGO ================= -->
+<section data-pantalla="juego" data-titulo="Juego" class="r4-juego">
+<header class="r4-jcab">
+<a href="#campana" class="b cuadro" aria-label="Volver al tablero">←</a>
+<div class="col g2"><span class="lbl">Batalla B6</span><h1 class="r4-h1j">Fuera de la muralla</h1></div>
+<div role="tablist" aria-label="Distribuciones" class="r4-dist-tabs" id="r4-dist-tabs"></div>
+<button type="button" class="b discontinuo" data-abrir="r4-biblioteca" aria-haspopup="true">+ Panel</button>
+<div class="r4-menu r4-biblioteca" id="r4-biblioteca" data-capa data-menu><span class="lbl">Paneles fuera de la distribución</span><div id="r4-bib-lista" class="col g4"></div><span class="tenue peque">Arrastra un panel de aquí sobre otro para cambiarlos.</span></div>
+<button type="button" class="b" id="r4-guardar">Guardar distribución</button>
+<span class="flex1"></span>
+<button type="button" class="b rojo" data-sim="detener" data-ver-sim="corriendo pausa" data-tecla="space">■ Detener</button>
+<button type="button" class="b acento" data-sim="iniciar" data-ver-sim="parado fin" data-tecla="space">▶ Ejecutar</button>
+<button type="button" class="b cuadro" data-sim="alternar" data-tecla="p" data-ver-sim="corriendo pausa" aria-label="Pausa o reanudar (P)"><span data-ver-sim="corriendo">❚❚</span><span data-ver-sim="pausa">▶︎</span></button>
+<div class="seg" role="group" aria-label="Velocidad" data-opciones data-sim-vel><button type="button" class="on" data-valor="1" data-sim="velocidad:1">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button><button type="button" data-valor="4" data-sim="velocidad:4">4×</button></div>
+<a href="#ajustes" class="b">Personalizar</a>
+</header>
+<div class="r4-mosaico" id="r4-mosaico">
+<section class="t panel" data-panel-id="mapa" aria-label="Panel Mapa">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span>Mapa<span class="flex1"></span><div class="seg mini" data-opciones data-ajuste="vista"><button type="button" class="on" data-valor="3d">3D</button><button type="button" data-valor="plano">Plano</button></div><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-mapa"><img class="vista-3d" src="../img/mapa-b6.jpg" alt="Campo de la Batalla B6"><img class="vista-plano" src="../img/mapa-b6-plano.png" alt="Plano de la Batalla B6"><span class="etq" data-sim-unidad="VEH-01">VEH-01 <span data-sim-txt="u:VEH-01:vida">4 de 4</span></span></div>
+</section>
+<section class="t panel" data-panel-id="codigo" aria-label="Panel Código">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span><div role="tablist" class="fila g2"><button class="tb on" role="tab" type="button" data-tab="prog:salida" aria-selected="true">Salida · VEH-01</button><button class="tb" role="tab" type="button" data-tab="prog:defensa">Defensa · 2</button></div><span class="flex1"></span><div class="seg mini"><button type="button" class="on" data-tab="lang:js">JS</button><button type="button" data-tab="lang:py">Py</button></div><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-cod" data-panel="prog:salida"><div data-panel="lang:js" data-codigo="js"></div><div data-panel="lang:py" data-codigo="py" hidden></div></div>
+<div class="r4-cod" data-panel="prog:defensa" hidden><div class="ln"><i>1</i><code><span class="tk-kw">while</span> (<span class="tk-kw">true</span>) {</code></div><div class="ln"><i>2</i><code>  <span class="tk-kw">const</span> d = <span class="tk-fn">autoTarget</span>();</code></div><div class="ln"><i>3</i><code>  <span class="tk-kw">if</span> (d) <span class="tk-fn">discharge</span>(d);</code></div><div class="ln"><i>4</i><code>  <span class="tk-kw">await</span> <span class="tk-fn">wait</span>(<span class="tk-num">3</span>);</code></div><div class="ln"><i>5</i><code>}</code></div></div>
+<div class="r4-cod-pie"><button type="button" class="b chico mono fn" data-aviso="Insertado: autoTarget()">autoTarget</button><button type="button" class="b chico mono fn" data-aviso="Insertado: regularShoot()">regularShoot</button><button type="button" class="b chico mono kw" data-aviso="Insertado: while">while</button><button type="button" class="b chico acento derecha" data-tecla="mod+s" data-aviso="Cambios aplicados a VEH-01">Aplicar ⌘S</button></div>
+</section>
+<section class="t panel" data-panel-id="unidades" aria-label="Panel Unidades">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span><div role="tablist" class="fila g2"><button class="tb on" role="tab" type="button" data-tab="und:lista" aria-selected="true">Unidades</button><button class="tb" role="tab" type="button" data-tab="und:ficha">Ficha VEH-01</button></div><span class="flex1"></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-unidades" data-panel="und:lista" id="r4-unidades"></div>
+<dl class="r4-ficha mono" data-panel="und:ficha" hidden><dt>tipo</dt><dd>Unidad móvil · ▲ ofensiva</dd><dt>vida</dt><dd data-sim-txt="u:VEH-01:vida">4 de 4</dd><dt>estado</dt><dd data-sim-txt="u:VEH-01:estado">En la bodega</dd><dt>arma</dt><dd>regularShoot · alcance 9 m</dd><dt>programa</dt><dd>Salida · JS</dd></dl>
+</section>
+<section class="t panel" data-panel-id="vigilar" aria-label="Panel Vigilar">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span>Vigilar<span class="flex1"></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-vigilar" id="r4-vigilar"></div>
+<form class="r4-vig-nueva" id="r4-vig-form"><input id="r4-vig-input" placeholder="Añadir expresión: p. ej. LAU_01.hp" aria-label="Añadir expresión a vigilar"><button type="submit" class="b chico">+</button></form>
+</section>
+<section class="t panel" data-panel-id="tiempo" aria-label="Panel Línea de tiempo">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span><div role="tablist" class="fila g2"><button class="tb on" role="tab" type="button" data-tab="tiempo:linea" aria-selected="true">Línea de tiempo</button><button class="tb" role="tab" type="button" data-tab="tiempo:registro">Registro</button></div><span class="flex1"></span><span class="tenue peque r4-resumen">Brechas <b data-sim-txt="brechas">0</b>/2 · Derribos <b data-sim-txt="derribos">0</b>/12 · <b class="mono" data-sim-txt="t">0:00</b></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-linea" data-panel="tiempo:linea"><div class="r4-pista"><i></i><b data-sim-barra="tiempo"></b><div class="marcas" data-sim-marcas></div></div><div class="fila-wrap tenue peque g16"><span><span class="verde">▮</span> derribo</span><span><span class="ambar">▮</span> aviso</span><span>Clic en una marca para ir a su línea de código.</span></div></div>
+<ol class="r4-registro" data-panel="tiempo:registro" data-sim-registro="arriba" hidden></ol>
+</section>
+<section class="t panel" data-panel-id="mision" aria-label="Panel Misión">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span>Misión<span class="flex1"></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-mision"><p>Saca el vehículo por la puerta y no dejes pasar más de <b>dos</b> enemigos.</p><div class="r4-meta"><span>Derribos</span><b><span data-sim-txt="derribos">0</span> / 12</b></div><div class="barra"><span data-sim-barra="derribos"></span></div><div class="r4-meta"><span>Brechas</span><b><span data-sim-txt="brechas">0</span> / 2 máx</b></div><div class="nota"><b>Pista</b> Las torretas persiguen drones; VEH-01 cubre la puerta desde fuera.</div><div class="nota"><b>Nuevo</b> <code class="mono">moveTo</code> y <code class="mono">await arrive()</code>.</div></div>
+</section>
+<section class="t panel" data-panel-id="api" aria-label="Panel Referencia de la API">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span>Referencia de la API<span class="flex1"></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<div class="r4-api"><input class="r4-input" type="search" placeholder="Buscar: mover, disparar…" aria-label="Buscar en la referencia" data-filtrar="#r4-api-lista"><div id="r4-api-lista" class="col g8"></div></div>
+</section>
+<section class="t panel" data-panel-id="glosario" aria-label="Panel Glosario">
+<div class="th" draggable="true"><span class="gr" aria-hidden="true">⠿⠿</span>Glosario<span class="flex1"></span><button type="button" class="ic" data-maximizar aria-label="Maximizar">⤢</button><button type="button" class="ic" data-menu-panel aria-label="Opciones del panel">⋯</button></div>
+<dl class="r4-glosario" id="r4-glosario"></dl>
+</section>
+<div class="r4-tiradores" id="r4-tiradores"></div>
+</div>
+<div class="r4-menu r4-menu-panel" id="r4-menu-panel" data-capa data-menu></div>
+</section>
+
+<!-- ================= MÓVIL ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r4-fondo-movil">
+<div class="telefono r4-tel">
+<div class="r4-tel-cab"><button type="button" class="b acento" data-abrir="r4-hoja">Batalla ▾</button><span class="flex1 centro tenue peque">B6 · <b data-sim-txt="derribos">0</b>/12 · <b class="mono" data-sim-txt="t">0:00</b></span><button type="button" class="b rojo cuadro" data-sim="detener" data-ver-sim="corriendo pausa" aria-label="Detener">■</button><button type="button" class="b acento cuadro" data-sim="iniciar" data-ver-sim="parado fin" aria-label="Ejecutar">▶</button><button type="button" class="b cuadro" data-sim="alternar" data-ver-sim="corriendo pausa" aria-label="Pausa o reanudar"><span data-ver-sim="corriendo">❚❚</span><span data-ver-sim="pausa">▶︎</span></button></div>
+<div class="r4-tel-zona" id="r4-tel-zona">
+<div class="r4-tp" data-tp="mapa"><img src="../img/mapa-b6.jpg" alt="Campo de la Batalla B6"><span class="pastilla">Mapa</span></div>
+<div class="r4-sep" id="r4-sep" role="separator" aria-label="Reparto entre paneles" aria-orientation="horizontal" tabindex="0"><span></span></div>
+<div class="r4-tp" data-tp="codigo"><div class="r4-cod" data-codigo="js"></div></div>
+<div class="r4-tp" data-tp="unidades" hidden><div class="r4-unidades" id="r4-tel-unidades"></div></div>
+<div class="r4-tp" data-tp="vigilar" hidden><div class="r4-vigilar" id="r4-tel-vigilar"></div></div>
+<div class="r4-tp" data-tp="consola" hidden><ol class="r4-registro" data-sim-registro="arriba"></ol></div>
+</div>
+<nav class="r4-dock" aria-label="Paneles" id="r4-dock"><button type="button" data-dock="mapa" class="on">Mapa</button><button type="button" data-dock="codigo" class="on">Código</button><button type="button" data-dock="unidades">Unidades</button><button type="button" data-dock="vigilar">Vigilar</button><button type="button" data-dock="consola">Consola</button></nav>
+<section class="r4-hoja" id="r4-hoja" data-capa aria-labelledby="t-hoja">
+<span class="asa"></span>
+<div class="fila g8"><h2 id="t-hoja" class="flex1">Paneles de «Batalla»</h2><button type="button" class="b" data-cerrar>Listo</button></div>
+<div class="fila g6 desliza" data-opciones><button type="button" class="b chico" data-valor="aprender" data-tel-dist>Aprender</button><button type="button" class="b chico" data-valor="programar" data-tel-dist>Programar</button><button type="button" class="b chico on" data-valor="batalla" data-tel-dist>Batalla</button></div>
+<div id="r4-hoja-lista" class="col"></div>
+<p class="tenue peque">En el teléfono caben dos paneles a la vez; el resto queda a un toque en la barra de abajo.</p>
+</section>
+</div>
+<div class="nota-movil"><span class="lbl">Móvil · R4</span><p>Dos paneles a la vez y el reparto se ajusta arrastrando la barra del medio. Al encender un tercer panel se apaga el más antiguo.</p></div>
+</section>
+
+<!-- ================= PERSONALIZAR ================= -->
+<section data-pantalla="ajustes" data-titulo="Personalizar" class="r4-pagina">
+<header class="r4-cab"><a href="#juego" class="b">← Volver</a><h1 class="flex1 r4-h1p">Personalizar · <span id="r4-p-nombre">Batalla</span></h1><button type="button" class="b" data-restablecer>Deshacer todo</button><button type="button" class="b" id="r4-exportar">Exportar código</button><button type="button" class="b acento" id="r4-guardar-p">Guardar</button></header>
+<div class="r4-estudio">
+<main class="r4-lienzo-zona" aria-label="Lienzo de la distribución">
+<div class="fila-entre"><span class="lbl">Elige una distribución para editarla; en el juego se arrastran los paneles y los bordes</span><div class="seg" role="group" aria-label="Pantalla de prueba" data-opciones data-ajuste="prueba"><button type="button" class="on" data-valor="pc">PC</button><button type="button" data-valor="tableta">Tableta</button><button type="button" data-valor="telefono">Teléfono</button></div></div>
+<div class="fila-wrap g6" id="r4-p-dists" role="group" aria-label="Distribución que se edita"></div>
+<div class="r4-lienzo" id="r4-lienzo"></div>
+<div class="fila-wrap g8"><span class="lbl">Biblioteca</span><span id="r4-p-bib" class="fila-wrap g8"></span></div>
+</main>
+<aside class="r4-opciones" aria-label="Opciones">
+<div class="grp"><span class="lbl">Color de acento</span><div role="radiogroup" aria-label="Color de acento" class="fila g10" data-opciones data-ajuste="acento"><button class="dot on" type="button" role="radio" data-valor="violeta" aria-label="Violeta" style="background:#a78bfa"></button><button class="dot" type="button" role="radio" data-valor="azul" aria-label="Azul" style="background:#7b9cff"></button><button class="dot" type="button" role="radio" data-valor="turquesa" aria-label="Turquesa" style="background:#5fe3d2"></button><button class="dot" type="button" role="radio" data-valor="ambar" aria-label="Ámbar" style="background:#ffb547"></button><button class="dot" type="button" role="radio" data-valor="rosa" aria-label="Rosa" style="background:#f09ad6"></button><label class="dot libre" data-valor="libre" title="Elegir otro color"><input type="color" value="#a78bfa" id="r4-color"></label></div></div>
+<div class="grp"><span class="lbl">Fondo</span><div class="seg" role="group" aria-label="Fondo" data-opciones data-ajuste="fondo"><button type="button" class="on" data-valor="grafito">Grafito</button><button type="button" data-valor="negro">Negro puro</button><button type="button" data-valor="claro">Claro</button></div></div>
+<div class="grp"><span class="lbl">Densidad</span><div class="seg" role="group" aria-label="Densidad" data-opciones data-ajuste="densidad"><button type="button" data-valor="compacta">Compacta</button><button type="button" class="on" data-valor="normal">Normal</button><button type="button" data-valor="tactil">Táctil</button></div></div>
+<div class="grp"><span class="lbl">Esquinas</span><div class="seg" role="group" aria-label="Esquinas" data-opciones data-ajuste="esquinas"><button type="button" data-valor="rectas">Rectas</button><button type="button" class="on" data-valor="suaves">Suaves</button><button type="button" data-valor="redondas">Redondas</button></div></div>
+<div class="grp"><span class="lbl">Letra</span>
+<label class="fila-entre">Interfaz<select data-ajuste="letra"><option value="manrope">Manrope</option><option value="atkinson">Atkinson Hyperlegible</option><option value="sistema">Sistema</option></select></label>
+<label class="fila-entre">Tamaño del código<input type="range" min="12" max="18" value="13.5" step="0.5" data-ajuste="tam-codigo" data-var="--tam-codigo" data-unidad="px" aria-label="Tamaño del código"></label></div>
+<div class="grp"><span class="lbl">Paneles</span>
+<label class="fila-entre">Cabeceras de panel<select data-ajuste="cabeceras"><option value="siempre">Siempre</option><option value="pasar">Al pasar el ratón</option></select></label>
+<label class="fila-entre">Separación<input type="range" min="0" max="16" value="6" data-ajuste="sep" data-var="--sep" data-unidad="px" aria-label="Separación entre paneles"></label></div>
+</aside>
+</div>
+</section>
+
+<!-- ================= CAPAS ================= -->
+<dialog id="dlg-resultado" class="r4-dlg" data-al-terminar aria-labelledby="r4-res-t"><span class="lbl si-perdio ambar">Intento terminado</span><span class="lbl si-gano verde">¡Batalla superada!</span><h2 id="r4-res-t" data-res="titulo">Resultado</h2><p data-res="resumen"></p>
+<div class="nota"><b>Qué pasó</b> <span data-res="causa"></span> <button type="button" class="enlace" data-ir-linea="1" data-cerrar>Ir a la línea 1</button></div>
+<div class="nota si-perdio"><b>Una idea</b> <span data-res="idea"></span> <button type="button" class="b chico acento si-sin-arreglo" data-sim="arreglar">Aplicar x 210</button></div>
+<div class="fila g10 fin"><button type="button" class="b" data-cerrar>Cerrar</button><button type="button" class="b acento si-perdio" data-sim="reintentar" data-cerrar>Reintentar</button><a href="#campana" class="b acento si-gano">Al tablero</a></div></dialog>
+<dialog id="dlg-hitos" class="r4-dlg" aria-labelledby="r4-hit-t"><h2 id="r4-hit-t">Los 15 hitos</h2><ol class="r4-lista-hitos largo" id="r4-hitos-todos"></ol><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-importar" class="r4-dlg" aria-labelledby="r4-imp-t"><h2 id="r4-imp-t">Importar una distribución</h2><p class="tenue">Pega el código que te pasaron (p. ej. CBL-L-7Q2F).</p><input class="r4-input" placeholder="CBL-L-…" aria-label="Código de distribución"><div class="fila g10 fin"><button type="button" class="b" data-cerrar>Cancelar</button><button type="button" class="b acento" data-cerrar data-aviso="Distribución importada como «★ Mi taller» (simulado)">Importar</button></div></dialog>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="r4-mosaico.js"></script>
+<script src="r4.js"></script>
+</body>
+</html>

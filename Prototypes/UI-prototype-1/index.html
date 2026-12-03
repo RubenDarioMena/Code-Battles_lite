@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo de interfaz · Code Battle Lite</title>
+<link rel="stylesheet" href="comun/base.css">
+<style>
+  :root { --fondo: #f6f5f1; --tarjeta: #fff; --texto: #17181c; --tenue: #52555e; --borde: #d9d7cf; --acento: #2f5bd3; --foco: #2f5bd3; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #111216; --tarjeta: #1b1d22; --texto: #ecedf0; --tenue: #a7abb5; --borde: #30333b; --acento: #8fb0ff; --foco: #ffd60a; } }
+  body { background: var(--fondo); color: var(--texto); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 40px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; } h2 { margin: 0; font-size: 20px; } p { margin: 0; }
+  .intro { display: flex; flex-direction: column; gap: 12px; max-width: 760px; } .tenue { color: var(--tenue); }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .dir { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; border-top: 6px solid var(--c); }
+  .dir .num { font: 700 12px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--tenue); text-transform: uppercase; }
+  .dir ul { margin: 0; padding-left: 18px; color: var(--tenue); font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .enlaces a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .enlaces a:first-child { background: var(--texto); color: var(--fondo); border-color: var(--texto); }
+  .enlaces a:hover { border-color: var(--acento); }
+  .notas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .notas section { padding: 18px 20px; border: 1px solid var(--borde); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .notas ul { margin: 0; padding-left: 18px; color: var(--tenue); font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
+  kbd { font: 600 12px ui-monospace, monospace; border: 1px solid var(--borde); border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<main>
+<header class="intro">
+<p class="tenue">Code Battle Lite · prototipo de interfaz 1</p>
+<h1>Cinco direcciones de interfaz que se pueden recorrer</h1>
+<p>Cada dirección es una propuesta completa de la interfaz con cuatro pantallas: <b>campaña</b>, <b>juego</b>, <b>móvil</b> y <b>ajustes</b>. Los botones, ventanas, menús y atajos funcionan; la batalla es una simulación falsa de la B6 que repite siempre el mismo guion (pierde, explica por qué, se aplica la idea y gana).</p>
+<p class="tenue">No usa el motor del juego. Los ajustes de cada dirección se guardan en este navegador. En cualquier pantalla, la pestaña <b>Prototipo</b> del borde derecho salta entre pantallas y direcciones o restablece los ajustes.</p>
+</header>
+
+<div class="rejilla">
+<article class="dir" style="--c:#4fb3a9">
+<span class="num">R1</span><h2>Puesto de mando</h2>
+<p class="tenue">Para quien quiere todo a la vista: unidades, mapa, código y registro en una sola pantalla densa, ordenable.</p>
+<ul><li>Cuatro distribuciones (equilibrado, mapa, código, apilado) y lado izquierdo o derecho.</li><li>Paleta de órdenes con búsqueda (<kbd>/</kbd>), línea de tiempo con marcas que llevan al código.</li><li>Ajustes con vista previa en vivo: escala, densidad, HUD y accesibilidad.</li></ul>
+<div class="enlaces"><a href="r1-mando/index.html#juego">Abrir el juego</a><a href="r1-mando/index.html#campana">Campaña</a><a href="r1-mando/index.html#movil">Móvil</a><a href="r1-mando/index.html#ajustes">Ajustes</a></div>
+</article>
+<article class="dir" style="--c:#c9a25b">
+<span class="num">R2</span><h2>Cuaderno de campo</h2>
+<p class="tenue">Para aprender: cada batalla es una página con cuatro pasos (leer, escribir, probar, revisar) y notas al margen.</p>
+<ul><li>Los pasos avanzan solos con la simulación y se marcan al cumplirse.</li><li>Pistas por niveles, notas en el código y explicación sencilla o técnica.</li><li>Temas papel, noche, oscuro y contraste; interlineado y renglones.</li></ul>
+<div class="enlaces"><a href="r2-cuaderno/index.html#juego">Abrir la página</a><a href="r2-cuaderno/index.html#campana">Índice</a><a href="r2-cuaderno/index.html#movil">Móvil</a><a href="r2-cuaderno/index.html#ajustes">Preferencias</a></div>
+</article>
+<article class="dir" style="--c:#e98ad0">
+<span class="num">R3</span><h2>Táctico</h2>
+<p class="tenue">Para jugar con teclado: el mapa ocupa toda la pantalla, los paneles son de vidrio y el código vive en un cajón.</p>
+<ul><li>Mapa de operaciones navegable con flechas e Intro.</li><li>Grupos <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, órdenes <kbd>M</kbd> <kbd>A</kbd> <kbd>H</kbd>, cajón con <kbd>E</kbd>.</li><li>Atajos reasignables con perfiles (RTS, zurdo, sencillo); teléfono en horizontal.</li></ul>
+<div class="enlaces"><a href="r3-tactico/index.html#juego">Abrir el combate</a><a href="r3-tactico/index.html#campana">Operaciones</a><a href="r3-tactico/index.html#movil">Móvil</a><a href="r3-tactico/index.html#ajustes">Ajustes</a></div>
+</article>
+<article class="dir" style="--c:#a78bfa">
+<span class="num">R4</span><h2>Mosaico</h2>
+<p class="tenue">Para quien quiere montar su propio puesto: paneles que se arrastran, se intercambian, se redimensionan y se guardan.</p>
+<ul><li>Distribuciones Aprender, Programar, Batalla, Presentar y «★ Mi taller» (<kbd>1</kbd>–<kbd>5</kbd>).</li><li>Arrastra una cabecera para cambiar paneles, o usa su menú ⋯; bordes con ratón o flechas; maximizar.</li><li>Color de acento, fondo, densidad, esquinas, letra; código para compartir la distribución.</li></ul>
+<div class="enlaces"><a href="r4-mosaico/index.html#juego">Abrir el mosaico</a><a href="r4-mosaico/index.html#campana">Tablero</a><a href="r4-mosaico/index.html#movil">Móvil</a><a href="r4-mosaico/index.html#ajustes">Personalizar</a></div>
+</article>
+<article class="dir" style="--c:#ffd60a">
+<span class="num">R5</span><h2>Foco</h2>
+<p class="tenue">Accesibilidad primero: una cosa a la vez, botones grandes, alto contraste, narración y voz.</p>
+<ul><li>Misión → Código → Probar → Resultado, con un solo botón principal.</li><li>Órdenes con botones «Añadir en la línea», sin teclear; subtítulos y anuncios para lector de pantalla.</li><li>Ocho categorías de ajustes: tamaño de texto, contraste, daltonismo, foco, destellos, atajos de una tecla…</li></ul>
+<div class="enlaces"><a href="r5-foco/index.html#juego">Abrir el juego</a><a href="r5-foco/index.html#campana">Inicio</a><a href="r5-foco/index.html#movil">Móvil</a><a href="r5-foco/index.html#ajustes">Ajustes</a></div>
+</article>
+</div>
+
+<div class="notas">
+<section><h2>Cómo probarlo</h2><ul><li>En el juego, pulsa <b>Ejecutar</b> (o <kbd>Espacio</kbd>): la batalla dura 70 s y se puede acelerar.</li><li>Al terminar, sigue el enlace a la línea del código y aplica la idea; el segundo intento gana.</li><li>Abre la pantalla <b>Móvil</b> en una ventana estrecha o en el teléfono: se convierte en la interfaz real.</li><li>Cambia ajustes y vuelve al juego: se aplican en vivo y se recuerdan.</li></ul></section>
+<section><h2>Qué no es</h2><ul><li>No hay motor: mapa, unidades y sucesos son una imagen y un guion fijo.</li><li>Solo en español; los textos no están todavía en los catálogos de traducción.</li><li>Las letras vienen de Google Fonts; sin conexión se usa la del sistema.</li><li>Las maquetas estáticas de partida están en el lienzo de diseño (Claude Design).</li></ul></section>
+</div>
+</main>
+</body>
+</html>

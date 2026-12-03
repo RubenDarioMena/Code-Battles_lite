@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R5 · Foco · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r5.css">
+</head>
+<body data-dir="r5" data-inicio="campana">
+<div id="r5-anuncio" class="sr-only" role="status" aria-live="polite"></div>
+
+<!-- ================= INICIO ================= -->
+<section data-pantalla="campana" data-titulo="Inicio" class="r5-pagina">
+<header class="r5-cab"><strong class="r5-marca flex1">Code Battle</strong><a href="#ajustes" class="b">Ajustes y accesibilidad</a></header>
+<div class="r5-inicio">
+<section class="r5-hero" aria-labelledby="r5-h-cont">
+<span class="lbl">Continuar</span>
+<h1 id="r5-h-cont">Batalla B6 · Fuera de la muralla</h1>
+<p class="r5-grande">Saca el vehículo por la puerta y no dejes pasar más de dos enemigos.</p>
+<div><a href="#juego" class="b acento grande">Empezar →</a></div>
+</section>
+<section class="r5-caja" aria-labelledby="r5-h-prog">
+<div class="fila-entre"><h2 id="r5-h-prog">Tu progreso en el Nivel 1</h2><b class="r5-grande">11 de 15</b></div>
+<div class="r5-barra" role="progressbar" aria-label="Hitos hechos" aria-valuemin="0" aria-valuemax="15" aria-valuenow="11"><span style="width:73%"></span></div>
+<ol class="r5-hitos" id="r5-hitos"></ol>
+<button type="button" class="enlace" data-abrir="dlg-hitos">Ver los 15 hitos y volver a un checkpoint</button>
+</section>
+<section class="r5-caja" aria-labelledby="r5-h-rap">
+<h2 id="r5-h-rap">Ajustes rápidos</h2>
+<p class="tenue">Disponibles desde el primer momento, también en la pantalla de juego.</p>
+<div class="r5-rapidos">
+<label class="r5-sw-fila"><span>Texto grande</span><button type="button" class="sw" role="switch" aria-checked="false" data-rapido="texto"></button></label>
+<label class="r5-sw-fila"><span>Alto contraste</span><button type="button" class="sw" role="switch" aria-checked="true" data-rapido="contraste"></button></label>
+<label class="r5-sw-fila"><span>Leer en voz alta</span><button type="button" class="sw" role="switch" aria-checked="false" data-ajuste="voz"></button></label>
+<label class="r5-sw-fila"><span>Subtítulos de sucesos</span><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="subtitulos"></button></label>
+<label class="r5-sw-fila"><span>Sin destellos de explosiones</span><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="sin-destellos"></button></label>
+<label class="r5-sw-fila"><span>Un paso a la vez <small class="tenue">(pausa tras cada aviso)</small></span><button type="button" class="sw" role="switch" aria-checked="false" data-ajuste="un-paso"></button></label>
+</div>
+<div class="op" role="radiogroup" aria-label="Idioma" data-opciones data-ajuste="idioma"><button type="button" role="radio" class="on" data-valor="es">Español</button><button type="button" role="radio" data-valor="en" lang="en">English</button></div>
+</section>
+</div>
+</section>
+
+<!-- ================= JUEGO ================= -->
+<section data-pantalla="juego" data-titulo="Juego" class="r5-pagina r5-juego">
+<header class="r5-cab">
+<a href="#campana" class="b">← Salir</a>
+<h1 class="flex1">Batalla B6 · Fuera de la muralla</h1>
+<button type="button" class="b r5-voz" role="switch" aria-checked="false" data-ajuste="voz">Leer en voz alta: <span data-voz-txt>no</span></button>
+<a href="#ajustes" class="b">Ajustes</a>
+</header>
+<nav aria-label="Pasos de la batalla"><div role="tablist" class="r5-pasos">
+<button type="button" role="tab" class="st hecho" data-tab="paso:mision" aria-selected="false"><b aria-hidden="true">✓</b>Misión</button>
+<button type="button" role="tab" class="st hecho" data-tab="paso:codigo" aria-selected="false"><b aria-hidden="true">✓</b>Código</button>
+<button type="button" role="tab" class="st on" data-tab="paso:probar" aria-selected="true"><b aria-hidden="true">3</b>Probar<span class="st-sub">· <span data-sim-txt="estado">Detenido</span></span></button>
+<button type="button" role="tab" class="st" data-tab="paso:resultado" aria-selected="false"><b aria-hidden="true">4</b>Resultado</button>
+</div></nav>
+
+<div class="r5-paso r5-texto" data-panel="paso:mision">
+<h2>Misión</h2>
+<p class="r5-grande">Saca el <button type="button" class="r5-palabra" data-palabra="vehiculo">vehículo</button> por la puerta y no dejes pasar más de dos enemigos.</p>
+<ul class="r5-metas"><li><span class="ico" aria-hidden="true">✓</span><span>Derriba al menos 12 de los 14 drones.</span></li><li><span class="ico" aria-hidden="true">✓</span><span>Como mucho 2 <button type="button" class="r5-palabra" data-palabra="brecha">brechas</button>.</span></li><li><span class="ico" aria-hidden="true">✓</span><span>VEH-01 tiene que seguir vivo al final.</span></li></ul>
+<div class="r5-pista si-pistas"><b>Pista</b> Las torretas solas dejan pasar enemigos porque persiguen drones. Un vehículo fuera de la muralla cubre el hueco.</div>
+<p>Aprenderás: <code class="mono">moveTo()</code> y <code class="mono">await arrive()</code>.</p>
+<div class="fila-wrap"><button type="button" class="b acento" data-ir-paso="codigo">Siguiente: Código →</button></div>
+</div>
+
+<div class="r5-paso r5-texto" data-panel="paso:codigo">
+<div class="r5-cod-paso">
+<div class="fila-entre"><h2>Programa de VEH-01</h2><span class="r5-lang" data-lang-nombre>JavaScript</span></div>
+<div class="r5-cod" data-codigo="js" data-r5-cod></div>
+<p class="tenue">El cursor está en la línea <b data-cursor-n>4</b>. Toca o pulsa Intro en una línea para mover el cursor.</p>
+<div class="si-botones col g10"><h3>Añadir en la línea <span data-cursor-n>4</span></h3><div class="fila-wrap"><button type="button" class="b r5-add" data-add="const objetivo = autoTarget();"><span>Buscar un dron</span><code>autoTarget</code></button><button type="button" class="b r5-add" data-add="regularShoot(objetivo);"><span>Disparar</span><code>regularShoot</code></button><button type="button" class="b" data-abrir="dlg-mas">Más…</button><button type="button" class="b" data-deshacer>Deshacer</button></div></div>
+<div class="fila-wrap"><button type="button" class="b" data-ir-paso="mision">← Misión</button><button type="button" class="b acento" data-ir-paso="probar">Siguiente: Probar →</button></div>
+</div>
+</div>
+
+<div class="r5-probar" data-panel="paso:probar">
+<div class="r5-mapa-col">
+<div class="r5-mapa" id="r5-mapa">
+<img class="vista-plano" src="../img/mapa-b6-plano.png" alt="Plano de la Batalla B6: la muralla a la izquierda, la puerta en el centro y el camino de los drones hacia el este.">
+<img class="vista-3d" src="../img/mapa-b6.jpg" alt="Vista 3D de la Batalla B6.">
+<div class="r5-mapa-vista op" role="radiogroup" aria-label="Vista del mapa" data-opciones data-ajuste="mapa"><button type="button" role="radio" class="on" data-valor="plano">Plano</button><button type="button" role="radio" data-valor="3d">3D</button></div>
+<span class="r5-etq ofensiva" data-sim-unidad="VEH-01"><span class="ico" aria-hidden="true">▲</span> VEH-01 · vida <span data-sim-txt="u:VEH-01:vida">4 de 4</span></span>
+<p class="r5-subtitulo" aria-hidden="true"><b>Subtítulo</b> <span data-sim-subtitulo="Pulsa Ejecutar: aquí aparecerá lo que pasa."></span></p>
+</div>
+<p class="r5-describe si-describir" id="r5-describe"></p>
+</div>
+<div class="r5-lado">
+<section class="r5-caja" aria-labelledby="r5-h-ganar"><h2 id="r5-h-ganar">Para ganar</h2>
+<div class="r5-meta"><div class="fila-entre"><span>Derribos</span><b><span data-sim-txt="derribos">0</span> de 14 <small class="tenue">(hacen falta 12)</small></b></div><div class="r5-barra"><span data-sim-barra="derribos"></span><i style="left:85.7%" title="Meta: 12"></i></div></div>
+<div class="r5-meta"><div class="fila-entre"><span>Brechas</span><b><span data-sim-txt="brechas">0</span> · máximo 2</b></div><div class="r5-barra verde"><span data-sim-barra="brechas"></span></div></div>
+</section>
+<section class="r5-caja r5-narra" aria-labelledby="r5-h-narra"><h2 id="r5-h-narra">Lo último que pasó</h2>
+<ol class="r5-say" data-sim-registro="arriba" data-max="3"></ol>
+<p class="r5-say-vacio tenue">Todavía no ha pasado nada.</p>
+<p class="r5-va">El programa va por la <button type="button" class="enlace" id="r5-va-linea" data-ir-linea="1">línea <span data-sim-txt="linea">—</span></button>.</p>
+</section>
+</div>
+</div>
+<footer class="r5-mandos" data-panel="paso:probar">
+<button type="button" class="b acento grande" data-sim="iniciar" data-ver-sim="parado fin" data-tecla="space">▶ Ejecutar <span class="k">Espacio</span></button>
+<button type="button" class="b grande" data-sim="detener" data-ver-sim="corriendo pausa" data-tecla="space">■ Detener <span class="k">Espacio</span></button>
+<button type="button" class="b grande" data-sim="alternar" data-ver-sim="corriendo pausa" data-tecla="p"><span data-ver-sim="corriendo">❚❚ Pausa</span><span data-ver-sim="pausa">▶ Seguir</span> <span class="k">P</span></button>
+<button type="button" class="b" data-sim="menos" data-tecla="-">Más lento <span class="k">−</span></button>
+<span class="r5-vel">Velocidad <b data-sim-txt="vel">1×</b></span>
+<button type="button" class="b" data-sim="mas" data-tecla="+ =">Más rápido <span class="k">+</span></button>
+<span class="flex1"></span>
+<button type="button" class="b" data-ver-codigo data-tecla="c">Ver el código · línea <span data-sim-txt="linea">—</span> <span class="k">C</span></button>
+</footer>
+
+<div class="r5-paso r5-texto r5-res" data-panel="paso:resultado"></div>
+</section>
+
+<!-- ================= MÓVIL ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r5-fondo-movil">
+<div class="telefono r5-tel">
+<header class="r5-tel-cab"><button type="button" class="b cuadro" data-ir-paso="-1" aria-label="Paso anterior">←</button><div class="col flex1"><span class="lbl" id="r5-tel-n">Paso 3 de 4</span><strong id="r5-tel-t">Probar</strong></div><a href="#ajustes" class="b cuadro" aria-label="Ajustes">⚙</a></header>
+<div class="r5-tel-cuerpo">
+<div class="r5-paso" data-panel="paso:mision"><p class="r5-grande">Saca el vehículo por la puerta y no dejes pasar más de dos enemigos.</p><ul class="r5-metas"><li><span class="ico" aria-hidden="true">✓</span><span>12 de 14 drones.</span></li><li><span class="ico" aria-hidden="true">✓</span><span>Como mucho 2 brechas.</span></li></ul><div class="r5-pista si-pistas"><b>Pista</b> Un vehículo fuera de la muralla cubre el hueco.</div></div>
+<div class="r5-paso" data-panel="paso:codigo"><div class="fila-entre"><b>Programa de VEH-01</b><span class="r5-lang" data-lang-nombre>JavaScript</span></div><div class="r5-cod" data-codigo="js" data-r5-cod></div><p class="tenue">El cursor está en la línea <b data-cursor-n>4</b>.</p>
+<div class="si-botones col g10"><h3>Añadir en la línea <span data-cursor-n>4</span></h3><button type="button" class="b r5-add" data-add="const objetivo = autoTarget();"><span>Buscar un dron</span><code>autoTarget</code></button><button type="button" class="b r5-add" data-add="regularShoot(objetivo);"><span>Disparar</span><code>regularShoot</code></button><div class="fila g10"><button type="button" class="b flex1" data-abrir="dlg-mas">Más…</button><button type="button" class="b flex1" data-deshacer>Deshacer</button></div></div></div>
+<div class="r5-paso" data-panel="paso:probar"><div class="r5-mapa r5-mapa-tel"><img class="vista-plano" src="../img/mapa-b6-plano.png" alt="Plano de la Batalla B6."><img class="vista-3d" src="../img/mapa-b6.jpg" alt="Vista 3D de la Batalla B6."><span class="r5-etq ofensiva" data-sim-unidad="VEH-01"><span class="ico" aria-hidden="true">▲</span> VEH-01 · <span data-sim-txt="u:VEH-01:vida">4 de 4</span></span></div><p class="r5-subtitulo r5-sub-tel" aria-hidden="true"><span data-sim-subtitulo="Pulsa Ejecutar."></span></p>
+<div class="r5-meta"><div class="fila-entre"><span>Derribos</span><b><span data-sim-txt="derribos">0</span> de 14</b></div><div class="r5-barra"><span data-sim-barra="derribos"></span></div></div>
+<div class="fila g10"><button type="button" class="b acento grande flex1" data-sim="iniciar" data-ver-sim="parado fin">▶ Ejecutar</button><button type="button" class="b grande flex1" data-sim="detener" data-ver-sim="corriendo pausa">■ Detener</button><button type="button" class="b grande" data-sim="alternar" data-ver-sim="corriendo pausa" aria-label="Pausa o seguir"><span data-ver-sim="corriendo">❚❚</span><span data-ver-sim="pausa">▶</span></button></div>
+<div class="fila g10"><button type="button" class="b flex1" data-sim="menos">− Lento</button><b class="r5-vel" data-sim-txt="vel">1×</b><button type="button" class="b flex1" data-sim="mas">+ Rápido</button></div></div>
+<div class="r5-paso r5-res" data-panel="paso:resultado"></div>
+</div>
+<footer class="r5-tel-pie"><button type="button" class="b acento grande" id="r5-tel-sig" data-ir-paso="+1">Siguiente: Código →</button></footer>
+</div>
+<div class="nota-movil"><span class="lbl">Móvil · R5</span><p>Un paso por pantalla y un solo botón principal abajo. Las órdenes se añaden con botones grandes en la línea del cursor: no hace falta teclear.</p></div>
+</section>
+
+<!-- ================= AJUSTES ================= -->
+<section data-pantalla="ajustes" data-titulo="Ajustes" class="r5-pagina">
+<header class="r5-cab"><a href="#campana" class="b">← Volver</a><h1 class="flex1">Ajustes y accesibilidad</h1><button type="button" class="b" id="r5-probar-voz">Probar la voz</button></header>
+<div class="r5-ajustes">
+<nav aria-label="Categorías de ajustes"><div role="tablist" aria-orientation="vertical" class="r5-cats" id="r5-cats"></div></nav>
+<div class="r5-aj-cont" id="r5-aj-cont"></div>
+<aside class="r5-muestra" aria-labelledby="r5-h-muestra">
+<h2 id="r5-h-muestra">Muestra con estos ajustes</h2>
+<span class="r5-etq ofensiva"><span class="ico" aria-hidden="true">▲</span> VEH-01 · vida 4 de 4</span>
+<div class="fila-wrap g10"><span class="r5-etq defensa"><span class="ico" aria-hidden="true">●</span> LAU-01 · defensa</span><span class="r5-etq rastreo"><span class="ico" aria-hidden="true">◇</span> WHL-01 · rastreo</span></div>
+<div class="r5-cod"><div class="ln demo-activa"><i>6</i><code>    <span class="tk-fn">regularShoot</span>(objetivo);</code></div></div>
+<span class="b foco-demo" aria-hidden="true">Botón con foco</span>
+<div class="r5-caja r5-tambien"><b>También en Movimiento y destellos</b><span id="r5-resumen-mov"></span></div>
+<button type="button" class="b" id="r5-rest-cat" data-restablecer="texto contraste roles foco cursor mapa">Restablecer Visión</button>
+</aside>
+</div>
+</section>
+
+<!-- ================= CAPAS ================= -->
+<dialog id="dlg-hitos" class="r5-dlg" aria-labelledby="r5-hit-t"><h2 id="r5-hit-t">Los 15 hitos del Nivel 1</h2><ol class="r5-hitos largo" id="r5-hitos-todos"></ol><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-mas" class="r5-dlg" aria-labelledby="r5-mas-t"><h2 id="r5-mas-t">Añadir en la línea <span data-cursor-n>4</span></h2><div id="r5-mas-lista" class="col g10"></div><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<div id="r5-def" class="r5-def" data-capa data-menu data-sin-foco role="note"></div>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="r5-ajustes.js"></script>
+<script src="r5.js"></script>
+</body>
+</html>

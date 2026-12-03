@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R3 · Táctico · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r3.css">
+</head>
+<body data-dir="r3" data-inicio="campana">
+
+<!-- ================= OPERACIONES (CAMPAÑA) ================= -->
+<section data-pantalla="campana" data-titulo="Operaciones" class="r3-pagina">
+<header class="r3-cab">
+<strong class="h flex1 r3-marca">CODE BATTLE · OPERACIONES</strong>
+<span class="mono tenue">Bodega 31 · ₵ 300 · Energía 6/10</span>
+<button type="button" class="b" data-abrir="dlg-archivo">Archivo</button><a href="#ajustes" class="b">Ajustes</a>
+</header>
+<div class="r3-ops">
+<section class="col g12 r3-ops-mapa" aria-labelledby="t-mapa">
+<div class="fila-entre"><h1 id="t-mapa" class="h r3-h1">NIVEL 1 · LA MURALLA</h1><span class="tenue peque"><span class="ambar">■</span> fábrica · <span class="rosa">◆</span> Batalla · 11/15 cumplidos</span></div>
+<div class="r3-rejilla" id="r3-rejilla" tabindex="0" aria-label="Mapa de hitos. Flechas para cambiar de hito, Intro para desplegar.">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="r3-ruta" fill="none" stroke="#5fe3d2" stroke-width="2" vector-effect="non-scaling-stroke"/><polyline id="r3-ruta-b" fill="none" stroke="#2d5f5b" stroke-width="2" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/></svg>
+<div id="r3-nodos"></div>
+<div class="r3-ayuda-teclas"><span class="k">←</span><span class="k">→</span> cambiar hito · <span class="k">Intro</span> desplegar</div>
+</div>
+</section>
+<aside class="r3-informe" aria-labelledby="t-inf" aria-live="polite">
+<span class="lbl rosa" id="r3-i-lbl">Informe · Batalla B6</span>
+<h2 id="t-inf" class="h">FUERA DE LA MURALLA</h2>
+<p id="r3-i-txt">Saca el vehículo por la puerta y no dejes pasar más de dos enemigos.</p>
+<div class="col g8" id="r3-i-intel"><span class="lbl">Inteligencia</span>
+<div class="r3-dato"><span>Drones</span><b>×14 en dos oleadas</b></div>
+<div class="r3-dato"><span>Orugas</span><span class="tenue">por el carril de la puerta</span></div>
+<div class="r3-dato aviso"><span>Tirador · x 227, y 84</span><span class="ambar-c">dispara a 7 m</span></div>
+</div>
+<div class="col g8"><span class="lbl">Despliegue</span><div class="fila-wrap mono peque"><span class="chip">LAU-01</span><span class="chip">LAU-02</span><span class="chip on">VEH-01 · nuevo</span></div></div>
+<p class="tenue peque">La fábrica sigue trabajando durante la Batalla.</p>
+<div class="col g10 abajo">
+<button type="button" class="b grande cian h" id="r3-desplegar" data-ir="juego">DESPLEGAR <span class="k">Intro</span></button>
+<div class="fila g10"><button type="button" class="b flex1" data-abrir="dlg-checkpoint">Checkpoints</button><button type="button" class="b flex1" data-abrir="dlg-archivo">Programas</button></div>
+</div>
+</aside>
+</div>
+</section>
+
+<!-- ================= COMBATE (JUEGO) ================= -->
+<section data-pantalla="juego" data-titulo="Combate" class="r3-juego">
+<img class="r3-fondo vista-3d" src="../img/mapa-b6.jpg" alt="Campo de la Batalla B6 en vista de combate">
+<img class="r3-fondo vista-plano" src="../img/mapa-b6-plano.png" alt="Plano de la Batalla B6">
+<svg class="r3-mira" aria-hidden="true"><line x1="30%" y1="50%" x2="46%" y2="47%" stroke="#ffb547" stroke-width="2" stroke-dasharray="6 6"/><circle cx="46%" cy="47%" r="16" fill="none" stroke="#ffb547" stroke-width="2"/><circle cx="30%" cy="50%" r="24" fill="none" stroke="#5fe3d2" stroke-width="2"/></svg>
+
+<div class="g r3-titulo">
+<button type="button" class="b cuadro" aria-label="Menú" data-abrir="r3-menu" data-tecla="escape">☰</button>
+<div class="col g2"><span class="lbl">Nivel 1 · 12/15</span><h1 class="h r3-h1j">B6 · FUERA DE LA MURALLA</h1></div>
+</div>
+<div class="g r3-menu" id="r3-menu" data-capa data-menu>
+<button type="button" data-cerrar>Seguir jugando</button><button type="button" data-cerrar data-abrir="dlg-teclas">Atajos de teclado <span class="k">?</span></button><a href="#ajustes">Ajustes</a><a href="#campana">Volver a Operaciones</a>
+</div>
+
+<div class="g r3-metas" role="status" aria-label="Metas de la Batalla">
+<div class="col g4"><div class="fila-entre"><span class="lbl">Derribos</span><b class="h"><span data-sim-txt="derribos">0</span> / 12</b></div><div class="r3-pips" id="r3-pips-d"></div></div>
+<i class="sep"></i>
+<div class="col g4 r3-hud-brechas"><div class="fila-entre"><span class="lbl">Brechas</span><b class="h"><span data-sim-txt="brechas">0</span> / 2</b></div><div class="r3-pips"><span class="ancho"></span><span class="ancho"></span></div></div>
+<i class="sep"></i>
+<div class="col g2"><span class="lbl">Oleada</span><b class="h" id="r3-oleada">— de 2</b></div>
+<div class="col g2"><span class="lbl">Tiempo</span><b class="mono" data-sim-txt="t">0:00</b></div>
+</div>
+
+<nav class="g r3-grupos" aria-label="Grupos de unidades" id="r3-grupos" data-opciones>
+<span class="lbl">Unidades</span>
+<button type="button" class="b grupo" data-valor="torretas" data-tecla="1"><span class="fila-entre"><span><span class="k">1</span> Torretas ×2</span><span class="tenue peque">Defensa</span></span><span class="r3-vida mono">LAU-01 <i><b style="width:100%" data-sim-barra="u:LAU-01"></b></i></span><span class="r3-vida mono">LAU-02 <i><b style="width:100%" data-sim-barra="u:LAU-02"></b></i></span></button>
+<button type="button" class="b grupo on" data-valor="veh" data-tecla="2"><span class="fila-entre"><span><span class="k">2</span> VEH-01</span><span class="cian-t peque">Salida</span></span><span class="r3-vida mono" data-sim-unidad="VEH-01">vida <i><b style="width:100%" data-sim-barra="u:VEH-01" class="cian-f"></b></i><span data-sim-txt="u:VEH-01:estado">En la bodega</span></span></button>
+<button type="button" class="b grupo" data-valor="apoyo" data-tecla="3"><span class="fila-entre"><span><span class="k">3</span> Apoyo</span><span class="ambar-c peque">WHL-01 en B7</span></span></button>
+</nav>
+
+<ol class="g r3-ticker" data-sim-registro="arriba" data-max="3" aria-live="polite" aria-label="Sucesos"></ol>
+
+<div class="g r3-vista" role="group" aria-label="Vista" data-opciones data-ajuste="vista"><button type="button" class="b on" data-valor="3d">3D</button><button type="button" class="b" data-valor="plano" data-tecla="v">Plano <span class="k">V</span></button></div>
+
+<button type="button" class="g r3-minimapa" aria-label="Minimapa: clic para mover la cámara" data-aviso="Cámara movida a ese punto"><img src="../img/mapa-b6-plano.png" alt=""><span class="marco"></span></button>
+
+<div class="g r3-ordenes">
+<div class="fila g6">
+<button type="button" class="b rojo" data-sim="detener" data-ver-sim="corriendo pausa" data-tecla="space" data-accion="ejecutar">■ Detener <span class="k">Espacio</span></button>
+<button type="button" class="b cian" data-sim="iniciar" data-ver-sim="parado fin" data-tecla="space" data-accion="ejecutar">▶ Ejecutar <span class="k">Espacio</span></button>
+<button type="button" class="b" data-sim="alternar" data-tecla="p" data-accion="pausa" aria-label="Pausa"><span data-ver-sim="corriendo">❚❚</span><span data-ver-sim="parado pausa fin">▶︎</span> <span class="k">P</span></button>
+</div>
+<div class="seg" role="group" aria-label="Velocidad" data-opciones data-sim-vel><button type="button" data-valor="1" class="on" data-sim="velocidad:1">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button><button type="button" data-valor="4" data-sim="velocidad:4">4×</button></div>
+<button type="button" class="sr-only" data-sim="mas" data-tecla="+ =" data-accion="velocidad">Más rápido</button><button type="button" class="sr-only" data-sim="menos" data-tecla="-" data-accion="velocidad">Más lento</button>
+<i class="sep"></i>
+<span class="lbl" id="r3-sel-nombre">VEH-01</span>
+<div class="fila g6" data-opciones id="r3-orden">
+<button type="button" class="b" data-valor="mover" data-tecla="m" data-accion="mover" data-aviso="Mover: clic en el suelo para dar una orden puntual">Mover <span class="k">M</span></button>
+<button type="button" class="b ambar-b on" data-valor="apuntar" data-tecla="a" data-accion="apuntar" data-aviso="Apuntar: arrastra desde la unidad hasta el blanco">Apuntar <span class="k">A</span></button>
+<button type="button" class="b" data-valor="casa" data-tecla="h" data-accion="casa" data-aviso="A casa: la unidad vuelve a la bodega">A casa <span class="k">H</span></button>
+</div>
+<button type="button" class="b r3-abrir-cod" data-tecla="e" data-accion="codigo" id="r3-btn-cod" aria-expanded="true">Código <span class="k">E</span></button>
+</div>
+
+<aside class="g r3-cajon" id="r3-cajon" aria-label="Cajón de código">
+<div class="r3-cajon-cab"><span class="h flex1 fuerte">CÓDIGO · Salida <span class="cian-t">VEH-01</span></span>
+<div class="seg" role="group" aria-label="Lenguaje"><button type="button" class="on" data-tab="lang:js">JS</button><button type="button" data-tab="lang:py">Py</button></div>
+<button type="button" class="b cuadro chico" aria-label="Cerrar el cajón (E)" id="r3-cerrar-cod">✕</button></div>
+<div class="r3-chips" id="r3-chips"></div>
+<div class="r3-cod"><div data-panel="lang:js" data-codigo="js"></div><div data-panel="lang:py" data-codigo="py" hidden></div></div>
+<div class="r3-lecturas mono">
+<span class="lbl todo">Lecturas en vivo · VEH-01</span>
+<span><i>hp</i> <span data-sim-txt="u:VEH-01:vida">4 de 4</span></span><span><i>missiles</i> 10/10</span><span><i>position</i> <span id="r3-pos">en la bodega</span></span><span><i>state</i> <span data-sim-txt="u:VEH-01:estado">En la bodega</span></span>
+<button type="button" class="b cian todo" data-tecla="mod+s" data-aviso="Código aplicado a VEH-01 sin detener la Batalla">Aplicar código ahora <span class="k">⌘S</span></button>
+</div>
+</aside>
+<button type="button" class="sr-only" data-tecla="?" data-abrir="dlg-teclas">Atajos</button>
+</section>
+
+<!-- ================= MÓVIL (HORIZONTAL) ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r3-fondo-movil">
+<div class="telefono r3-tel" id="r3-tel">
+<img class="r3-tel-fondo" src="../img/mapa-b6.jpg" alt="Campo de la Batalla B6">
+<div class="g r3-tel-metas"><b class="h">B6</b><span>Derribos <b data-sim-txt="derribos">0</b>/12</span><span>Brechas <b data-sim-txt="brechas">0</b>/2</span><b class="mono" data-sim-txt="t">0:00</b></div>
+<button type="button" class="b g r3-tel-menu" aria-label="Menú" data-abrir="r3-tel-menu-capa">☰</button>
+<div class="g r3-menu r3-tel-menu-capa" id="r3-tel-menu-capa" data-capa data-menu><a href="#campana">Operaciones</a><a href="#ajustes">Ajustes</a><button type="button" data-cerrar>Seguir</button></div>
+<div class="g r3-tel-unid" aria-label="Unidades" data-opciones>
+<button type="button" class="b" data-valor="torretas">Torretas <span class="tenue">×2</span></button>
+<button type="button" class="b on" data-valor="veh">VEH-01 <span class="cian-t" data-sim-txt="u:VEH-01:vida">4 de 4</span></button>
+<button type="button" class="b" data-valor="apoyo">Apoyo <span class="ambar-c">B7</span></button>
+</div>
+<div class="g r3-tel-mandos"><button type="button" class="b rojo" data-sim="detener" data-ver-sim="corriendo pausa" aria-label="Detener">■</button><button type="button" class="b cian" data-sim="iniciar" data-ver-sim="parado fin" aria-label="Ejecutar">▶</button><button type="button" class="b" data-sim="alternar" aria-label="Pausa">❚❚</button><button type="button" class="b" id="r3-tel-vel"><span data-sim-txt="vel">1×</span></button></div>
+<div class="g r3-tel-ordenes" aria-label="Órdenes de VEH-01"><button type="button" class="b" data-aviso="Mover: toca el suelo">Mover</button><button type="button" class="b ambar-b" data-aviso="Apuntar: arrastra hasta el blanco">Apuntar</button><button type="button" class="b" data-aviso="VEH-01 vuelve a casa">Casa</button><button type="button" class="b" data-abrir="r3-tel-cod">Código</button></div>
+<ol class="g r3-tel-ticker" data-sim-registro="arriba" data-max="2"></ol>
+<div class="r3-tel-cod" id="r3-tel-cod" data-capa>
+<div class="r3-cajon-cab"><span class="h flex1 fuerte">Salida · <span class="cian-t">VEH-01</span></span><div class="seg" role="group" aria-label="Lenguaje"><button type="button" class="on" data-tab="mlang:js">JS</button><button type="button" data-tab="mlang:py">Py</button></div><button type="button" class="b cuadro chico" data-cerrar aria-label="Cerrar código">✕</button></div>
+<div class="r3-cod"><div data-panel="mlang:js" data-codigo="js"></div><div data-panel="mlang:py" data-codigo="py" hidden></div></div>
+<div class="fila g6 r3-tel-cod-pie"><button type="button" class="b mono cian-t" data-aviso="Insertado: autoTarget()">autoTarget</button><button type="button" class="b mono cian-t" data-aviso="Insertado: regularShoot()">regularShoot</button><button type="button" class="b" data-aviso="Deshecho">↶</button><button type="button" class="b cian flex1" data-aviso="Código aplicado">Aplicar</button></div>
+</div>
+<div class="r3-girar"><p>Gira el teléfono: esta dirección está pensada para jugar en horizontal, con un pulgar para unidades y otro para órdenes.</p><button type="button" class="b cian" id="r3-seguir-vertical">Seguir en vertical</button></div>
+</div>
+<div class="nota-movil"><span class="lbl">Móvil · R3</span><p>Teléfono en horizontal: unidades a la izquierda, órdenes a la derecha, mapa en el centro. «Código» abre media pantalla y el mapa sigue vivo.</p></div>
+</section>
+
+<!-- ================= AJUSTES ================= -->
+<section data-pantalla="ajustes" data-titulo="Ajustes" class="r3-pagina">
+<header class="r3-cab sin-borde">
+<a href="#juego" class="b" data-tecla="escape">← Volver <span class="k">Esc</span></a>
+<h1 class="h flex1 r3-h1">AJUSTES</h1>
+<label class="r3-buscar">Buscar <input id="r3-aj-buscar" placeholder="atajo o ajuste" data-filtrar="#r3-aj-cont"></label>
+</header>
+<nav role="tablist" aria-label="Secciones" class="r3-tabs">
+<button class="tab" role="tab" type="button" data-tab="aj:juego">Juego</button>
+<button class="tab on" role="tab" type="button" data-tab="aj:controles" aria-selected="true">Controles</button>
+<button class="tab" role="tab" type="button" data-tab="aj:hud">HUD</button>
+<button class="tab" role="tab" type="button" data-tab="aj:codigo">Código</button>
+<button class="tab" role="tab" type="button" data-tab="aj:acc">Accesibilidad</button>
+</nav>
+<div class="r3-aj" id="r3-aj-cont">
+<section class="r3-aj-sec ancha" data-panel="aj:controles" data-filtro-grupo aria-labelledby="t-atajos">
+<div class="fila-entre envuelve"><h2 id="t-atajos" class="h">ATAJOS DE TECLADO</h2><div class="fila g8 envuelve"><select id="r3-perfil" aria-label="Perfil de atajos"><option value="rts">Perfil: RTS clásico</option><option value="zurdo">Perfil: zurdo (teclado numérico)</option><option value="sencillo">Perfil: pocas teclas</option></select><button type="button" class="b" id="r3-rest-teclas">Restablecer</button></div></div>
+<div class="r3-teclas" id="r3-teclas"></div>
+<p class="tenue peque">Clic en una tecla y pulsa la nueva. Esc cancela. Los cambios se aplican al momento en la pantalla de combate.</p>
+</section>
+<aside class="col g14 r3-aj-lado" data-panel="aj:controles" data-filtro-grupo>
+<div class="r3-caja col g14"><span class="lbl">Ratón y toque</span>
+<label class="fila-entre" data-filtro-item>Clic derecho<select><option>Clic programado u orden puntual</option><option>Solo orden puntual</option></select></label>
+<label class="fila-entre" data-filtro-item>Mantener pulsado (móvil)<select><option>0,45 s</option><option>0,3 s</option><option>0,7 s</option></select></label>
+<div class="fila-entre" data-filtro-item><span>Invertir el giro de cámara</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Invertir el giro"></button></div>
+<label class="fila-entre" data-filtro-item>Mando táctil en pantalla<select><option>Solo si no hay ratón</option><option>Siempre</option><option>Nunca</option></select></label></div>
+<div class="r3-caja col g10"><span class="lbl">Ayuda en pantalla</span>
+<div class="fila-entre" data-filtro-item><span>Mostrar la tecla en cada botón</span><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="ver-teclas" aria-label="Mostrar teclas"></button></div>
+<p class="tenue peque">Con un mando de Steam, los botones mostrarían sus glifos en lugar de las teclas.</p></div>
+</aside>
+<section class="r3-aj-sec" data-panel="aj:juego" data-filtro-grupo hidden><h2 class="h">JUEGO</h2>
+<div class="r3-fila" data-filtro-item><div><b>Pausa automática al abrir el código</b><p>El tiempo se para mientras editas.</p></div><button type="button" class="sw off" role="switch" aria-checked="false" data-ajuste="autopausa" aria-label="Pausa automática"></button></div>
+<div class="r3-fila" data-filtro-item><div><b>Velocidad al empezar</b></div><div class="seg" data-opciones data-ajuste="vel-inicial"><button type="button" class="on" data-valor="1">1×</button><button type="button" data-valor="2">2×</button></div></div>
+<div class="r3-fila" data-filtro-item><div><b>Confirmar antes de volver a Operaciones</b></div><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Confirmar salida"></button></div>
+</section>
+<section class="r3-aj-sec" data-panel="aj:hud" data-filtro-grupo hidden><h2 class="h">HUD</h2>
+<div class="r3-fila" data-filtro-item><b>Minimapa</b><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="hud-minimapa" aria-label="Minimapa"></button></div>
+<div class="r3-fila" data-filtro-item><b>Sucesos sobre el mapa</b><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="hud-sucesos" aria-label="Sucesos"></button></div>
+<div class="r3-fila" data-filtro-item><b>Grupos de unidades</b><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="hud-grupos" aria-label="Grupos de unidades"></button></div>
+<div class="r3-fila" data-filtro-item><b>Línea de puntería y alcance</b><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="hud-mira" aria-label="Línea de puntería"></button></div>
+<div class="r3-fila" data-filtro-item><div><b>Opacidad de los paneles</b><p>Más opaco se lee mejor; más transparente deja ver el mapa.</p></div><input type="range" min="0.5" max="1" step="0.05" value="0.84" data-ajuste="opacidad" data-var="--opacidad" aria-label="Opacidad de los paneles"></div>
+</section>
+<section class="r3-aj-sec" data-panel="aj:codigo" data-filtro-grupo hidden><h2 class="h">CÓDIGO</h2>
+<div class="r3-fila" data-filtro-item><div><b>Ancho del cajón de código</b></div><input type="range" min="340" max="620" step="20" value="420" data-ajuste="cajon" data-var="--cajon" data-unidad="px" aria-label="Ancho del cajón"></div>
+<div class="r3-fila" data-filtro-item><div><b>Lecturas en vivo bajo el código</b></div><button type="button" class="sw" role="switch" aria-checked="true" data-ajuste="lecturas" aria-label="Lecturas en vivo"></button></div>
+</section>
+<section class="r3-aj-sec" data-panel="aj:acc" data-filtro-grupo hidden><h2 class="h">ACCESIBILIDAD</h2>
+<div class="r3-fila" data-filtro-item><b>Reducir el movimiento</b><div class="seg" data-opciones data-ajuste="movimiento"><button type="button" class="on" data-valor="normal">Normal</button><button type="button" data-valor="reducido">Reducido</button></div></div>
+<div class="r3-fila" data-filtro-item><div><b>Paneles opacos</b><p>Quita la transparencia de todos los paneles.</p></div><button type="button" class="sw off" role="switch" aria-checked="false" data-ajuste="opacos" aria-label="Paneles opacos"></button></div>
+<div class="r3-fila" data-filtro-item><b>Texto del HUD más grande</b><button type="button" class="sw off" role="switch" aria-checked="false" data-ajuste="hud-grande" aria-label="Texto más grande"></button></div>
+</section>
+</div>
+</section>
+
+<!-- ================= CAPAS ================= -->
+<dialog id="dlg-resultado" class="r3-dlg" data-al-terminar aria-labelledby="r3-res-t">
+<span class="lbl si-perdio rojo-t">Informe tras la Batalla · no superada</span><span class="lbl si-gano cian-t">Informe tras la Batalla · superada</span>
+<h2 id="r3-res-t" class="h" data-res="titulo">Resultado</h2><p data-res="resumen"></p>
+<div class="r3-dato col"><span class="lbl">Causa</span><span data-res="causa"></span><button type="button" class="enlace" data-ir-linea="1" data-cerrar>Ver la línea 1 en el código</button></div>
+<div class="r3-dato aviso col si-perdio"><span class="lbl">Recomendación</span><span data-res="idea"></span><button type="button" class="b ambar-b si-sin-arreglo" data-sim="arreglar">Aplicar: puesto en x 210</button></div>
+<div class="fila g10 fin"><button type="button" class="b" data-cerrar>Cerrar</button><button type="button" class="b cian si-perdio" data-sim="reintentar" data-cerrar>Repetir despliegue</button><button type="button" class="b cian si-gano" data-ir="campana">Volver a Operaciones</button></div>
+</dialog>
+<dialog id="dlg-teclas" class="r3-dlg" aria-labelledby="r3-tec-t"><h2 id="r3-tec-t" class="h">ATAJOS</h2><div class="r3-tec-lista" id="r3-tec-lista"></div><div class="fila g10 fin"><a href="#ajustes" class="b">Cambiar atajos</a><button type="button" class="b cian" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-archivo" class="r3-dlg" aria-labelledby="r3-arc-t"><h2 id="r3-arc-t" class="h">ARCHIVO DE PROGRAMAS</h2><div class="col g6" id="r3-archivo"></div><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-checkpoint" class="r3-dlg" aria-labelledby="r3-chk-t"><h2 id="r3-chk-t" class="h">CHECKPOINTS</h2><p class="tenue">Vuelve al inicio de un hito cumplido con tus programas actuales.</p><div class="r3-chk" id="r3-chk" data-opciones></div><div class="fila g10 fin"><button type="button" class="b" data-cerrar>Cancelar</button><button type="button" class="b cian" data-cerrar data-aviso="Checkpoint restaurado (simulado)">Volver aquí</button></div></dialog>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="r3.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R2 · Cuaderno de campo · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r2.css">
+</head>
+<body data-dir="r2" data-inicio="campana">
+
+<!-- ================= ÍNDICE (CAMPAÑA) ================= -->
+<section data-pantalla="campana" data-titulo="Índice" class="r2-pagina">
+<header class="r2-cab">
+<strong class="h flex1 r2-titulo">Code Battle <span>· Cuaderno de campo</span></strong>
+<button type="button" class="b" data-abrir="dlg-archivo">Archivo de programas</button><button type="button" class="b" data-abrir="dlg-glosario">Glosario</button><a href="#ajustes" class="b">Preferencias</a>
+</header>
+<div class="r2-indice-cuerpo">
+<section class="hoja r2-indice" aria-labelledby="t-indice">
+<div class="r2-indice-cab"><div class="col g6"><span class="lbl naranja">Capítulo 1</span><h1 id="t-indice" class="h">La muralla</h1></div><span class="tenue">11 de 15 páginas · siguiente: <b>B6</b></span></div>
+<div class="r r-cab" aria-hidden="true"><span>Pág.</span><span>Hito</span><span>Aprendes</span><span>Estado</span><span></span></div>
+<ol id="r2-filas" class="r2-filas" aria-label="Páginas del capítulo"></ol>
+<p class="tenue nota">■ fábrica · ▲ Batalla. Cada página guarda un checkpoint al empezar; puedes volver a cualquiera con tus programas actuales.</p>
+</section>
+<aside class="col g16 r2-lado" aria-live="polite">
+<div class="hoja sin-pad">
+<img id="r2-p-img" src="../img/mapa-b6.jpg" alt="Vista de la página seleccionada" class="r2-p-img">
+<div class="col g10 pad18">
+<span class="lbl azul" id="r2-p-lbl">Página 12 · Batalla</span>
+<h2 class="h" id="r2-p-tit">Fuera de la muralla</h2>
+<p id="r2-p-txt">Las torretas solas dejan pasar enemigos porque persiguen drones. Saca a VEH-01 por la puerta y repartid el trabajo.</p>
+<button type="button" class="b azul-l grande" id="r2-p-btn" data-ir="juego">Abrir la página 12</button>
+</div>
+</div>
+<div class="nota-amarilla col g8"><span class="lbl ocre">Lo que ya sabes usar</span><p class="mono">while · if · ?? · await wait · autoTarget · regularShoot · burstFire · pickUp · deliver · funciones</p></div>
+<div class="fila g10"><button type="button" class="b flex1" data-abrir="dlg-checkpoint">Volver a un checkpoint</button><button type="button" class="b flex1" data-aviso="Elige una página hecha en el índice para repasarla">Repasar una página</button></div>
+</aside>
+</div>
+</section>
+
+<!-- ================= PÁGINA (JUEGO) ================= -->
+<section data-pantalla="juego" data-titulo="Página" class="r2-juego">
+<header class="r2-cab r2-jcab">
+<a href="#campana" class="b chica">← Índice</a>
+<div class="col g2"><span class="lbl">Nivel 1 · página 12 de 15</span><h1 class="h r2-h1">B6 · Fuera de la muralla</h1></div>
+<nav aria-label="Pasos de la lección" class="r2-pasos" id="r2-pasos">
+<button type="button" class="st on" data-tab="paso:leer" aria-pressed="true"><b>1</b> Leer</button>
+<button type="button" class="st" data-tab="paso:escribir"><b>2</b> Escribir</button>
+<button type="button" class="st" data-tab="paso:probar"><b>3</b> Probar</button>
+<button type="button" class="st" data-tab="paso:revisar"><b>4</b> Revisar</button>
+</nav>
+<button type="button" class="b chica" data-abrir="dlg-glosario">Glosario</button>
+<a href="#ajustes" class="b chica">Preferencias</a>
+</header>
+<div class="r2-mesa">
+<aside class="r2-margen" aria-label="Margen de la lección">
+<div class="tarjeta"><span class="lbl naranja">Misión</span><p>Saca el vehículo por la puerta y no dejes pasar más de <b>dos</b> enemigos.</p>
+<ul class="r2-checks"><li id="r2-ck-brechas" class="ok"><i></i>Brechas: <span data-sim-txt="brechas">0</span> de 2 como máximo</li><li id="r2-ck-derribos"><i></i>Derribos: <span data-sim-txt="derribos">0</span> de 12 como mínimo</li><li id="r2-ck-veh" class="ok"><i></i>VEH-01 sigue en pie</li></ul></div>
+<div class="tarjeta amarilla"><div class="fila-entre"><span class="lbl ocre" id="r2-pista-n">Pista 1 de 3</span><button type="button" class="enlace" id="r2-otra-pista">Otra pista</button></div><p id="r2-pista">Las torretas persiguen drones y dejan pasar a los demás. ¿Y si el vehículo se encarga de los drones lejos de la muralla?</p></div>
+<div class="tarjeta"><span class="lbl">Unidades</span><table class="r2-unid" id="r2-unid"></table><span class="tenue peque">▲ ofensiva · ● defensa · ◇ rastreo</span></div>
+</aside>
+
+<main class="r2-centro">
+<article class="hoja r2-leer" data-panel="paso:leer">
+<span class="lbl azul">Página 12 · Batalla</span>
+<h2 class="h">Fuera de la muralla</h2>
+<img src="../img/mapa-h0.jpg" alt="La maqueta: muralla, fábrica y el carril de la puerta" class="r2-leer-img">
+<div class="r2-leer-cols">
+<div class="col g8"><span class="lbl naranja">La situación</span><p>Hasta ahora las torretas defendían solas desde la muralla. En esta Batalla llega un tirador que se coloca frente a la puerta, y las torretas no lo alcanzan.</p></div>
+<div class="col g8"><span class="lbl naranja">Tu tarea</span><p>Programa a <b>▲ VEH-01</b> para que salga por la puerta, se quede en un puesto y dispare a los drones que se acerquen.</p></div>
+<div class="col g8"><span class="lbl naranja">Nuevo en esta página</span><p><code class="mono azul">moveTo(lugar)</code> lleva la unidad a un punto. <code class="mono azul">await arrive()</code> espera a que llegue antes de seguir.</p></div>
+</div>
+<button type="button" class="b azul-l grande" data-tab="paso:escribir">Empezar a escribir →</button>
+</article>
+
+<figure class="hoja r2-figura" data-panel="paso:escribir paso:probar" hidden>
+<div class="r2-fig-img">
+<img class="vm" src="../img/mapa-h0.jpg" alt="La maqueta: muralla, fábrica y el carril de la puerta"><img class="vp" src="../img/mapa-b6-plano.png" alt="Plano de la Batalla"><img class="vc" src="../img/mapa-b6.jpg" alt="Vista de combate">
+<div class="seg sobre" role="group" aria-label="Vista" data-opciones data-ajuste="vista"><button type="button" class="on" data-valor="maqueta">Maqueta</button><button type="button" data-valor="plano">Plano</button><button type="button" data-valor="combate">Combate</button></div>
+<span class="etq" style="left:76%;top:44%">▲ VEH-01</span>
+</div>
+<figcaption><span>La maqueta en <b class="mono" data-sim-txt="t">0:00</b>. Arrastra para girar; rueda para acercar.</span><span class="mono">Bodega 31 · Energía 6/10</span></figcaption>
+</figure>
+
+<article class="hoja r2-revisar" data-panel="paso:revisar" hidden>
+<div class="r2-sin-res si-ninguno"><span class="lbl">Revisar</span><h2 class="h">Aún no has probado el programa</h2><p>Pulsa <b>Probar</b> y vuelve aquí: verás qué pasó y qué línea mirar.</p><button type="button" class="b azul-l" data-sim="iniciar">▶ Probar el programa</button></div>
+<div class="r2-res si-con-res">
+<span class="lbl si-perdio naranja">Intento <span data-sim-txt="ejecuciones">1</span> · aún no</span><span class="lbl si-gano verde">Intento <span data-sim-txt="ejecuciones">1</span> · página superada</span>
+<h2 class="h" data-res="titulo">Resultado</h2>
+<p data-res="resumen"></p>
+<div class="r2-revision"><div class="tarjeta"><span class="lbl">Qué pasó</span><p data-res="causa"></p><button type="button" class="enlace" data-ir-linea="1" data-tab="paso:escribir">Ir a la línea 1 del programa</button></div>
+<div class="tarjeta amarilla si-perdio"><span class="lbl ocre">Una idea</span><p data-res="idea"></p><button type="button" class="b si-sin-arreglo" data-sim="arreglar">Escribir x 210 en la línea 1</button><span class="verde si-arreglo">✓ Cambiado. Pruébalo otra vez.</span></div>
+<div class="tarjeta si-gano"><span class="lbl verde">Lo que aprendiste</span><p><code class="mono azul">moveTo</code> + <code class="mono azul">await arrive()</code> sacan una unidad de la muralla y la dejan lista antes de disparar.</p></div></div>
+<div class="fila g10"><button type="button" class="b azul-l si-perdio" data-sim="reintentar">▶ Probar otra vez</button><a href="#campana" class="b azul-l si-gano">Siguiente página: B7 →</a><button type="button" class="b" data-abrir="dlg-registro">Ver todo el registro</button></div>
+</div>
+</article>
+
+<div class="r2-bajo" data-panel="paso:escribir paso:probar paso:revisar" hidden>
+<div class="tarjeta r2-probar">
+<span class="lbl">Probar</span>
+<button type="button" class="b azul-l grande" data-sim="iniciar" data-ver-sim="parado fin">▶ Probar el programa</button>
+<button type="button" class="b grande rojo-l" data-sim="detener" data-ver-sim="corriendo pausa">■ Detener</button>
+<button type="button" class="b" data-sim="paso">Paso a paso · suceso a suceso</button>
+<div class="fila g8 peque tenue">Velocidad <div class="seg flex1" role="group" aria-label="Velocidad" data-opciones data-sim-vel><button type="button" data-valor="0.5" data-sim="velocidad:0.5">½</button><button type="button" class="on" data-valor="1" data-sim="velocidad:1">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button></div></div>
+</div>
+<div class="tarjeta r2-bitacora">
+<div class="fila-entre"><span class="lbl">Bitácora del intento <span data-sim-txt="ejecuciones">0</span></span><button type="button" class="enlace" data-abrir="dlg-registro">Ver todo el registro</button></div>
+<ol class="r2-bit" data-sim-registro="arriba" data-max="3" aria-live="polite"></ol>
+<p class="tenue" data-ver-sim="parado">Aquí se anota lo que pasa mientras pruebas. Cada nota enlaza con su línea.</p>
+</div>
+</div>
+</main>
+
+<section class="hoja r2-programa" aria-label="Programa">
+<div class="r2-prog-cab"><strong class="h flex1">Programa «Salida» <span class="tenue">· VEH-01</span></strong>
+<div class="seg" role="group" aria-label="Lenguaje"><button type="button" class="on" data-tab="lang:js">JavaScript</button><button type="button" data-tab="lang:py">Python</button><button type="button" data-tab="lang:seudo">Frases</button></div></div>
+<div class="r2-fichas" aria-label="Fichas para insertar" id="r2-fichas"></div>
+<div class="r2-codigo" id="r2-codigo"><div data-panel="lang:js" data-codigo="js"></div><div data-panel="lang:py" data-codigo="py" hidden></div><div data-panel="lang:seudo" data-codigo="seudo" hidden></div></div>
+<details class="r2-ref" open><summary>Referencia de VEH-01</summary><p><code class="mono azul">autoTarget()</code> devuelve el enemigo más cercano a su alcance, o <code class="mono">null</code>. Lecturas: <code class="mono">hp</code> 4/4, <code class="mono">missiles</code> 10/10.</p></details>
+</section>
+</div>
+</section>
+
+<!-- ================= MÓVIL ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r2-fondo-movil">
+<div class="telefono r2-tel">
+<div class="r2-tel-cab">
+<div class="fila g10"><a href="#campana" class="b cuadro" aria-label="Índice">←</a><div class="col flex1"><span class="lbl">Página 12 de 15</span><strong class="h">B6 · Fuera de la muralla</strong></div><a href="#ajustes" class="b cuadro" aria-label="Preferencias">⚙</a></div>
+<nav class="r2-tel-pasos" aria-label="Pasos"><button type="button" class="on" data-tab="mpaso:leer">1 Leer</button><button type="button" data-tab="mpaso:escribir">2 Escribir</button><button type="button" data-tab="mpaso:probar">3 Probar</button><button type="button" data-tab="mpaso:revisar">4 Revisar</button></nav>
+</div>
+<div class="r2-tel-cuerpo">
+<div data-panel="mpaso:leer" class="r2-tel-panel pad14">
+<img src="../img/mapa-h0.jpg" alt="La maqueta con la muralla y la puerta" class="r2-tel-img">
+<div class="tarjeta"><span class="lbl naranja">Misión</span><p class="grande-t">Saca el vehículo por la puerta y no dejes pasar más de <b>dos</b> enemigos.</p></div>
+<div class="tarjeta"><span class="lbl">Para ganar</span><p>☐ Como mucho 2 brechas</p><p>☐ Al menos 12 derribos de 14</p></div>
+<div class="tarjeta"><span class="lbl">Nuevo en esta página</span><p><b>▲ VEH-01</b>, un vehículo que sale de la muralla. Aprenderás <code class="mono azul">moveTo</code> y <code class="mono azul">await arrive()</code>.</p></div>
+</div>
+<div data-panel="mpaso:escribir" hidden class="r2-tel-panel papel">
+<div class="fila-entre pad14b"><strong class="h">«Salida» · VEH-01</strong><div class="seg" role="group" aria-label="Lenguaje"><button type="button" class="on" data-tab="mlang:js">JS</button><button type="button" data-tab="mlang:py">Py</button><button type="button" data-tab="mlang:seudo">Frases</button></div></div>
+<div class="r2-codigo r2-tel-codigo"><div data-panel="mlang:js" data-codigo="js"></div><div data-panel="mlang:py" data-codigo="py" hidden></div><div data-panel="mlang:seudo" data-codigo="seudo" hidden></div></div>
+<div class="nota-amarilla m14">Dentro del bucle, el vehículo debería <b>buscar</b> un dron y <b>disparar</b>.</div>
+</div>
+<div data-panel="mpaso:probar" hidden class="r2-tel-panel">
+<div class="r2-tel-mapa"><img src="../img/mapa-b6.jpg" alt="Vista de combate"><span class="r2-sub" data-sim-subtitulo="Pulsa «Probar» para empezar.">Pulsa «Probar» para empezar.</span></div>
+<div class="pad14 col g10">
+<div class="fila-entre"><span>Derribos</span><b><span data-sim-txt="derribos">0</span> de 12</b></div><div class="barra"><span data-sim-barra="derribos"></span></div>
+<div class="fila-entre"><span>Brechas</span><b><span data-sim-txt="brechas">0</span> · máximo 2</b></div>
+<div class="fila-entre tenue"><span>Tiempo</span><b class="mono" data-sim-txt="t">0:00</b></div>
+<ol class="r2-bit" data-sim-registro="arriba" data-max="3"></ol>
+</div>
+</div>
+<div data-panel="mpaso:revisar" hidden class="r2-tel-panel pad14">
+<p class="tenue si-ninguno">Aún no has probado el programa.</p>
+<div class="si-con-res col g10"><h2 class="h" data-res="titulo">Resultado</h2><p data-res="resumen"></p>
+<div class="tarjeta"><span class="lbl">Qué pasó</span><p data-res="causa"></p><button type="button" class="enlace" data-ir-linea="1" data-tab="mpaso:escribir">Ir a la línea 1</button></div>
+<div class="tarjeta amarilla si-perdio"><span class="lbl ocre">Una idea</span><p data-res="idea"></p><button type="button" class="b si-sin-arreglo" data-sim="arreglar">Escribir x 210</button></div></div>
+</div>
+</div>
+<div class="r2-tel-pie">
+<div data-panel="mpaso:leer"><button type="button" class="b azul-l grande ancho" data-tab="mpaso:escribir">Empezar a escribir →</button></div>
+<div data-panel="mpaso:escribir" hidden class="col g10"><div class="fila g8 desliza" id="r2-tel-fichas"></div><div class="fila g8"><button type="button" class="b flex1" data-aviso="Deshecho">↶ Deshacer</button><button type="button" class="b flex1" data-aviso="Teclado del sistema (no está en el prototipo)">Teclado</button><button type="button" class="b azul-l flex1" data-sim="iniciar" data-tab="mpaso:probar">▶ Probar</button></div></div>
+<div data-panel="mpaso:probar" hidden class="fila g8"><button type="button" class="b azul-l grande flex1" data-sim="iniciar" data-ver-sim="parado fin">▶ Probar</button><button type="button" class="b rojo-l grande flex1" data-sim="detener" data-ver-sim="corriendo pausa">■ Detener</button><button type="button" class="b grande" data-sim="alternar" aria-label="Pausa">❚❚</button></div>
+<div data-panel="mpaso:revisar" hidden class="fila g8"><button type="button" class="b azul-l grande flex1" data-sim="reintentar" data-tab="mpaso:probar">▶ Probar otra vez</button><button type="button" class="b grande flex1" data-tab="mpaso:escribir">Al código</button></div>
+</div>
+</div>
+<div class="nota-movil"><span class="lbl">Móvil · R2</span><p>Los mismos cuatro pasos que en PC, uno por pantalla. El botón grande de abajo siempre dice qué viene después.</p><p class="tenue">Las fichas se explican solas: nombre de la orden y para qué sirve.</p></div>
+</section>
+
+<!-- ================= PREFERENCIAS ================= -->
+<section data-pantalla="ajustes" data-titulo="Preferencias" class="r2-pagina">
+<header class="r2-cab"><a href="#juego" class="b">← Volver a la página 12</a><h1 class="h flex1 r2-h1g">Preferencias</h1><button type="button" class="b" data-restablecer>Restablecer todo</button></header>
+<div class="r2-pref">
+<div class="r2-pref-grid">
+<section class="tarjeta" aria-labelledby="p-lec"><h2 id="p-lec" class="h">Lectura</h2>
+<div class="col g8"><span class="lbl">Letra de la interfaz</span><div class="fila-wrap" role="radiogroup" aria-label="Letra de la interfaz" data-opciones data-ajuste="letra"><button class="b on" type="button" role="radio" data-valor="plex">Plex</button><button class="b" type="button" role="radio" data-valor="atkinson" style="font-family:'Atkinson Hyperlegible'">Atkinson Hyperlegible</button><button class="b" type="button" role="radio" data-valor="sistema" style="font-family:system-ui">Del sistema</button></div></div>
+<label class="col g8"><span class="lbl">Tamaño del código · <span id="r2-tam">15</span> px</span><input type="range" min="12" max="22" value="15" data-ajuste="tam-codigo" data-var="--tam-codigo" data-unidad="px"></label>
+<label class="col g8"><span class="lbl">Interlineado</span><input type="range" min="1.6" max="2.4" step="0.2" value="2" data-ajuste="interlineado" data-var="--interlineado"></label>
+<label class="ck"><input type="checkbox" checked data-ajuste="renglones"><span>Renglones en el código<small>Una línea de cuaderno bajo cada línea de programa.</small></span></label>
+</section>
+<section class="tarjeta" aria-labelledby="p-tema"><h2 id="p-tema" class="h">Tema</h2>
+<div class="r2-temas" role="radiogroup" aria-label="Tema" data-opciones data-ajuste="tema">
+<button class="th on" type="button" role="radio" data-valor="papel"><span class="mu" style="background:#f3eee3"><i style="background:#fbf8f1"></i><i style="background:#e4dccb"></i></span>Papel</button>
+<button class="th" type="button" role="radio" data-valor="noche"><span class="mu" style="background:#2b2722"><i style="background:#3a352e"></i><i style="background:#4a4339"></i></span>Papel de noche</button>
+<button class="th" type="button" role="radio" data-valor="oscuro"><span class="mu" style="background:#0b1014"><i style="background:#16212a"></i><i style="background:#1a2740"></i></span>Taller oscuro</button>
+<button class="th" type="button" role="radio" data-valor="contraste"><span class="mu" style="background:#000;border:2px solid #fff"><i style="background:#ffd60a"></i><i style="background:#fff"></i></span>Alto contraste</button>
+</div>
+<label class="fila-entre">Colores de los roles<select data-ajuste="daltonismo"><option value="normal">Normal</option><option value="deuter">Deuteranopía</option><option value="protan">Protanopía</option><option value="tritan">Tritanopía</option></select></label>
+</section>
+<section class="tarjeta" aria-labelledby="p-ayu"><h2 id="p-ayu" class="h">Ayudas para aprender</h2>
+<label class="ck"><input type="checkbox" checked data-ajuste="notas"><span>Notas al margen del código<small>Explican qué hace cada bloque del programa de la lección.</small></span></label>
+<label class="ck"><input type="checkbox" checked data-ajuste="pistas"><span>Ofrecer una pista tras 2 intentos fallidos</span></label>
+<label class="ck"><input type="checkbox" checked data-ajuste="llano"><span>Explicar los errores en lenguaje llano<small>«Falta cerrar el paréntesis de la línea 5» en vez del mensaje técnico.</small></span></label>
+<label class="ck"><input type="checkbox" data-ajuste="fichas-desc"><span>Fichas solo con el nombre de la orden<small>Para cuando ya conoces las órdenes y quieres más espacio.</small></span></label>
+</section>
+<section class="tarjeta" aria-labelledby="p-len"><h2 id="p-len" class="h">Idioma y lenguaje</h2>
+<div class="col g8"><span class="lbl">Interfaz</span><div class="fila g8" data-opciones data-ajuste="idioma"><button class="b on" type="button" data-valor="es">Español</button><button class="b" type="button" data-valor="en" data-aviso="El prototipo solo está en español">English</button></div></div>
+<div class="col g8"><span class="lbl">Lenguaje del programa</span><div class="fila-wrap" data-opciones data-ajuste="lenguaje"><button class="b on" type="button" data-valor="js">JavaScript</button><button class="b" type="button" data-valor="py">Python</button><button class="b" type="button" data-valor="seudo">Frases</button></div></div>
+<p class="tenue peque">Las frases son otra vista del mismo programa en JavaScript. Python es otro lenguaje y corre en el mismo motor.</p>
+</section>
+</div>
+<aside class="col g12 r2-pref-lado" aria-label="Vista previa">
+<span class="lbl">Así se verá</span>
+<div class="hoja sin-pad"><div class="r2-codigo r2-previa-cod"><div class="ln"><i>4</i><code><span class="tk-kw">while</span> (<span class="tk-kw">true</span>) {</code><em>③ repite siempre</em></div><div class="ln"><i>5</i><code>  <span class="tk-fn">regularShoot</span>(objetivo</code></div></div>
+<div class="r2-error"><b class="si-llano">Línea 5:</b><span class="si-llano"> falta cerrar el paréntesis de <code class="mono">regularShoot(</code>.</span><span class="si-tecnico mono">SyntaxError: missing ) after argument list (5:24)</span></div></div>
+<div class="tarjeta"><span class="lbl">Guardado en</span><span>Este dispositivo (en Steam, también tu cuenta)</span><div class="fila g8"><button type="button" class="b flex1" data-aviso="Preferencias copiadas">Exportar</button><button type="button" class="b flex1" data-aviso="Importar (no está en el prototipo)">Importar</button></div></div>
+</aside>
+</div>
+</section>
+
+<!-- ================= CAPAS ================= -->
+<dialog id="dlg-registro" class="r2-dlg" aria-labelledby="r2-reg-t"><h2 id="r2-reg-t" class="h">Registro completo · intento <span data-sim-txt="ejecuciones">0</span></h2><ol class="r2-bit largo" data-sim-registro="abajo"></ol><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-glosario" class="r2-dlg" aria-labelledby="r2-glo-t"><h2 id="r2-glo-t" class="h">Glosario</h2>
+<dl class="r2-glo"><dt>Hito</dt><dd>Cada página del capítulo: ■ fábrica o ▲ Batalla.</dd><dt>Checkpoint</dt><dd>Lo que se guarda al empezar una página.</dd><dt>Bodega</dt><dd>Lo que la fábrica produjo y está listo para la Batalla.</dd><dt>Ensayo</dt><dd>Probar un programa sin gastar recursos.</dd><dt>moveTo</dt><dd>Orden que lleva una unidad a un punto.</dd><dt>await</dt><dd>Espera a que termine una orden antes de seguir.</dd></dl>
+<div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-archivo" class="r2-dlg" aria-labelledby="r2-arc-t"><h2 id="r2-arc-t" class="h">Archivo de programas</h2><ul class="r2-lista" id="r2-archivo"></ul><div class="fila fin"><button type="button" class="b" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-checkpoint" class="r2-dlg" aria-labelledby="r2-chk-t"><h2 id="r2-chk-t" class="h">Volver a un checkpoint</h2><p class="tenue">Tus programas actuales se conservan; la fábrica y la bodega vuelven a como estaban.</p><div class="r2-lista-chk" id="r2-chk" data-opciones></div><div class="fila g10 fin"><button type="button" class="b" data-cerrar>Cancelar</button><button type="button" class="b azul-l" data-cerrar data-aviso="Checkpoint restaurado (simulado)">Volver aquí</button></div></dialog>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="r2.js"></script>
+</body>
+</html>

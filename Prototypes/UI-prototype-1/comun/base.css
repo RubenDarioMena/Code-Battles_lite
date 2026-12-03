@@ -1,0 +1,61 @@
+/* Base común del prototipo de interfaz. Cada dirección añade su propio estilo. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; }
+dialog { padding: 0; border: 0; max-width: min(560px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--foco, #ffd60a); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+[data-movimiento="reducido"] *, [data-movimiento="reducido"] *::before { transition: none !important; animation: none !important; }
+
+/* Pantallas: cada sección ocupa la ventana. */
+[data-pantalla] { min-height: 100vh; }
+
+/* Líneas de código (estructura común; el color lo pone cada dirección). */
+.ln { display: flex; gap: 12px; white-space: pre; }
+.ln i { font-style: normal; text-align: right; min-width: 1.6em; user-select: none; opacity: .7; }
+.ln code { font: inherit; }
+.ln.cambiada code { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* Marco de teléfono: en una ventana estrecha se convierte en la pantalla real. */
+.marco-movil { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px; padding: 32px 16px; }
+.telefono { width: 390px; height: 844px; max-height: calc(100vh - 64px); border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; position: relative; flex: none; }
+.nota-movil { max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 700px), (max-height: 500px) {
+  .marco-movil { padding: 0; gap: 0; display: block; }
+  .telefono { width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; border: 0 !important; }
+  .nota-movil { display: none; }
+}
+
+/* Aviso breve. */
+.proto-aviso { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 1000; max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 10px; background: #101418; color: #fff; border: 1px solid #3a4652; font: 600 14px/1.4 system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.proto-aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Barra del prototipo: pestaña fina en el borde derecho. */
+.proto-barra { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 999; font: 600 13px/1.3 system-ui, sans-serif; }
+.proto-asa { writing-mode: vertical-rl; padding: 12px 5px; border: 1px solid #555; border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: #111;
+  font: 700 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.proto-asa:hover, .proto-asa[aria-expanded="true"] { opacity: 1; }
+.proto-menu { position: absolute; right: 30px; top: 50%; transform: translateY(-50%); width: 260px; max-height: 80vh; overflow: auto;
+  display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 12px; background: #fff; color: #111; border: 1px solid #bbb; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.proto-menu b { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #555; padding: 8px 8px 4px; }
+.proto-menu a, .proto-menu button { display: block; text-align: left; padding: 8px; border-radius: 6px; color: #111; text-decoration: none; background: none; border: 0; }
+.proto-menu a:hover, .proto-menu button:hover { background: #eee; }
+.proto-menu [aria-current="page"] { background: #111; color: #fff; }
+@media (max-width: 700px) { .proto-barra { top: auto; bottom: 120px; transform: none; } .proto-menu { top: auto; bottom: 0; transform: none; } }
+
+/* Pulsación por atajo de teclado. */
+.pulsada { transform: scale(.96); }
+
+/* Visibilidad según el resultado y la sugerencia de la simulación falsa. */
+[data-resultado="gano"] .si-perdio, [data-resultado="perdio"] .si-gano, [data-resultado="ninguno"] .si-gano, [data-resultado="ninguno"] .si-perdio,
+[data-arreglo="si"] .si-sin-arreglo, [data-arreglo="no"] .si-arreglo { display: none !important; }
+
+[tabindex="-1"]:focus { outline: none; }
