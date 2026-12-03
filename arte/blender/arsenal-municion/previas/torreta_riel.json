@@ -1,0 +1,29 @@
+{
+  "modelo": "torreta_riel",
+  "municion": "electromagnetica",
+  "firma": "#38F2FF",
+  "triangulos": 7848,
+  "medidas_m": [
+    1.22,
+    2.11,
+    1.18
+  ],
+  "pivotes": [
+    "TorretaRiel",
+    "boca",
+    "condensador_d_0",
+    "condensador_d_1",
+    "condensador_d_2",
+    "condensador_i_0",
+    "condensador_i_1",
+    "condensador_i_2",
+    "dardo_0",
+    "dardo_1",
+    "dardo_2",
+    "dardo_3",
+    "elevacion",
+    "giro",
+    "zocalo"
+  ],
+  "vidrio": []
+}

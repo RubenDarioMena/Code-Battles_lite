@@ -1,0 +1,24 @@
+{
+  "modelo": "torreta_tesla",
+  "municion": "arco",
+  "firma": "#6FB6FF",
+  "triangulos": 9620,
+  "medidas_m": [
+    1.19,
+    1.18,
+    1.73
+  ],
+  "pivotes": [
+    "TorretaTesla",
+    "bobinado",
+    "boca",
+    "condensador_0",
+    "condensador_1",
+    "condensador_2",
+    "condensador_3",
+    "electrodo",
+    "giro",
+    "zocalo"
+  ],
+  "vidrio": []
+}

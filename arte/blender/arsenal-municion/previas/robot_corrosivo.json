@@ -1,0 +1,30 @@
+{
+  "modelo": "robot_corrosivo",
+  "municion": "acido",
+  "firma": "#8DFF2A",
+  "triangulos": 11040,
+  "medidas_m": [
+    1.59,
+    1.49,
+    1.29
+  ],
+  "pivotes": [
+    "RobotCorrosivo",
+    "boca",
+    "deposito_d",
+    "deposito_i",
+    "elevacion",
+    "giro",
+    "pata_dd",
+    "pata_di",
+    "pata_td",
+    "pata_ti",
+    "rodilla_dd",
+    "rodilla_di",
+    "rodilla_td",
+    "rodilla_ti"
+  ],
+  "vidrio": [
+    "vidrio"
+  ]
+}

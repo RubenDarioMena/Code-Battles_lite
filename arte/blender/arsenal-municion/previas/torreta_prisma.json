@@ -1,0 +1,25 @@
+{
+  "modelo": "torreta_prisma",
+  "municion": "laser",
+  "firma": "#FF2E4D",
+  "triangulos": 7212,
+  "medidas_m": [
+    1.15,
+    1.56,
+    1.15
+  ],
+  "pivotes": [
+    "TorretaPrisma",
+    "boca",
+    "cristal",
+    "elevacion",
+    "foco",
+    "giro",
+    "optica",
+    "zocalo"
+  ],
+  "vidrio": [
+    "vidrio",
+    "vidrio_rubi"
+  ]
+}

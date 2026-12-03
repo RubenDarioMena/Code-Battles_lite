@@ -1,0 +1,36 @@
+{
+  "modelo": "robot_salva",
+  "municion": "misil",
+  "firma": "#FFC21A",
+  "triangulos": 10724,
+  "medidas_m": [
+    1.26,
+    1.7,
+    1.31
+  ],
+  "pivotes": [
+    "RobotSalva",
+    "boca",
+    "elevacion",
+    "giro",
+    "misil_00",
+    "misil_01",
+    "misil_10",
+    "misil_12",
+    "misil_21",
+    "misil_22",
+    "ojiva",
+    "ojiva.001",
+    "plato",
+    "radar",
+    "recambio_d",
+    "recambio_i",
+    "rueda_d_0",
+    "rueda_d_1",
+    "rueda_d_2",
+    "rueda_i_0",
+    "rueda_i_1",
+    "rueda_i_2"
+  ],
+  "vidrio": []
+}

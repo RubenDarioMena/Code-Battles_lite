@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arsenal por munición · Code Battle</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --papel:#F3ECDD; --tinta:#23262B; --suave:#5B5F66; --borde:#C9BFA9; --def:#247E88; --atq:#BC4635 }
+* { box-sizing:border-box }
+html, body { margin:0; height:100%; background:#2B3036; color:var(--tinta); font:14px/1.4 Georgia, "Iowan Old Style", serif; overflow:hidden }
+canvas { display:block; position:fixed; inset:0; width:100vw; height:100dvh; touch-action:none }
+.recorte { position:fixed; background:var(--papel); border:1px solid var(--borde); box-shadow:0 2px 0 #0003, 0 8px 22px #0004; border-radius:3px }
+.cabecera { top:12px; left:12px; padding:10px 16px 9px; transform:rotate(-.6deg); max-width:min(440px, calc(100vw - 24px)) }
+.cabecera h1 { margin:0; font-size:20px }
+.cabecera p { margin:2px 0 0; color:var(--suave); font-style:italic; font-size:13px }
+.lista { top:96px; left:12px; bottom:76px; width:236px; padding:8px; overflow:auto; display:flex; flex-direction:column; gap:6px }
+.tarjeta { display:grid; grid-template-columns:64px 1fr; gap:8px; align-items:center; padding:5px; border:1px solid transparent; border-radius:3px; background:none; text-align:left; font:inherit; color:inherit; cursor:pointer }
+.tarjeta:hover { background:#0000000a } .tarjeta[aria-pressed=true] { border-color:var(--tinta); background:#fff8 }
+.tarjeta img { width:64px; height:50px; object-fit:cover; border-radius:2px; background:#ccc }
+.tarjeta b { display:block; font-size:14px } .tarjeta small { color:var(--suave); font-size:12px }
+.chip { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; box-shadow:0 0 0 1px #0004 }
+.ficha { top:12px; right:12px; width:min(340px, calc(100vw - 24px)); max-height:calc(100dvh - 100px); overflow:auto; padding:12px 16px; transform:rotate(.4deg) }
+.ficha h2 { margin:0; font-size:19px } .ficha .tipo { margin:2px 0 8px; color:var(--suave); font-size:13px }
+.ficha ul { margin:6px 0; padding-left:18px } .ficha li { margin:3px 0 }
+.ficha .datos { font:12px ui-monospace, Menlo, monospace; color:var(--suave); margin-top:8px }
+.ficha details { margin-top:8px; font-size:13px } .ficha summary { cursor:pointer; font-weight:bold }
+.barra { left:50%; bottom:max(12px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:6px; padding:6px; flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 24px) }
+.barra button { font:inherit; padding:7px 12px; border:1px solid var(--tinta); background:#fff6; border-radius:3px; cursor:pointer; color:var(--tinta) }
+.barra button[aria-pressed=true] { background:var(--tinta); color:var(--papel) }
+#disparar { background:var(--tinta); color:var(--papel); font-weight:bold }
+#carga { top:50%; left:50%; transform:translate(-50%,-50%); padding:12px 18px }
+@media (max-width: 760px) {
+  .cabecera { padding:7px 12px } .cabecera h1 { font-size:17px } .cabecera p { display:none }
+  .lista { top:auto; bottom:58px; left:8px; right:8px; width:auto; height:70px; flex-direction:row; overflow-x:auto; overflow-y:hidden }
+  .tarjeta { min-width:150px; grid-template-columns:52px 1fr } .tarjeta img { width:52px; height:42px }
+  .ficha { top:auto; bottom:136px; right:8px; left:8px; width:auto; max-height:32dvh; transform:none; padding:8px 12px }
+  .barra { left:8px; right:8px; bottom:8px; transform:none; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; max-width:none }
+  .barra button { padding:6px 9px; font-size:13px; white-space:nowrap }
+}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../../shared/vendor/three-r180/three.module.min.js", "three/addons/": "../../shared/vendor/three-r180/" } }
+</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Arsenal en tres dimensiones"></canvas>
+<header class="recorte cabecera">
+  <h1>Arsenal por munición</h1>
+  <p>Ocho propuestas de torretas y robots: la forma de cada una sale de lo que dispara.</p>
+</header>
+<nav id="lista" class="recorte lista" aria-label="Modelos"></nav>
+<aside id="ficha" class="recorte ficha" aria-live="polite"></aside>
+<div class="recorte barra" role="toolbar" aria-label="Controles">
+  <button id="disparar" type="button" title="Disparar (espacio)">Disparar</button>
+  <button id="todos" type="button" aria-pressed="false" title="Ver el set completo (T)">Ver todos</button>
+  <button id="bando" type="button" title="Cambiar el color de bando (B)">Bando: defensa</button>
+  <button id="girar" type="button" aria-pressed="true" title="Girar la plataforma (G)">Girar</button>
+  <button id="escala" type="button" aria-pressed="false" title="Poner el T1 al lado para comparar (E)">Escala T1</button>
+</div>
+<div id="carga" class="recorte">Cargando modelos…</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { crearEfectos } from '../../arte/blender/arsenal-municion/visor/efectos.js';
+
+const RAIZ = '../../arte/blender/arsenal-municion/';
+const COMUNES = [
+  'Familia común: cuerpo crema con biseles, goma y grafito, luces pequeñas (como el transporte, la araña o la oruga).',
+  '«rol» es el color de bando y se recolorea: defensa petróleo #247E88, ataque bermellón #BC4635.',
+  'Firma de munición: un color por munición, siempre en el mismo sitio (franja del arma y chapa hexagonal).',
+  'Pivotes con nombre para animar por código: giro, elevacion y boca, más tambor, radar, rotor…',
+];
+const MODELOS = [
+  { id:'torreta_metralla', nombre:'Metralla', tipo:'Torreta', municion:'Balística', firma:'#D6A645', fx:'balistica', rasgos:[
+    'Cinta de cartuchos de latón a la vista, de la caja al cajón: se ve que dispara balas y cuántas quedan.',
+    'Seis tubos cortos en un tambor que gira: ráfaga, no disparo único.',
+    'Ventana de expulsión con vainas saliendo por el otro costado.',
+    'Única arma sin luz propia: su firma es el latón.'] },
+  { id:'torreta_prisma', nombre:'Prisma', tipo:'Torreta', municion:'Láser', firma:'#FF2E4D', fx:'laser', rasgos:[
+    'Sin cargador: la munición es energía.',
+    'Radiador de aletas en toda la mitad trasera: el láser se calienta.',
+    'Cristal de rubí dentro de una cámara de vidrio: es la fuente del color del rayo.',
+    'Anillos de enfoque cada vez más finos hasta la lente.'] },
+  { id:'torreta_tesla', nombre:'Tesla', tipo:'Torreta', municion:'Rayos', firma:'#6FB6FF', fx:'arco', rasgos:[
+    'No apunta: el arco salta al blanco más cercano, así que no tiene cañón ni elevación.',
+    'Condensadores en la base, aisladores de cerámica y bobina de cobre: carga, aísla y eleva.',
+    'Toroide con púas: de ahí nacen los arcos.',
+    'Hermana de la esfera eléctrica de la demo técnica.'] },
+  { id:'torreta_riel', nombre:'Riel', tipo:'Torreta', municion:'Cañón electromagnético', firma:'#38F2FF', fx:'electromagnetica', rasgos:[
+    'Rieles abiertos: se ve el canal cian por donde corre el dardo; no hay tubo ni pólvora.',
+    'Cinco aros de bobina: las etapas de aceleración.',
+    'Seis condensadores con anillo de carga: el disparo se carga antes de salir.',
+    'Peine de dardos de acero a la vista.'] },
+  { id:'robot_corrosivo', nombre:'Corrosivo', tipo:'Robot · cuatro patas', municion:'Ácido', firma:'#8DFF2A', fx:'acido', rasgos:[
+    'Depósitos de vidrio: el nivel del líquido es la munición que queda.',
+    'Bomba con manómetro y mangueras hasta la lanza.',
+    'Boquilla plana de abanico que gotea.',
+    'Bajo y ancho sobre cuatro patas: el líquido pesa.'] },
+  { id:'robot_brasa', nombre:'Brasa', tipo:'Robot · orugas', municion:'Fuego', firma:'#FF7A1A', fx:'fuego', rasgos:[
+    'Dos bombonas a presión con franjas de peligro dominan la silueta.',
+    'Regulador con manómetro y línea de combustible hasta el arma.',
+    'Arma corta con camisa de calor: el fuego no llega lejos.',
+    'Llama piloto siempre encendida y hollín en la boca.'] },
+  { id:'robot_salva', nombre:'Salva', tipo:'Robot · seis ruedas', municion:'Misiles', firma:'#FFC21A', fx:'misil', rasgos:[
+    'Lanzador de 3 × 3 celdas: las ojivas que asoman dicen cuántos quedan.',
+    'Radar giratorio: los misiles se guían solos.',
+    'Misiles de recambio enteros en los costados.',
+    'Deflectores traseros para el chorro.'] },
+  { id:'robot_escarcha', nombre:'Escarcha', tipo:'Robot · aerodeslizador', municion:'Criogénica', firma:'#AEEBFF', fx:'criogenica', rasgos:[
+    'Termos aislados con visor de nivel.',
+    'Hielo y carámbanos en tapas y boca: todo lo que toca se congela.',
+    'Serpentín de refrigeración enroscado al cañón.',
+    'Flota sobre un colchón de aire frío: sin ruedas que se peguen al hielo.'] },
+];
+const $ = id => document.getElementById(id);
+
+// Escena
+const lienzo = $('lienzo');
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const escena = new THREE.Scene();
+escena.background = new THREE.Color('#2B3036');
+escena.fog = new THREE.Fog('#2B3036', 14, 34);
+const camara = new THREE.PerspectiveCamera(35, 1, .05, 200);
+camara.position.set(3.2, 2.2, 3.6);
+const orbita = new OrbitControls(camara, lienzo);
+orbita.enableDamping = true;
+orbita.target.set(0, .6, 0);
+orbita.maxPolarAngle = Math.PI * .49;
+orbita.minDistance = 1;
+orbita.maxDistance = 22;
+escena.add(new THREE.HemisphereLight('#DCE6F2', '#4A4238', 1.3));
+const sol = new THREE.DirectionalLight('#FFE3C4', 2.6);
+sol.position.set(4, 7, 3);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: .5, far: 30 });
+sol.shadow.bias = -.0005;
+sol.shadow.normalBias = .03;
+escena.add(sol);
+const relleno = new THREE.DirectionalLight('#A9C6FF', .7);
+relleno.position.set(-4, 3, -3);
+escena.add(relleno);
+const suelo = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: '#6B7079', roughness: .95 }));
+suelo.rotation.x = -Math.PI / 2;
+suelo.position.y = -.052; // bajo la plataforma: sin pelea de profundidad con su tapa
+suelo.receiveShadow = true;
+escena.add(suelo);
+const plataforma = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.42, .05, 48), new THREE.MeshStandardMaterial({ color: '#D9D0BD', roughness: .9 }));
+plataforma.position.y = -.025;
+plataforma.receiveShadow = true;
+escena.add(plataforma);
+
+// Carga
+const cargador = new GLTFLoader();
+const cargar = url => new Promise((ok, mal) => cargador.load(url, ok, undefined, mal));
+const piezas = new Map();
+const efectos = crearEfectos(THREE, escena);
+let actual = MODELOS[0], todos = false, ataque = false, referencia = null;
+
+function preparar(obj) {
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const m = o.material;
+    if (m.transparent) { m.depthWrite = false; o.renderOrder = 2; o.castShadow = false; }
+  });
+}
+async function cargarTodo() {
+  await Promise.all(MODELOS.map(async (d, i) => {
+    const g = await cargar(RAIZ + 'glb/' + d.id + '.glb');
+    const raiz = g.scene;
+    preparar(raiz);
+    const grupo = new THREE.Group();
+    grupo.add(raiz);
+    grupo.userData = { d, raiz, baseY: 0 };
+    escena.add(grupo);
+    piezas.set(d.id, grupo);
+    efectos.registrar(d, raiz);
+  }));
+  try {
+    const g = await cargar('../../Prototypes/Rocket%20Launcher/modelos/t1.glb');
+    g.scene.children.forEach(c => { c.visible = c.name.startsWith('L0_'); });
+    preparar(g.scene);
+    referencia = g.scene;
+    referencia.visible = false;
+    escena.add(referencia);
+  } catch { $('escala').disabled = true; }
+}
+
+// Disposición
+const POS_TODOS = { torreta_metralla:[-3,-1.2], torreta_prisma:[-1,-1.2], torreta_tesla:[1,-1.2], torreta_riel:[3,-1.2],
+  robot_corrosivo:[-3.1,1.3], robot_brasa:[-1,1.3], robot_salva:[1.1,1.3], robot_escarcha:[3.2,1.3] };
+function disponer() {
+  efectos.limpiar();
+  for (const [id, g] of piezas) {
+    const visible = todos || id === actual.id;
+    g.visible = visible;
+    const [x, z] = todos ? POS_TODOS[id] : [0, 0];
+    g.position.set(x, 0, z);
+    g.rotation.y = todos ? .45 : 0;
+  }
+  plataforma.visible = !todos;
+  if (referencia) {
+    referencia.visible = $('escala').getAttribute('aria-pressed') === 'true' && !todos;
+    referencia.position.set(1.75, 0, .2);
+    referencia.rotation.y = -.5;
+  }
+  encuadrar();
+}
+function encuadrar() {
+  const caja = new THREE.Box3();
+  for (const g of piezas.values()) if (g.visible) caja.expandByObject(g);
+  if (referencia?.visible) caja.expandByObject(referencia);
+  const centro = caja.getCenter(new THREE.Vector3());
+  const radio = caja.getBoundingSphere(new THREE.Sphere()).radius;
+  const dist = radio / Math.sin(THREE.MathUtils.degToRad(camara.fov / 2)) * (todos ? .82 : 1.05);
+  const dir = new THREE.Vector3(.62, .5, .78).normalize();
+  orbita.target.copy(centro);
+  camara.position.copy(centro).addScaledVector(dir, dist);
+}
+
+// Interfaz
+function pintarLista() {
+  $('lista').innerHTML = MODELOS.map(d => `
+    <button class="tarjeta" type="button" data-id="${d.id}" aria-pressed="${d === actual}">
+      <img src="${RAIZ}previas/mini/${d.id}.jpg" alt="" loading="lazy">
+      <span><b>${d.nombre}</b><small><span class="chip" style="background:${d.firma}"></span>${d.municion}</small></span>
+    </button>`).join('');
+}
+function pintarFicha() {
+  const d = actual;
+  const g = piezas.get(d.id);
+  let tri = 0;
+  g?.traverse(o => { if (o.isMesh) tri += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  const caja = g ? new THREE.Box3().setFromObject(g.userData.raiz).getSize(new THREE.Vector3()) : null;
+  $('ficha').innerHTML = `
+    <h2>«${d.nombre}»</h2>
+    <p class="tipo">${d.tipo} · <span class="chip" style="background:${d.firma}"></span>${d.municion}</p>
+    <details ${matchMedia('(max-width: 760px)').matches ? '' : 'open'}><summary>Qué delata su munición</summary>
+    <ul>${d.rasgos.map(r => `<li>${r}</li>`).join('')}</ul></details>
+    <p class="datos">${Math.round(tri).toLocaleString('es')} triángulos${caja ? ` · ${caja.x.toFixed(2)} × ${caja.z.toFixed(2)} × ${caja.y.toFixed(2)} m` : ''}<br>${d.id}.glb</p>
+    <details><summary>Reglas del set</summary><ul>${COMUNES.map(r => `<li>${r}</li>`).join('')}</ul></details>`;
+}
+function elegir(id) {
+  actual = MODELOS.find(d => d.id === id) ?? actual;
+  if (todos) alternarTodos(false);
+  pintarLista();
+  pintarFicha();
+  disponer();
+}
+function alternarTodos(valor = !todos) {
+  todos = valor;
+  $('todos').setAttribute('aria-pressed', String(todos));
+  disponer();
+}
+function alternarBando() {
+  ataque = !ataque;
+  $('bando').textContent = 'Bando: ' + (ataque ? 'ataque' : 'defensa');
+  const color = new THREE.Color(ataque ? '#BC4635' : '#247E88');
+  for (const g of piezas.values()) g.traverse(o => { if (o.isMesh && o.material.name === 'rol') o.material.color.copy(color); });
+}
+function disparar() {
+  for (const g of piezas.values()) if (g.visible) efectos.disparar(g.userData.d.id);
+}
+$('lista').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) elegir(b.dataset.id); });
+$('disparar').addEventListener('click', disparar);
+$('todos').addEventListener('click', () => alternarTodos());
+$('bando').addEventListener('click', alternarBando);
+$('girar').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.getAttribute('aria-pressed') !== 'true')));
+$('escala').addEventListener('click', e => { e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.getAttribute('aria-pressed') !== 'true')); disponer(); });
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); disparar(); }
+  else if (k === 't') alternarTodos(); else if (k === 'b') alternarBando();
+  else if (k === 'g') $('girar').click(); else if (k === 'e') $('escala').click();
+  else if (k === 'arrowdown' || k === 'arrowright') elegir(MODELOS[(MODELOS.indexOf(actual) + 1) % MODELOS.length].id);
+  else if (k === 'arrowup' || k === 'arrowleft') elegir(MODELOS[(MODELOS.indexOf(actual) + MODELOS.length - 1) % MODELOS.length].id);
+});
+// Clic en un modelo de «Ver todos» lo elige
+const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2();
+let abajo = null;
+lienzo.addEventListener('pointerdown', e => { abajo = [e.clientX, e.clientY]; });
+lienzo.addEventListener('pointerup', e => {
+  if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5 || !todos) return;
+  puntero.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+  rayo.setFromCamera(puntero, camara);
+  const hit = rayo.intersectObjects([...piezas.values()], true)[0];
+  if (!hit) return;
+  let o = hit.object;
+  while (o && !o.userData?.d) o = o.parent;
+  if (o) elegir(o.userData.d.id);
+});
+
+// Bucle
+function redimensionar() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camara.aspect = w / h;
+  camara.updateProjectionMatrix();
+}
+addEventListener('resize', redimensionar);
+redimensionar();
+const reloj = new THREE.Clock();
+function cuadro() {
+  const dt = Math.min(reloj.getDelta(), .05), t = reloj.elapsedTime;
+  if (!todos && $('girar').getAttribute('aria-pressed') === 'true') {
+    const g = piezas.get(actual.id);
+    if (g) g.rotation.y += dt * .35;
+    plataforma.rotation.y = g ? g.rotation.y : 0;
+  }
+  efectos.actualizar(dt, t);
+  orbita.update();
+  renderer.render(escena, camara);
+  requestAnimationFrame(cuadro);
+}
+pintarLista();
+cargarTodo().then(() => {
+  $('carga').remove();
+  pintarFicha();
+  disponer();
+  requestAnimationFrame(cuadro);
+  window.arsenal = { THREE, escena, camara, piezas, efectos, elegir, alternarTodos, alternarBando, disparar };
+}).catch(err => { $('carga').textContent = 'No se pudieron cargar los modelos: ' + err.message; console.error(err); });
+</script>
+</body>
+</html>

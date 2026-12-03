@@ -1,3 +1,25 @@
+## Arte · arsenal por munición: cuatro torretas y cuatro robots · 3 de diciembre de 2026 · rama `assets-3d`
+
+- **Qué es.** Propuesta de modelos nuevos hecha en Blender a partir de la demo técnica (`Campaign-V2`, `Prototypes/Demo-Tecnica/`).
+  - La regla del set: **la forma sale de la munición**. Torretas Metralla (balística), Prisma (láser), Tesla (rayos) y Riel (electromagnética). Robots Corrosivo (ácido, cuatro patas), Brasa (fuego, orugas), Salva (misiles, seis ruedas) y Escarcha (criogénica, aerodeslizador).
+  - Todo vive en [`arte/blender/arsenal-municion/`](arte/blender/arsenal-municion/README.md): scripts, GLB, previas, foto de familia y capturas de referencia de la demo.
+  - Visor 3D en [`docs/salidas/2026-12-03-arsenal-municion.html`](docs/salidas/2026-12-03-arsenal-municion.html).
+- **Encaje.** Usa las primitivas de `robots.py`, como el transporte, la araña y las unidades de la demo, con la misma paleta y escala.
+  - `rol` es el único color de bando y se recolorea: defensa `#247E88` o ataque `#BC4635`.
+  - Cada munición tiene un color de firma (`firma_*`) siempre en el mismo sitio: la franja del arma y la chapa hexagonal.
+  - Las torretas comparten zócalo.
+  - Pivotes con nombre (`giro`, `elevacion`, `boca` y extras) para animar por código, como en la demo (Q22).
+- **Verificación actual.**
+  - Blender 5.2.5 exportó los 8 GLB (7.212–11.040 triángulos; tope del exportador 12.000; el exportador comprueba los pivotes obligatorios) y renderizó en Cycles las previas y la foto de familia, revisadas a ojo.
+  - Visor abierto en Chromium (SwiftShader) con Playwright: carga de los 8 GLB y del T1, vista individual, «Ver todos», bando de ataque, escala, disparo de las 8 municiones y vista móvil de 390 px. Capturas revisadas.
+  - Sin errores de consola ni peticiones fallidas. Las partículas vuelven a 0 al terminar.
+  - `node pruebas/todas.mjs`: 64 correctas y 7 fallos, los mismos con y sin estos archivos. Los fallos vienen de dependencias no instaladas en este entorno (`playwright`, `@electron/packager`).
+- **Límites.** Diseño tentativo: no tiene reglas, daños ni equilibrio, y ningún juego lo carga.
+  - Los efectos del visor son maqueta en three.js, no los VFX finales.
+  - Sin LOD ni `cbl-rig`.
+  - No probado en GPU real ni en un móvil físico.
+- **Siguiente paso.** Del autor: elegir qué modelos siguen y si alguno entra en la demo técnica.
+
 ## Rama `assets-3d`: assets 3D reunidos · 23 de noviembre de 2026
 
 - Sale de `trunk` (6330c0e) y reúne:

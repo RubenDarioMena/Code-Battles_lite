@@ -8,3 +8,4 @@ Nombre: `AAAA-MM-DD-tema.html`. Añade una línea por archivo, la más reciente 
 
 | Fecha | Archivo | Para qué |
 | --- | --- | --- |
+| 2026-12-03 | [2026-12-03-arsenal-municion.html](2026-12-03-arsenal-municion.html) | Visor 3D del arsenal por munición: cuatro torretas y cuatro robots cuya forma sale de lo que disparan, con bando, escala y disparo de cada munición. Rama `assets-3d`. |

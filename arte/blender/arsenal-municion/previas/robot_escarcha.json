@@ -1,0 +1,26 @@
+{
+  "modelo": "robot_escarcha",
+  "municion": "criogenica",
+  "firma": "#AEEBFF",
+  "triangulos": 8702,
+  "medidas_m": [
+    1.92,
+    1.57,
+    1.09
+  ],
+  "pivotes": [
+    "RobotEscarcha",
+    "boca",
+    "elevacion",
+    "giro",
+    "rotor_ventilador_d",
+    "rotor_ventilador_i",
+    "termo_d",
+    "termo_i",
+    "ventilador_d",
+    "ventilador_i"
+  ],
+  "vidrio": [
+    "vidrio"
+  ]
+}

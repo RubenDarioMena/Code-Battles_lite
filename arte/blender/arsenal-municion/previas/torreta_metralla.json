@@ -1,0 +1,32 @@
+{
+  "modelo": "torreta_metralla",
+  "municion": "balistica",
+  "firma": "#D6A645",
+  "triangulos": 7640,
+  "medidas_m": [
+    1.19,
+    1.73,
+    1.09
+  ],
+  "pivotes": [
+    "TorretaMetralla",
+    "boca",
+    "caja_municion",
+    "cartucho_0",
+    "cartucho_1",
+    "cartucho_2",
+    "cartucho_3",
+    "cartucho_4",
+    "cartucho_5",
+    "cartucho_6",
+    "cartucho_7",
+    "elevacion",
+    "expulsion",
+    "giro",
+    "tambor",
+    "vaina_0",
+    "vaina_1",
+    "zocalo"
+  ],
+  "vidrio": []
+}
