@@ -1,3 +1,27 @@
+## Demo técnica «Code Battle · Maqueta» · Araña: caminar y saltar con IK · 3 de diciembre de 2026
+
+- **Animación procedural de `unidad.arana`.** Tiene dos animaciones, caminar y saltar hacia delante, con IK analítico en las ocho patas: coxa con `atan2`, fémur y rodilla con dos huesos. Sustituyen al clip `ciclo` del GLB, que queda de reserva. La marcha es un tetrápodo alterno planificado y horneado por actor, así que la pose es una función pura de `t` y saltar en la línea de tiempo da la misma pose. Diseño y claves en [`docs/demo-tecnica/ANIMACION-ARANA.md`](docs/demo-tecnica/ANIMACION-ARANA.md). Código en `Prototypes/Demo-Tecnica/js/arana/` (`ik.js`, `marcha.js`, `animador.js`).
+- **Terrazas.** El terreno de la maqueta tiene escalones verticales de unos 0,45 m. El cuerpo se coloca con la altura real de cada pie y baja lo justo para que una pata apoyada en la terraza de abajo llegue.
+- **Guion.** Las arañas 2, 4 y 6 rematan la marcha al vado con un salto de 3,5 m y 0,9 m de altura (28,6, 33,6 y 38,6 s). `poseEn` devuelve `z` durante el vuelo, y los disparos y arcos apuntan a esa altura.
+- **Vocabulario nuevo:**
+  - `unidad.arana.zancada`;
+  - `unidad.arana.altura-paso`;
+  - `unidad.arana.salto-distancia`;
+  - `unidad.arana.salto-altura`.
+- **Banco de la araña:** `Prototypes/Demo-Tecnica/arana.html`. Tiene las animaciones caminar, saltar y las dos; terreno plano, ondulado o en terrazas; deslizadores; línea de tiempo y marcadores del IK (pie apoyado, destino del paso, aterrizaje y sitio ideal).
+- **C2 de `?aceptacion`.** Para la araña mide cada pie apoyado contra el suelo que tiene debajo, no el punto más bajo contra el centro. En pleno salto no la mide.
+- **Comprobación (resultados actuales, en este entorno):**
+  - `pruebas/demo-tecnica-arana.mjs` (nueva, en `npm test`) pasa: IK, marcha, GLB real sobre terreno ondulado y en terrazas, salto y guion. Falla si se quita el descenso del cuerpo en terrazas.
+  - Las cuatro suites previas de la demo pasan.
+  - Sobre el terreno real de la maqueta, montado en Node, los 46 265 apoyos de las arañas entre 0 y 150 s quedan a 0,00 cm del suelo.
+  - En Chromium sin cabeza con SwiftShader, `?aceptacion` da C1, C2, C3 y C8 correctos y 21 mediciones de arañas a 0 cm. La consola de la maqueta y del banco queda sin errores ni avisos de la página.
+  - `npm test`: 98 correctas y los 7 fallos previos por dependencias npm sin instalar. Son `vfx-dibujantes`, `medir-carga-node`, `publicables`, `steam-empaquetado`, `steam-vdf`, `globales-juego` y `juego-identificadores`.
+  - Capturas en `docs/demo-tecnica/capturas/2026-12-03/`.
+- **Pendiente:**
+  - La revisión cruzada por otro modelo (`harness/REGLAS.md` §6).
+  - Los fps en el MacBook Air de referencia.
+  - Elegir apoyos que eviten el canto de las terrazas.
+
 ## Demo técnica «Code Battle · Maqueta» · Feedback del 1 de diciembre (motor y planos) · 1 de diciembre de 2026
 
 - **Drones:** el derribo de un dron ya no estalla en el aire. Suelta sus piezas y la única explosión es la de su impacto en el suelo (`js/vfx.js`, `soloPiezas`).

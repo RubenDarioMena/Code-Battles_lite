@@ -1,6 +1,7 @@
 // Banco de la porción 7 (PLAN §6). Se ejecuta una vez al abrir ?aceptacion.
 import { claveDe } from './senalar.js';
 import { DT, poseEn } from './sucesos.js';
+import { apoyosArana } from './arana/animador.js';
 
 const demo = window.demo;
 const { THREE, escena, guion, camara, cam, renderer, voc, pedirCuadro } = demo;
@@ -189,6 +190,19 @@ function medirSuelo(filas, t) {
     // La esfera eléctrica va enterrada a propósito (asoma ~0,5 m): no tiene pies que apoyar.
     if (a.vuelo || a.clave === 'unidad.dron' || a.clave === 'unidad.esfera' || !poseEn(a, t).vivo) continue;
     const objeto = mundo.unidades.get(a.id);
+    // La araña apoya cada pie por IK y la maqueta tiene terrazas: se mide cada pie apoyado contra el suelo que
+    // tiene debajo (no el punto más bajo contra el centro). En pleno salto no apoya ninguno y no se mide.
+    const pies = objeto && apoyosArana(objeto);
+    if (pies) {
+      if (!pies.length) continue;
+      let diferencia = 0;
+      for (const pie of pies) {
+        const d = pie.base - mundo.alturaEn(pie.x, pie.z);
+        if (!(Math.abs(d) <= Math.abs(diferencia))) diferencia = d;
+      }
+      filas.push({ actor: a.id, segundo: t, diferenciaCm: redondear(diferencia * 100, 4), ok: Math.abs(diferencia) <= TOLERANCIA });
+      continue;
+    }
     caja.makeEmpty();
     objeto?.traverseVisible(o => {
       if (!mallaVisible(o)) return;

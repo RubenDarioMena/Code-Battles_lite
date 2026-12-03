@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Battle · Maqueta · Banco de la araña</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/demo.css?v=2">
+<style>
+  .opciones { top: 1rem; right: 1rem; padding: .6rem .9rem; transform: rotate(.5deg); display: grid; gap: .35rem; width: min(20rem, calc(100% - 2rem)); box-sizing: border-box; font-size: .85rem; }
+  .opciones label { display: grid; grid-template-columns: 6.8rem minmax(0, 1fr) 3.6rem; align-items: center; gap: .4rem; }
+  .opciones label select { grid-column: 2 / 4; min-width: 0; }
+  .opciones label.casilla { grid-template-columns: auto 1fr; }
+  .opciones input[type="range"] { accent-color: var(--tinta); min-width: 0; }
+  .opciones output { font-variant-numeric: tabular-nums; text-align: right; font-size: .8rem; white-space: nowrap; }
+  .leyenda { margin: .2rem 0 0; font-size: .74rem; color: var(--tinta-suave); line-height: 1.35; }
+  .punto { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; vertical-align: -.05rem; margin-right: .15rem; }
+  .barra-banco { left: 1rem; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .5rem; padding: .45rem .7rem; }
+  .barra-banco #linea { flex: 1 1 8rem; accent-color: var(--tinta); }
+  @media (max-width: 640px) {
+    .opciones { top: auto; bottom: 4.6rem; right: .5rem; left: .5rem; width: auto; font-size: .8rem; }
+    .cabecera h1 { font-size: 1.05rem; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../shared/vendor/three-r180/three.module.min.js",
+  "three/addons/": "../../shared/vendor/three-r180/"
+} }
+</script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Banco 3D de la araña"></canvas>
+
+<header class="recorte cabecera">
+  <h1>Banco de la araña</h1>
+  <p id="estado" class="tramo">Cargando la araña…</p>
+</header>
+
+<form id="opciones" class="recorte opciones" aria-label="Opciones del banco" onsubmit="return false">
+  <label>Animación <select id="clip">
+    <option value="caminar">Caminar</option>
+    <option value="saltar">Saltar hacia delante</option>
+    <option value="las-dos" selected>Caminar y saltar</option>
+  </select></label>
+  <label>Terreno <select id="terreno">
+    <option value="plano">Plano</option>
+    <option value="ondulado">Ondulado</option>
+    <option value="terrazas" selected>Terrazas (maqueta)</option>
+  </select></label>
+  <label>Marcha <input id="velocidad-marcha" type="range" min="0.3" max="2" step="0.1" value="0.9"><output for="velocidad-marcha"></output></label>
+  <label>Zancada <input id="zancada" type="range" min="0.2" max="0.7" step="0.01" value="0.42"><output for="zancada"></output></label>
+  <label>Altura del paso <input id="altura-paso" type="range" min="0.02" max="0.25" step="0.01" value="0.09"><output for="altura-paso"></output></label>
+  <label>Salto: distancia <input id="salto-distancia" type="range" min="1" max="6" step="0.1" value="3.5"><output for="salto-distancia"></output></label>
+  <label>Salto: altura <input id="salto-altura" type="range" min="0.3" max="2" step="0.05" value="0.9"><output for="salto-altura"></output></label>
+  <label class="casilla"><input id="ver-ik" type="checkbox" checked> Ver los apoyos del IK</label>
+  <label class="casilla"><input id="seguir" type="checkbox" checked> La cámara la sigue</label>
+  <p class="leyenda">
+    <span class="punto" style="background:#3d8b5a"></span>pie apoyado ·
+    <span class="punto" style="background:#d99a2b"></span>donde caerá el paso ·
+    <span class="punto" style="background:#4b86c9"></span>aterrizaje del salto ·
+    <span class="punto" style="border:1.5px solid #6b5f52"></span>sitio ideal bajo el cuerpo
+  </p>
+</form>
+
+<nav class="recorte barra-banco" aria-label="Reproducción">
+  <button id="reproducir" type="button" aria-label="Pausa" title="Pausa (espacio)">❚❚</button>
+  <label class="velocidad">×<select id="ritmo" aria-label="Velocidad de reproducción">
+    <option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option>
+  </select></label>
+  <input id="linea" type="range" min="0" max="10" step="0.01" value="0" aria-label="Línea de tiempo">
+  <output id="reloj">0,0 s</output>
+  <a href="index.html" title="Volver a la maqueta">Maqueta</a>
+</nav>
+
+<script type="module" src="js/arana/banco.js"></script>
+</body>
+</html>

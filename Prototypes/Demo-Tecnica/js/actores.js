@@ -1,7 +1,9 @@
 // Actores del guion en la escena (porción 3): coloca cada unidad según su pose en t, la apoya en el terreno
-// y la anima por código sobre los pivotes con nombre de su GLB (PLAN Q22). El transporte y la araña usan
-// su clip horneado «ciclo» con un AnimationMixer llevado al tiempo del guion (determinista al saltar).
+// y la anima por código sobre los pivotes con nombre de su GLB (PLAN Q22). El transporte usa su clip horneado
+// «ciclo» con un AnimationMixer llevado al tiempo del guion (determinista al saltar). La araña anda y salta
+// con pasos planificados e IK en las ocho patas (js/arana/).
 import { poseEn } from './sucesos.js';
+import { crearAnimadorArana, registrarArana } from './arana/animador.js';
 import { conectarRig } from '../../../paquetes/vista-3d/rig.js';
 import { estadoRig } from '../../../paquetes/vista-3d/cv2/torreta.js';
 
@@ -138,10 +140,13 @@ export function crearActores({ THREE, mundo, guion, dt, rigs = {} }) {
     }
     const anim = rig ? null : ANIMADORES[a.clave];
     const pv = anim ? pivotes(obj, anim.pivotes) : {};
+    // Araña: marcha y salto con IK; sustituye a su clip «ciclo», que queda solo de reserva.
+    const arana = a.clave === 'unidad.arana' && mundo.alturaEn ? crearAnimadorArana({ THREE, obj, actor: a, alturaEn: mundo.alturaEn }) : null;
+    registrarArana(obj, arana);
     let mezcla = null;
-    const clip = obj.animations?.find(c => c.name === 'ciclo') ?? obj.children[0]?.animations?.find?.(c => c.name === 'ciclo');
+    const clip = arana ? null : obj.animations?.find(c => c.name === 'ciclo') ?? obj.children[0]?.animations?.find?.(c => c.name === 'ciclo');
     if (clip) { mezcla = new THREE.AnimationMixer(obj); mezcla.clipAction(clip).play(); }
-    vivos.push({ a, obj, anim, pv, mezcla, clipDur: clip?.duration ?? 1, rig });
+    vivos.push({ a, obj, anim, pv, mezcla, clipDur: clip?.duration ?? 1, rig, arana });
   }
 
   /** Ventanas de combate de un tirador: abierta desde 2,5 s antes del primer disparo hasta 3,5 s tras el último. */
@@ -213,7 +218,10 @@ export function crearActores({ THREE, mundo, guion, dt, rigs = {} }) {
 
   return {
     get lista() { return vivos; },
-    aplicar(p) { vuelo.v = p['unidad.dron.altura'] ?? vuelo.v; },
+    aplicar(p) {
+      vuelo.v = p['unidad.dron.altura'] ?? vuelo.v;
+      for (const v of vivos) v.arana?.configurar(p);
+    },
     actualizar(t) {
       const kCarga = carga && fin ? Math.min(1, Math.max(0, (t - carga.paso * dt) / ((fin.paso - carga.paso) * dt))) * (t < fin.paso * dt + 9 ? 1 : 0) : 0;
       for (const v of vivos) {
@@ -223,11 +231,11 @@ export function crearActores({ THREE, mundo, guion, dt, rigs = {} }) {
         if (!pose.vivo) continue;
         const x = pose.x, y = pose.y;
         const suelo = mundo.alturaEn(x, y);
-        obj.position.set(x, suelo + (a.vuelo ? vuelo.v + Math.sin(t * 2.3 + x) * .08 : a.z ?? 0), y);
-        let giro = giroDe(pose.rumbo);
+        obj.position.set(x, suelo + (a.vuelo ? vuelo.v + Math.sin(t * 2.3 + x) * .08 : a.z ?? 0) + (pose.z ?? 0), y);
+        let giro = giroDe(pose.rumbo), devorando = 0;
         const td = devorados.get(a.id);
         if (td !== undefined && t >= tForma && t < td) {
-          const k = (t - tForma) / Math.max(.1, td - tForma);
+          const k = devorando = (t - tForma) / Math.max(.1, td - tForma);
           giro = giroDe(Math.atan2(centro[1] - y, centro[0] - x));
           obj.scale.set(1 - .65 * k, 1 - .55 * k, 1 + 3 * k * k);
         } else if (obj.scale.z !== 1) obj.scale.set(1, 1, 1);
@@ -235,6 +243,7 @@ export function crearActores({ THREE, mundo, guion, dt, rigs = {} }) {
         if (a.vuelo) obj.rotation.z = Math.min(.25, pose.vel * .04) * Math.sin(t * .7 + x); // alabeo leve
         const ctx = { ...apuntar(x, y, giro, t, disparos.get(a.id)), carga: a.clave === 'unidad.torreta' ? kCarga : 0 };
         v.anim?.animar(v.pv, pose, t, ctx);
+        v.arana?.actualizar(t, pose, { devorando });
         if (v.rig) poseTorreta(v, x, y, t, ctx.carga);
         // Clip horneado al paso del guion: avanza con la marcha (o en sitio mientras trabaja).
         if (v.mezcla) v.mezcla.setTime((pose.vel > 0 ? pose.recorrido / Math.max(.3, pose.vel) : t) % v.clipDur);

@@ -202,6 +202,42 @@
         3
       ]
     },
+    "unidad.arana.zancada": {
+      "valor": 0.42,
+      "describe": "Lo que avanza cada pie en un paso a la marcha nominal (0,9 m/s). La araña anda en tetrápodo alterno: cuatro patas en el suelo mientras las otras cuatro dan el paso.",
+      "unidad": "m",
+      "rango": [
+        0.2,
+        0.7
+      ]
+    },
+    "unidad.arana.altura-paso": {
+      "valor": 0.09,
+      "describe": "Altura que sube el pie en un paso largo; los pasos cortos de asiento la reducen.",
+      "unidad": "m",
+      "rango": [
+        0.02,
+        0.25
+      ]
+    },
+    "unidad.arana.salto-distancia": {
+      "valor": 3.5,
+      "describe": "Distancia del salto hacia delante con que rematan la marcha las arañas que llegan al vado.",
+      "unidad": "m",
+      "rango": [
+        1,
+        6
+      ]
+    },
+    "unidad.arana.salto-altura": {
+      "valor": 0.9,
+      "describe": "Altura de la parábola del salto; la duración del vuelo sale de la gravedad (√(8·altura/9,81)).",
+      "unidad": "m",
+      "rango": [
+        0.3,
+        2
+      ]
+    },
     "unidad.oruga.velocidad": {
       "valor": 0.8,
       "describe": "Velocidad de la oruga.",

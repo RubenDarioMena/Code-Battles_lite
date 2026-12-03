@@ -49,6 +49,7 @@ const logica = [
   'pruebas/demo-tecnica-fabrica.mjs',
   'pruebas/demo-tecnica-vfx.mjs',
   'pruebas/demo-tecnica-guion.mjs',
+  'pruebas/demo-tecnica-arana.mjs',
   'paquetes/vista-3d/pruebas/instancias-war.mjs',
   'pruebas/capturas-combate.mjs',
   'pruebas/campaign-v2-pagina.mjs', 'pruebas/campaign-v2-ui.mjs', 'pruebas/campaign-v2-contenido.mjs', 'pruebas/campaign-v2-paridad.mjs',

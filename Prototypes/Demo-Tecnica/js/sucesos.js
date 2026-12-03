@@ -26,10 +26,23 @@ export const LUGARES = {
 };
 
 const BANDO = { arana: 'ataque', oruga: 'ataque', dron: 'ataque', tanque: 'ataque' };
+/** Tiempos del salto de la araña (s): asentar las patas, agacharse antes de despegar y amortiguar al caer. */
+export const SALTO = { asentar: .45, agacharse: .4, recuperar: .5 };
 export const bandoDe = clave => BANDO[clave.replace('unidad.', '')] ?? 'defensa';
 
-/** Pose de un actor en t: posición interpolada entre fotogramas clave y rumbo del tramo. */
+/** Pose de un actor en t: posición interpolada entre fotogramas clave y rumbo del tramo. Si el actor salta
+ * (actor.saltos), z es la altura de la parábola sobre el suelo durante el vuelo. */
 export function poseEn(actor, t) {
+  const q = poseSobreSuelo(actor, t);
+  if (actor.saltos) q.z = alturaSalto(actor.saltos, t);
+  return q;
+}
+/** Altura del cuerpo sobre su apoyo durante un salto: parábola de altura s.altura entre s.t y s.t + s.dur. */
+export function alturaSalto(saltos, t) {
+  for (const s of saltos) if (t >= s.t && t < s.t + s.dur) { const u = (t - s.t) / s.dur; return 4 * s.altura * u * (1 - u); }
+  return 0;
+}
+function poseSobreSuelo(actor, t) {
   const p = actor.puntos;
   if (actor.renace != null && t >= actor.renace) return { x: p[0].x, y: p[0].y, rumbo: actor.rumbo0 ?? rumboDe(p, 0), vel: 0, recorrido: 0, vivo: true };
   const vivo = t >= actor.nace && t < actor.muere;
@@ -112,6 +125,20 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     }
     return ruta(t0, v, ...pts);
   }
+  /** Marcha que acaba con un salto hacia delante hasta el último punto, al que llega en tLlegada: anda hasta
+   * el despegue, asienta las patas, se agacha y vuela en parábola (duración de caída libre para su altura). */
+  function rutaConSalto(tLlegada, v, distancia, altura, ...pts) {
+    const fin = pts[pts.length - 1], antes = pts[pts.length - 2];
+    const largo = Math.hypot(fin[0] - antes[0], fin[1] - antes[1]);
+    const k = Math.min(distancia, largo * .8) / largo;
+    const despegue = [fin[0] - (fin[0] - antes[0]) * k, fin[1] - (fin[1] - antes[1]) * k];
+    const dur = Math.sqrt(8 * altura / 9.81);
+    const espera = SALTO.asentar + SALTO.agacharse;
+    const r = rutaHasta(tLlegada - dur - espera, v, ...pts.slice(0, -1), despegue);
+    const t = r[r.length - 1].t + espera;
+    r.push({ t, x: despegue[0], y: despegue[1] }, { t: t + dur, x: fin[0], y: fin[1] });
+    return { r, salto: { t, dur, altura, agacharse: SALTO.agacharse, recuperar: SALTO.recuperar } };
+  }
   /** Primer instante en que el actor está a menos de r metros del punto (o Infinity). */
   function alcanza(a, punto, r) {
     for (let t = a.nace; t <= duracion; t += .25) {
@@ -121,19 +148,20 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     return Infinity;
   }
   const altoMuro = p['muralla.escala-alto'] ?? 2;
-  const alto = a => a.vuelo ? (p['unidad.dron.altura'] ?? 2.5) : 0.6;
+  // Altura del blanco: la de vuelo para los drones; para los demás, su centro más la parábola si está saltando.
+  const alto = (a, q) => a.vuelo ? (p['unidad.dron.altura'] ?? 2.5) : 0.6 + (q?.z ?? 0);
   function muere(a, t, tipo = 'derribo') {
     a.muere = t;
     const q = poseEn(a, t - 1e-3);
-    suceso(t, tipo, a.id, { x: q.x, y: q.y, z: alto(a) });
+    suceso(t, tipo, a.id, { x: q.x, y: q.y, z: alto(a, q) });
   }
   /** Disparo de un defensor a un actor, con su impacto al llegar. */
   function disparo(tirador, objetivo, tImpacto, vuelo = 0.6, arma = 'misil') {
     const o = poseEn(objetivo, tImpacto);
     const s = poseEn(tirador, tImpacto - vuelo);
     const z0 = tirador.vuelo ? alto(tirador) : (tirador.z ?? 0) + (tirador.canon ?? 1.6);
-    suceso(tImpacto - vuelo, 'disparo', tirador.id, { x: o.x, y: o.y, z: alto(objetivo), origen: [s.x, s.y, z0], arma, objetivo: objetivo.id });
-    suceso(tImpacto, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo), arma });
+    suceso(tImpacto - vuelo, 'disparo', tirador.id, { x: o.x, y: o.y, z: alto(objetivo, o), origen: [s.x, s.y, z0], arma, objetivo: objetivo.id });
+    suceso(tImpacto, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo, o), arma });
   }
 
   // ---------- Defensa: las unidades de escena.json, quietas salvo guion ----------
@@ -165,10 +193,18 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
     const r = rutaHasta(30 + i * 3, vel('oruga'), [320, y0], [252, y0 + entre(-3, 3)], parada);
     tierra.push(actor(`oruga-${i + 1}`, 'oruga', r[0].t, r));
   }
+  // Las arañas que llegan al vado (las pares) rematan la marcha con un salto hacia delante.
+  const saltoDistancia = p['unidad.arana.salto-distancia'] ?? 3.5, saltoAltura = p['unidad.arana.salto-altura'] ?? .9;
   for (let i = 0; i < 6; i++) {
     const y0 = 62 + i * 6 + entre(-2, 2);
-    const r = rutaHasta(27 + i * 2.5, vel('arana'), [320, y0], [240, y0 + entre(-4, 4)], [LUGARES.vado[0] + entre(-2, 3), LUGARES.vado[1] + entre(-6, 6)]);
-    tierra.push(actor(`arana-${i + 1}`, 'arana', r[0].t, r));
+    const pts = [[320, y0], [240, y0 + entre(-4, 4)], [LUGARES.vado[0] + entre(-2, 3), LUGARES.vado[1] + entre(-6, 6)]];
+    if (i % 2) {
+      const { r, salto } = rutaConSalto(27 + i * 2.5, vel('arana'), saltoDistancia, saltoAltura, ...pts);
+      tierra.push(actor(`arana-${i + 1}`, 'arana', r[0].t, r, { saltos: [salto] }));
+    } else {
+      const r = rutaHasta(27 + i * 2.5, vel('arana'), ...pts);
+      tierra.push(actor(`arana-${i + 1}`, 'arana', r[0].t, r));
+    }
   }
 
   // ---------- Tramo cielo (50–80 s): enjambre de drones ----------
@@ -254,8 +290,8 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
   function rayo(objetivo, t, dur) {
     const o = poseEn(objetivo, t);
     const [ex, ey] = [esfera.puntos[0].x, esfera.puntos[0].y];
-    suceso(t - dur, 'rayo', esfera.id, { x: o.x, y: o.y, z: alto(objetivo), origen: [ex, ey, .5], objetivo: objetivo.id, duracion: dur });
-    suceso(t, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo), arma: 'rayo' });
+    suceso(t - dur, 'rayo', esfera.id, { x: o.x, y: o.y, z: alto(objetivo, o), origen: [ex, ey, .5], objetivo: objetivo.id, duracion: dur });
+    suceso(t, 'impacto', objetivo.id, { x: o.x, y: o.y, z: alto(objetivo, o), arma: 'rayo' });
   }
   /** La esfera dispara cada `recarga` s al atacante vivo más cercano dentro de su radio (distancia 3D). */
   function programarArcos(grupo, t0, t1) {
@@ -268,7 +304,7 @@ export function crearSucesos(p, planos, iniciales = [], semilla = 20261130) {
       for (const a of grupo) {
         if (arcados.has(a) || t < a.nace) continue;
         const q = poseEn(a, t);
-        const d = Math.hypot(q.x - ex, q.y - ey, alto(a) - .5);
+        const d = Math.hypot(q.x - ex, q.y - ey, alto(a, q) - .5);
         if (d < dMejor) { dMejor = d; mejor = a; }
       }
       if (!mejor) continue;
