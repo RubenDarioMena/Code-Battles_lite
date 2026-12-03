@@ -13,6 +13,9 @@
     { id: 'r3', carpeta: 'r3-tactico', nombre: 'Táctico' },
     { id: 'r4', carpeta: 'r4-mosaico', nombre: 'Mosaico' },
     { id: 'r5', carpeta: 'r5-foco', nombre: 'Foco' },
+    { id: 'r6', carpeta: 'r6-consola', nombre: 'Consola RTS' },
+    { id: 'r7', carpeta: 'r7-mando', nombre: 'Mando' },
+    { id: 'r8', carpeta: 'r8-hibrido', nombre: 'Híbrido R3 + R4' },
   ];
 
   // ---- Mini emisor para que cada dirección reaccione a lo común ----
@@ -352,7 +355,7 @@
   }
   function conectarSim() {
     if (!CB.sim) return;
-    CB.sim.on((s, ev, motivo) => {
+    const alSim = (s, ev, motivo) => {
       raiz.dataset.sim = s.estado;
       raiz.dataset.arreglo = s.arreglado ? 'si' : 'no';
       raiz.dataset.resultado = s.resultado ? (s.resultado.gano ? 'gano' : 'perdio') : 'ninguno';
@@ -404,7 +407,10 @@
         if (capa) CB.abrir(capa);
       }
       CB.emitir('sim', { s, ev, motivo });
-    });
+    };
+    CB.sim.on(alSim);
+    // Para contenido creado después (ventanas nuevas): aplica el estado actual sin sucesos.
+    CB.repintarSim = () => alSim(CB.sim.estado, null, 'repintar');
   }
 
   // ---- Barra del prototipo (para saltar entre direcciones y pantallas) ----

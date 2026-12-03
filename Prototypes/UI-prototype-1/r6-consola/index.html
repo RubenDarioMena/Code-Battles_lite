@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R6 · Consola RTS · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r6.css">
+</head>
+<body data-dir="r6" data-inicio="juego">
+
+<!-- ================= CAMPAÑA: mapa del nivel en el mismo marco de consola ================= -->
+<section data-pantalla="campana" data-titulo="Operaciones" class="r6-pantalla" id="r6-campana">
+<header class="r6-sup">
+<button type="button" class="r6-tecla-sup" data-abrir="r6-menu" data-tecla="escape" aria-label="Menú del juego">☰ <kbd>Esc</kbd></button>
+<h1 class="r6-tit">OPERACIONES <span>NIVEL 1 · LA MURALLA</span></h1>
+<span class="r6-sup-meta"><b class="mono">11/15</b> hitos</span>
+<span class="flex1"></span>
+<div class="r6-recursos" role="group" aria-label="Recursos"><button type="button" data-c-ver="bahia" title="Presupuesto · bahía y pedidos"><span data-ico="moneda"></span><b>300</b></button><button type="button" data-c-ver="energia" title="Energía en uso"><span data-ico="rayo"></span><b>6/10</b></button><button type="button" data-c-ver="almacen" title="Bodega · almacén"><span data-ico="caja"></span><b>31</b></button></div>
+<button type="button" class="r6-tecla-sup" data-c-ver="planta" title="Planta en marcha"><span class="r6-led"></span>Planta</button>
+<a href="#ajustes" class="r6-tecla-sup" aria-label="Opciones"><span data-ico="ajustes"></span></a>
+</header>
+<main class="r6-campo r6-ops" aria-label="Mapa del nivel">
+<img class="r6-ops-fondo" src="../img/mapa-h0.jpg" alt="">
+<svg class="r6-ops-ruta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="r6-ruta" fill="none" vector-effect="non-scaling-stroke"/></svg>
+<div id="r6-nodos" role="listbox" tabindex="0" aria-label="Hitos: flechas para cambiar, Intro para desplegar, tecla Menú para más"></div>
+<ol class="r6-alertas" aria-label="Avisos de la planta"><li class="ambar">PRS-01: salida llena hace 20 s</li><li>Polímero en camino: 18 s</li></ol>
+</main>
+<footer class="r6-consola" aria-label="Consola de operaciones">
+<div class="r6-mod r6-mini"><button type="button" class="r6-mini-mapa" data-aviso="Cámara movida a ese punto" aria-label="Minimapa del nivel"><img src="../img/mapa-h0.jpg" alt=""><span class="marco"></span></button>
+<div class="r6-mini-acc"><button type="button" class="r6-b" data-aviso="Cámara en el hito elegido">Centrar</button><button type="button" class="r6-b" data-c-ver="planta">Planta</button></div></div>
+<div class="r6-mod r6-retrato" id="r6-c-retrato" aria-live="polite"></div>
+<div class="r6-mod r6-term">
+<div class="r6-term-cab" role="tablist" aria-label="Terminal de operaciones">
+<button type="button" role="tab" class="on" aria-selected="true" data-tab="ct:informe">Informe</button><button type="button" role="tab" data-tab="ct:hitos">Hitos</button><button type="button" role="tab" data-tab="ct:planta">Planta</button><button type="button" role="tab" data-tab="ct:inv">Investigación</button><button type="button" role="tab" data-tab="ct:hist">Historial</button>
+<span class="flex1"></span><button type="button" class="r6-b chico" data-consola-tam aria-label="Agrandar la consola" title="Agrandar la consola">⤢</button></div>
+<div class="r6-term-cuerpo">
+<div data-panel="ct:informe" id="r6-c-informe"></div>
+<div data-panel="ct:hitos" id="r6-c-hitos" hidden></div>
+<div data-panel="ct:planta" id="r6-c-planta" hidden></div>
+<div data-panel="ct:inv" id="r6-c-inv" hidden></div>
+<div data-panel="ct:hist" id="r6-c-hist" hidden></div>
+</div></div>
+<div class="r6-mod r6-mando"><p class="r6-ayuda" id="r6-c-ayuda">Pasa por un comando para ver qué hace.</p><div class="r6-rejilla" id="r6-c-cmd" role="toolbar" aria-label="Comandos de operaciones"></div></div>
+</footer>
+</section>
+
+<!-- ================= JUEGO: campo a pantalla completa y consola abajo ================= -->
+<section data-pantalla="juego" data-titulo="Juego" class="r6-pantalla" id="r6-juego">
+<header class="r6-sup">
+<button type="button" class="r6-tecla-sup" data-abrir="r6-menu" data-tecla="escape" aria-label="Menú del juego">☰ <kbd>Esc</kbd></button>
+<h1 class="r6-tit">B6 <span>FUERA DE LA MURALLA</span></h1>
+<span class="r6-metas"><span><span data-ico="dron"></span><b class="mono"><span data-sim-txt="derribos">0</span>/12</b> derribos</span><span><span data-ico="muralla"></span><b class="mono"><span data-sim-txt="brechas">0</span>/2</b> brechas</span></span>
+<span class="r6-reloj mono"><b data-sim-txt="t">0:00</b> · <span data-sim-txt="estado">Detenido</span></span>
+<span class="flex1"></span>
+<div class="r6-recursos" role="group" aria-label="Recursos"><button type="button" data-t-ver="planta" title="Presupuesto"><span data-ico="moneda"></span><b>300</b></button><button type="button" data-t-ver="planta" title="Energía en uso"><span data-ico="rayo"></span><b>6/10</b></button><button type="button" data-t-ver="planta" title="Bodega"><span data-ico="caja"></span><b>31</b></button></div>
+<button type="button" class="r6-tecla-sup r6-alerta-mision" data-t-ver="objetivo" title="Objetivo (O)" data-tecla="o">!</button>
+<div class="r6-seg" role="group" aria-label="Vista" data-opciones data-ajuste="vista"><button type="button" class="on" data-valor="3d">3D</button><button type="button" data-valor="plano">2D</button></div>
+<a href="#ajustes" class="r6-tecla-sup" aria-label="Opciones"><span data-ico="ajustes"></span></a>
+</header>
+<main class="r6-campo" id="r6-campo" aria-label="Campo de batalla: clic elige, clic derecho ordena, arrastra para seleccionar">
+<div class="r6-lienzo" id="r6-lienzo"></div>
+<div class="r6-caja-sel" id="r6-caja-sel" hidden></div>
+<ol class="r6-alertas" data-sim-registro="arriba" data-max="3" aria-live="polite" aria-label="Sucesos"></ol>
+<div class="r6-grupos" id="r6-grupos" aria-label="Grupos de control"></div>
+</main>
+<footer class="r6-consola" aria-label="Consola">
+<div class="r6-mod r6-mini"><button type="button" class="r6-mini-mapa" data-aviso="Cámara movida a ese punto" aria-label="Minimapa: clic para mover la cámara"><img src="../img/mapa-b6-plano.png" alt=""><span class="marco"></span><i class="pto amigo" style="left:20%;top:38%"></i><i class="pto amigo" style="left:20%;top:64%"></i><i class="pto amigo" style="left:5%;top:42%"></i><i class="pto enemigo" style="left:55%;top:51%"></i><i class="pto enemigo" style="left:72%;top:60%"></i></button>
+<div class="r6-mini-acc"><button type="button" class="r6-b" data-aviso="Alerta marcada en el mapa" title="Marcar alerta">Alerta</button><button type="button" class="r6-b" data-aviso="Cámara abarca todo el campo">Todo</button></div></div>
+<div class="r6-mod r6-retrato">
+<div class="r6-ret-tabs" role="tablist" aria-label="Selección"><button type="button" role="tab" class="on" aria-selected="true" data-tab="sel:ficha">Ficha</button><button type="button" role="tab" data-tab="sel:grupo">Grupo</button><button type="button" role="tab" data-tab="sel:vida">Vida</button></div>
+<div data-panel="sel:ficha" id="r6-ficha"></div>
+<div data-panel="sel:grupo" id="r6-grupo" hidden></div>
+<div data-panel="sel:vida" id="r6-vida" hidden></div>
+</div>
+<div class="r6-mod r6-term">
+<div class="r6-term-cab" role="tablist" aria-label="Terminal">
+<button type="button" role="tab" class="on" aria-selected="true" data-tab="t:codigo">Código</button><button type="button" role="tab" data-tab="t:consola">Consola</button><button type="button" role="tab" data-tab="t:objetivo">Objetivo</button><button type="button" role="tab" data-tab="t:specs">Specs</button><button type="button" role="tab" data-tab="t:planta">Planta</button>
+<span class="flex1"></span>
+<span class="r6-term-prog mono" id="r6-prog">VEH-01 · Salida</span>
+<div class="r6-seg chico" role="group" aria-label="Lenguaje" id="r6-lang"><button type="button" class="on" data-lang="js">JS</button><button type="button" data-lang="py">PY</button><button type="button" data-lang="seudo">SEUDO</button></div>
+<button type="button" class="r6-b chico" data-consola-tam aria-label="Agrandar la consola" title="Agrandar la consola (T)" data-tecla="t">⤢</button></div>
+<div class="r6-term-cuerpo">
+<div data-panel="t:codigo" class="r6-cod mono" data-codigo="js" tabindex="0" aria-label="Programa de VEH-01"></div>
+<ol data-panel="t:consola" class="r6-log mono" data-sim-registro="abajo" hidden aria-label="Consola de sucesos"></ol>
+<div data-panel="t:objetivo" id="r6-objetivo" hidden></div>
+<div data-panel="t:specs" id="r6-specs" hidden></div>
+<div data-panel="t:planta" id="r6-planta" hidden></div>
+</div>
+<div class="r6-term-pie mono"><span>hp <b data-sim-txt="u:VEH-01:vida">4</b></span><span>línea <b data-sim-txt="linea">—</b></span><span>vel <b data-sim-txt="vel">1×</b></span><div class="r6-pista"><i data-sim-barra="tiempo"></i><div data-sim-marcas></div></div></div>
+</div>
+<button type="button" class="sr-only" data-sim="iniciar" data-ver-sim="parado fin" data-tecla="space">Ejecutar</button><button type="button" class="sr-only" data-sim="detener" data-ver-sim="corriendo pausa" data-tecla="space">Detener</button>
+<div class="r6-mod r6-mando"><p class="r6-ayuda" id="r6-ayuda">Pasa por un comando para ver qué hace.</p><div class="r6-rejilla" id="r6-cmd" role="toolbar" aria-label="Comandos"></div></div>
+</footer>
+
+<dialog id="r6-res" class="r6-banda" data-al-terminar aria-labelledby="r6-res-t">
+<div class="r6-banda-cab"><b class="si-perdio">DERROTA</b><b class="si-gano">VICTORIA</b><span data-res="titulo"></span></div>
+<div class="r6-banda-cuerpo"><p data-res="resumen"></p><p><b>Causa ·</b> <span data-res="causa"></span></p><p class="si-perdio"><b>Idea ·</b> <span data-res="idea"></span></p></div>
+<div class="r6-banda-acc">
+<button type="button" class="r6-b si-perdio" data-ir-linea="1" data-cerrar>Ir a la línea 1</button>
+<button type="button" class="r6-b naranja si-perdio si-sin-arreglo" data-sim="arreglar">Aplicar la idea</button>
+<button type="button" class="r6-b verde" data-sim="reintentar" data-cerrar>Reintentar <kbd>R</kbd></button>
+<button type="button" class="r6-b si-perdio" data-cerrar data-aviso="La planta volvió al checkpoint de B6">Checkpoint</button>
+<button type="button" class="r6-b verde si-gano" data-ir="campana">Seguir a B7</button>
+</div>
+</dialog>
+</section>
+
+<!-- Menú del juego (Esc): común a Operaciones y Juego -->
+<dialog id="r6-menu" class="r6-menu" aria-labelledby="r6-menu-t">
+<div class="r6-menu-marco">
+<h2 id="r6-menu-t" class="r6-tit">MENÚ <span>PARTIDA EN PAUSA</span></h2>
+<div class="r6-menu-cols">
+<nav class="r6-menu-lista" aria-label="Menú">
+<button type="button" class="r6-b grande verde" data-cerrar>Continuar <kbd>Esc</kbd></button>
+<button type="button" class="r6-b grande" data-tab="menu:guardar">Guardar / cargar</button>
+<button type="button" class="r6-b grande" data-tab="menu:hist">Historial y checkpoints</button>
+<button type="button" class="r6-b grande" data-tab="menu:teclas">Atajos</button>
+<a class="r6-b grande" href="#ajustes" data-cerrar>Opciones</a>
+<a class="r6-b grande" href="#campana" data-cerrar>Volver a Operaciones</a>
+<button type="button" class="r6-b grande rojo" data-aviso="Salir del juego: en el prototipo no hace nada">Salir al escritorio</button>
+</nav>
+<div class="r6-menu-panel">
+<div data-panel="menu:guardar" id="r6-ranuras"></div>
+<div data-panel="menu:hist" id="r6-hist" hidden></div>
+<div data-panel="menu:teclas" id="r6-teclas-menu" hidden></div>
+</div></div></div>
+</dialog>
+
+<!-- ================= MÓVIL: consola por pestañas; en horizontal pasa al lateral ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r6-fondo-movil">
+<div class="telefono r6-tel" id="r6-tel">
+<header class="r6-tel-sup"><button type="button" class="r6-tecla-sup" data-abrir="r6-menu" aria-label="Menú">☰</button><b class="r6-tit">B6</b><span class="mono"><span data-sim-txt="derribos">0</span>/12 · <span data-sim-txt="brechas">0</span>/2</span><b class="mono" data-sim-txt="t">0:00</b><button type="button" class="r6-tecla-sup r6-alerta-mision" data-tab="m:objetivo" aria-label="Objetivo">!</button></header>
+<div class="r6-tel-campo"><div class="r6-lienzo" id="r6-tel-lienzo"></div><ol class="r6-alertas" data-sim-registro="arriba" data-max="2"></ol></div>
+<div class="r6-tel-consola">
+<div class="r6-tel-tabs" role="tablist" aria-label="Consola"><button type="button" role="tab" class="on" aria-selected="true" data-tab="m:mando">Mando</button><button type="button" role="tab" data-tab="m:codigo">Código</button><button type="button" role="tab" data-tab="m:sel">Selección</button><button type="button" role="tab" data-tab="m:consola">Consola</button><button type="button" role="tab" data-tab="m:objetivo">Objetivo</button></div>
+<div class="r6-tel-cuerpo">
+<div data-panel="m:mando" class="r6-rejilla tel" id="r6-tel-cmd"></div>
+<div data-panel="m:codigo" class="r6-cod mono" data-codigo="js" hidden></div>
+<div data-panel="m:sel" id="r6-tel-sel" hidden></div>
+<ol data-panel="m:consola" class="r6-log mono" data-sim-registro="abajo" hidden></ol>
+<div data-panel="m:objetivo" id="r6-tel-obj" hidden></div>
+</div>
+<div class="r6-tel-mandos"><button type="button" class="r6-b grande verde" data-sim="iniciar" data-ver-sim="parado fin">▶ Ejecutar</button><button type="button" class="r6-b grande rojo" data-sim="detener" data-ver-sim="corriendo pausa">■ Detener</button><button type="button" class="r6-b grande" data-sim="alternar" aria-label="Pausa">❚❚</button><div class="r6-seg" role="group" aria-label="Velocidad" data-sim-vel><button type="button" data-valor="1" data-sim="velocidad:1">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button><button type="button" data-valor="4" data-sim="velocidad:4">4×</button></div></div>
+</div></div>
+<aside class="nota-movil r6-nota"><b class="r6-tit">MÓVIL <span>CONSOLA POR PESTAÑAS</span></b><p>La consola baja a pestañas: Mando (la rejilla de comandos, con botones grandes), Código, Selección, Consola y Objetivo. Las alertas siguen sobre el campo.</p><p>En horizontal la consola pasa al lateral derecho y el campo gana alto.</p><button type="button" class="r6-b" id="r6-girar">Girar el teléfono</button></aside>
+</section>
+
+<!-- ================= AJUSTES: opciones del juego, como en un RTS ================= -->
+<section data-pantalla="ajustes" data-titulo="Ajustes" class="r6-pantalla r6-opciones-fondo">
+<div class="r6-opciones" role="dialog" aria-labelledby="r6-op-t">
+<header class="r6-op-cab"><h1 id="r6-op-t" class="r6-tit">OPCIONES</h1><input type="search" placeholder="Buscar opción…" aria-label="Buscar opción" data-filtrar="#r6-op-cont"></header>
+<div class="r6-op-cuerpo">
+<nav class="r6-op-tabs" role="tablist" aria-orientation="vertical" aria-label="Secciones" id="r6-op-tabs"></nav>
+<div class="r6-op-cont" id="r6-op-cont"></div>
+</div>
+<footer class="r6-op-pie"><button type="button" class="r6-b" data-restablecer>Restablecer</button><span class="flex1"></span><a class="r6-b" href="#juego" data-tecla="escape">Volver <kbd>Esc</kbd></a><a class="r6-b verde" href="#juego" data-aviso="Opciones guardadas">Aceptar</a></footer>
+</div>
+</section>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="../comun/iconos.js"></script>
+<script src="../comun/planta.js"></script>
+<script src="../comun/planta-campana.js"></script>
+<script src="r6.js"></script>
+<script src="r6-campana.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Prototipo de interfaz 1
 
-Cinco direcciones de interfaz para Code Battle Lite que se pueden recorrer: botones, ventanas, menús, pestañas, atajos y ajustes funcionan, pero **no hay motor de juego**. La batalla es una simulación falsa de la B6 (`comun/sim.js`) que repite un guion fijo: el primer intento pierde, el resultado explica la causa y enlaza a la línea del código, se aplica la idea (x 214 → 210) y el segundo intento gana.
+Ocho direcciones de interfaz para Code Battle Lite que se pueden recorrer: botones, ventanas, menús, pestañas, atajos y ajustes funcionan, pero **no hay motor de juego**. La batalla es una simulación falsa de la B6 (`comun/sim.js`) que repite un guion fijo: el primer intento pierde, el resultado explica la causa y enlaza a la línea del código, se aplica la idea (x 214 → 210) y el segundo intento gana.
 
 Entrada: [`index.html`](index.html). Cada dirección tiene cuatro pantallas por hash: `#campana`, `#juego`, `#movil` y `#ajustes`. La pestaña **Prototipo** del borde derecho salta entre pantallas y direcciones y restablece los ajustes.
 
@@ -11,8 +11,21 @@ Entrada: [`index.html`](index.html). Cada dirección tiene cuatro pantallas por 
 | `r3-tactico/` | Táctico | Mapa a pantalla completa, paneles de vidrio, cajón de código y atajos reasignables. |
 | `r4-mosaico/` | Mosaico | Paneles que se arrastran, se intercambian, se redimensionan y se guardan como distribuciones. |
 | `r5-foco/` | Foco | Accesibilidad primero: un paso cada vez, botones grandes, contraste, narración y voz. |
+| `r6-consola/` | Consola RTS | Mapa arriba y consola de mando abajo (retrato, terminal de código, tarjeta de órdenes en rejilla reasignable); selección con caja y grupos. |
+| `r7-mando/` | Mando | Para mando o Steam Deck: páginas con LB/RB, menú radial, avisos de botones, código editable sin teclado, carrusel de hitos. |
+| `r8-hibrido/` | Híbrido R3 + R4 | Mapa con ventanas flotantes, ancladas a las barras o convertidas en botones; ☰ pasa a un mosaico que se divide y se une. |
 
 Las maquetas estáticas de partida (auditoría y R1–R5) están en el lienzo de Claude Design; este prototipo las convierte en páginas navegables.
+
+### Revisión de R1–R5 (usuario) y segunda ronda
+
+- **R1:** buena en móvil; adaptar botones de trunk; la línea de tiempo de escritorio desperdicia espacio.
+- **R2:** muy interesante para la interfaz de código; espacio desaprovechado, sobre todo en escritorio.
+- **R3:** extremadamente interesante: nuevas formas de mover y desplegar la interfaz y modo móvil horizontal. Reutilizar ideas.
+- **R4:** modularidad muy versátil; falta un mapa por defecto estable, equilibrar los botones de trunk con la ventana de código y optimizar el tamaño por defecto de cada widget; «Vigilar» acierta; el teléfono necesita trabajo.
+- **R5:** mucho espacio desaprovechado; parece una web.
+
+De ahí salen R6 y R7 (dos estilos de interfaz jugable, no de página) y R8 (mezcla de R3 y R4 pedida explícitamente). Las tres añaden menús de la Campaña nivel 1 a partir de `comun/planta-campana.js`.
 
 ## Cómo está hecho
 
@@ -21,7 +34,8 @@ HTML, CSS y JavaScript sin compilación ni dependencias, con scripts clásicos y
 1. `comun/datos.js`: datos de ejemplo de la B6 (hitos, misión, unidades, programa en JS, Python y seudocódigo, paleta).
 2. `comun/sim.js`: `CB.sim`, la simulación falsa (70 s, velocidades ¼× a 4×, `iniciar`, `pausar`, `alternar`, `detener`, `reintentar`, `paso`, `mas`, `menos`, `velocidad`, `arreglar`).
 3. `comun/proto.js`: comportamientos comunes declarados con atributos `data-*`.
-4. El código propio de la dirección, que registra sus oyentes y llama a `CB.iniciar()`.
+4. R6–R8 añaden `comun/iconos.js` (`CB.ico(nombre)`, iconos SVG de trazo), `comun/planta.js` (`CB.planta`: máquinas de B6, grupos, biblioteca, historial, investigación, pistas; `CB.vigilables`) y `comun/planta-campana.js` (`CB.planta.campana`: hitos H0–H5, lugares y piezas, energía, recetas, pedidos, sugerencias, estadísticas, pieles).
+5. El código propio de la dirección, que registra sus oyentes y llama a `CB.iniciar()`.
 
 ### Contrato de `comun/proto.js`
 
@@ -31,6 +45,7 @@ HTML, CSS y JavaScript sin compilación ni dependencias, con scripts clásicos y
 - **Ajustes:** `data-opciones data-ajuste="nombre"` con hijos `data-valor`, `role="switch" data-ajuste`, `select`/`input data-ajuste` (casilla → `si`/`no`; `data-var` + `data-unidad` fijan una variable CSS). Cada ajuste se refleja como `data-nombre` en `<html>` y se guarda en `localStorage` (`cbl-proto-ui:rN`). `data-restablecer` (con nombres opcionales) vuelve a los valores del marcado.
 - **Otros:** `data-tecla="space p mod+s …"` (solo elementos visibles; no mientras se escribe, salvo combinaciones con Ctrl/Cmd), `data-aviso="texto"`, `data-ir-linea="n"`, `data-filtrar="selector"` sobre `[data-filtro-item]`, `a[href="#"]` avisa de que esa parte no está.
 - **Simulación:** `data-sim="accion[:arg]"`; `<html data-sim data-arreglo data-resultado>`; `data-sim-txt` (t, vel, derribos, brechas, linea, estado, ejecuciones, `u:ID:vida`, `u:ID:estado`), `data-sim-barra`, `data-ver-sim="estados"`, `data-sim-unidad`, `data-sim-vel`, `data-sim-registro="arriba|abajo"` con `data-max`, `data-sim-marcas`, `data-sim-subtitulo`, `data-res="…"` y `data-al-terminar`. Clases de ayuda en `base.css`: `.si-gano`, `.si-perdio`, `.si-arreglo`, `.si-sin-arreglo`.
+- **Repintado:** `CB.repintarSim()` vuelve a rellenar los `data-sim-*` de un HTML recién insertado.
 - **Eventos:** `CB.escuchar(nombre, fn)` para `ajuste`, `pantalla`, `abrir`, `cerrar`, `pestana`, `linea`, `sim` y `listo`.
 
 ## Límites
@@ -43,4 +58,4 @@ HTML, CSS y JavaScript sin compilación ni dependencias, con scripts clásicos y
 
 ## Verificación
 
-Con Playwright (Chromium) sobre un servidor local, en 1440×900 y 390×844: cada pantalla de cada dirección sin errores de consola ni de página, recorridos de clic (pestañas, diálogos, menús, simulación hasta el final, aplicar la idea, ajustes que cambian el juego, restablecer) y capturas revisadas a mano. En R4 además: arrastrar y soltar paneles, intercambio desde el menú ⋯, biblioteca y modo «colocar», maximizar con Esc para salir, bordes con flechas y guardado en «★ Mi taller». En R5: tamaño de texto 4 con contraste claro, atajos de una tecla apagados y restablecidos, pausa automática tras cada aviso y anuncio para lector de pantalla. No se ha probado con un lector de pantalla real ni en un teléfono físico.
+Con Playwright (Chromium) sobre un servidor local, en 1440×900 y 390×844: cada pantalla de cada dirección sin errores de consola ni de página, recorridos de clic (pestañas, diálogos, menús, simulación hasta el final, aplicar la idea, ajustes que cambian el juego, restablecer) y capturas revisadas a mano. En R4 además: arrastrar y soltar paneles, intercambio desde el menú ⋯, biblioteca y modo «colocar», maximizar con Esc para salir, bordes con flechas y guardado en «★ Mi taller». En R5: tamaño de texto 4 con contraste claro, atajos de una tecla apagados y restablecidos, pausa automática tras cada aviso y anuncio para lector de pantalla. En R6: selección con caja, órdenes con clic derecho, grupos, tarjeta de órdenes, reasignar teclas, menús de hito y planta, teléfono vertical y horizontal. En R7: páginas con Q/E, radial con Y y clic derecho, editar x 214 → 210 con flechas y ganar, pausa, carrusel y radial del hito, glifos en vivo, teléfono vertical y horizontal. En R8: invocar, anclar y convertir ventanas en botón, mosaico (dividir, unir, arrastrar pestañas, maximizar, distribuciones), menú contextual del hito, menú Planta, energía por encima del suministro, recetas, ajustes de Campaña y teléfono. No se ha probado con un lector de pantalla real, con un mando físico ni en un teléfono físico.

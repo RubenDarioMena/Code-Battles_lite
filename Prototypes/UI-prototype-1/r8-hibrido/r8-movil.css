@@ -1,0 +1,42 @@
+/* R8 · Híbrido — teléfono: mapa, hoja inferior con óvalo, ventana mini y mosaico de hasta tres paneles. */
+.r8-fondo-movil { background: #030c0f; color: var(--texto); }
+.r8-fondo-movil .nota-movil p { margin: 0; color: var(--tenue); }
+.telefono.r8-tel { background: #031014; border: 1px solid var(--borde2); --pie: 104px; --f: .55; --ovalo-w: 46px; --ovalo-h: 20px; }
+.r8-tel > * { position: absolute; }
+.r8-tel-arriba { left: 0; right: 0; top: 0; bottom: var(--pie); }
+.r8-tel[data-fija] .r8-tel-arriba { bottom: calc(var(--pie) + (100% - var(--pie)) * var(--f)); }
+.r8-tel-mapa, .r8-tel-mos { position: absolute; inset: 0; }
+.r8-tel-mos { top: 56px; padding: 4px; display: flex; background: #04100f; }
+.r8-tel[data-vista="mosaico"] .r8-tel-mapa, .r8-tel:not([data-vista="mosaico"]) .r8-tel-mos { display: none; }
+.r8-tel-sup { top: 8px; left: 8px; right: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; border-radius: 22px; background: var(--vidrio);
+  border: 1px solid var(--borde); backdrop-filter: blur(6px); z-index: 5; font-size: 12.5px; }
+.r8-tel-sup .ico { width: 14px; height: 14px; vertical-align: -2px; color: var(--acento); margin-left: 4px; }
+.r8-tel-sup .r8-redondo .ico { width: 18px; height: 18px; margin: 0; color: var(--texto); }
+.r8-redondo.chico { width: 38px; height: 38px; }
+.r8-tel-inf { left: 0; right: 0; bottom: 0; height: var(--pie); display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #071519; border-top: 1px solid var(--borde); z-index: 6; }
+.r8-tel-mandos { display: flex; gap: 6px; align-items: center; } .r8-tel-mandos .bt { height: 42px; flex: 1; } .r8-tel-mandos .bi { width: 42px; height: 42px; border: 1px solid var(--borde2); }
+.r8-tel-mandos .seg button { height: 34px; }
+.r8-tel-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .r8-tel-chips .r8-chip { height: 40px; }
+.r8-tel[data-vista="mosaico"] .r8-tel-chips { display: none; } .r8-tel[data-vista="mosaico"] { --pie: 58px; }
+.r8-tel-hoja { left: 0; right: 0; bottom: var(--pie); height: calc((100% - var(--pie)) * var(--f)); display: flex; flex-direction: column; background: #0a1c21;
+  border-top: 1px solid var(--acento); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px rgb(0 0 0 / .5); z-index: 7; transition: height .18s; }
+.r8-tel-hoja.arrastrando { transition: none; }
+.r8-tel[data-fija] .r8-tel-hoja { border-radius: 0; box-shadow: none; }
+.r8-tel-asa { position: relative; height: 24px; flex: none; touch-action: none; cursor: row-resize; }
+.r8-tel-hoja .r8-cab { cursor: default; }
+.r8-tel-mini { top: 64px; right: 8px; width: 210px; height: 180px; z-index: 8; display: flex; flex-direction: column; background: var(--vidrio); border: 1px solid var(--borde2);
+  border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .5); overflow: hidden; backdrop-filter: blur(8px); }
+.r8-tel-mini .r8-cab { --cab: 30px; padding-left: 8px; } .r8-tel-mini .r8-cuerpo { font-size: 12px; }
+.r8-tel .r8-m-cab { --cab: 38px; } .r8-tel .r8-m-cab .bi { width: 34px; height: 34px; }
+.r8-tel .r8-marca i { width: 24px; height: 24px; }
+
+/* En horizontal (botón «Girar» del marco o teléfono real tumbado): la hoja pasa a un lateral. */
+@media (min-width: 701px) and (min-height: 501px) { .telefono.r8-tel.apaisado { width: 844px; height: 390px; } }
+.r8-tel.apaisado { --pie: 56px; }
+.r8-tel.apaisado .r8-tel-inf { flex-direction: row; align-items: center; } .r8-tel.apaisado .r8-tel-mandos .bt { flex: none; }
+.r8-tel.apaisado .r8-tel-chips { flex: 1; } .r8-tel.apaisado .r8-tel-chips .r8-chip { height: 38px; }
+.r8-tel.apaisado .r8-tel-sup { right: auto; }
+.r8-tel.apaisado .r8-tel-hoja { left: auto; width: 52%; top: 0; height: auto; border-radius: 18px 0 0 0; border-top: 0; border-left: 1px solid var(--acento); }
+.r8-tel.apaisado .r8-tel-asa { display: none; }
+.r8-tel.apaisado[data-fija] .r8-tel-arriba { bottom: var(--pie); right: 52%; }
+.r8-tel.apaisado .r8-tel-mos { top: 0; padding-top: 56px; }

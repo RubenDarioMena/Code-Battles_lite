@@ -12,7 +12,7 @@
   main { max-width: 1180px; margin: 0 auto; padding: 40px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
   h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; } h2 { margin: 0; font-size: 20px; } p { margin: 0; }
   .intro { display: flex; flex-direction: column; gap: 12px; max-width: 760px; } .tenue { color: var(--tenue); }
-  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .ronda { margin-top: 40px; } .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
   .dir { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; border-top: 6px solid var(--c); }
   .dir .num { font: 700 12px/1 ui-monospace, monospace; letter-spacing: .08em; color: var(--tenue); text-transform: uppercase; }
   .dir ul { margin: 0; padding-left: 18px; color: var(--tenue); font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
@@ -30,7 +30,7 @@
 <main>
 <header class="intro">
 <p class="tenue">Code Battle Lite · prototipo de interfaz 1</p>
-<h1>Cinco direcciones de interfaz que se pueden recorrer</h1>
+<h1>Ocho direcciones de interfaz que se pueden recorrer</h1>
 <p>Cada dirección es una propuesta completa de la interfaz con cuatro pantallas: <b>campaña</b>, <b>juego</b>, <b>móvil</b> y <b>ajustes</b>. Los botones, ventanas, menús y atajos funcionan; la batalla es una simulación falsa de la B6 que repite siempre el mismo guion (pierde, explica por qué, se aplica la idea y gana).</p>
 <p class="tenue">No usa el motor del juego. Los ajustes de cada dirección se guardan en este navegador. En cualquier pantalla, la pestaña <b>Prototipo</b> del borde derecho salta entre pantallas y direcciones o restablece los ajustes.</p>
 </header>
@@ -65,6 +65,29 @@
 <p class="tenue">Accesibilidad primero: una cosa a la vez, botones grandes, alto contraste, narración y voz.</p>
 <ul><li>Misión → Código → Probar → Resultado, con un solo botón principal.</li><li>Órdenes con botones «Añadir en la línea», sin teclear; subtítulos y anuncios para lector de pantalla.</li><li>Ocho categorías de ajustes: tamaño de texto, contraste, daltonismo, foco, destellos, atajos de una tecla…</li></ul>
 <div class="enlaces"><a href="r5-foco/index.html#juego">Abrir el juego</a><a href="r5-foco/index.html#campana">Inicio</a><a href="r5-foco/index.html#movil">Móvil</a><a href="r5-foco/index.html#ajustes">Ajustes</a></div>
+</article>
+</div>
+
+<header class="intro ronda"><h2>Segunda ronda: interfaz de juego, no de página web</h2>
+<p class="tenue">Tras revisar R1–R5: R3 y R4 son la base (moverse y desplegar la interfaz; modularidad y «Vigilar»), R1 y R2 desperdician espacio en escritorio y R5 parece una web. R6 y R7 prueban dos estilos jugables distintos; R8 mezcla R3 y R4. Las tres traen más menús de la Campaña nivel 1 (energía, recetas, almacén, bahía, checkpoints, informe del hito).</p></header>
+<div class="rejilla">
+<article class="dir" style="--c:#f2a33a">
+<span class="num">R6</span><h2>Consola RTS</h2>
+<p class="tenue">Como un juego de estrategia clásico: mapa arriba y una consola de mando abajo con retrato, terminal de código y tarjeta de órdenes en rejilla.</p>
+<ul><li>Selección con caja, órdenes con clic derecho, grupos <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>4</kbd>.</li><li>Tarjeta de órdenes en rejilla <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd>, reasignable en Opciones → Controles.</li><li>Operaciones con nodos, informe del hito, planta, investigación e historial; teléfono en vertical y horizontal.</li></ul>
+<div class="enlaces"><a href="r6-consola/index.html#juego">Abrir el juego</a><a href="r6-consola/index.html#campana">Operaciones</a><a href="r6-consola/index.html#movil">Móvil</a><a href="r6-consola/index.html#ajustes">Opciones</a></div>
+</article>
+<article class="dir" style="--c:#d7ff3a">
+<span class="num">R7</span><h2>Mando</h2>
+<p class="tenue">Pensada para mando o Steam Deck: páginas con <kbd>LB</kbd>/<kbd>RB</kbd>, menú radial con <kbd>Y</kbd>, avisos de botones siempre abajo y código que se edita sin teclado.</p>
+<ul><li>Teclado: <kbd>Q</kbd>/<kbd>E</kbd> páginas, flechas, <kbd>Intro</kbd> = A, <kbd>Esc</kbd> = B, <kbd>X</kbd> ejecutar, <kbd>Y</kbd> radial, <kbd>P</kbd> pausa.</li><li>En Código, ◀ ▶ cambian el número de la línea con foco; la rueda de edición sube, baja, duplica o comenta.</li><li>Carrusel de hitos; glifos Xbox, PlayStation o teclado; las ocho ranuras del radial se eligen en Opciones.</li></ul>
+<div class="enlaces"><a href="r7-mando/index.html#juego">Abrir el juego</a><a href="r7-mando/index.html#campana">Hitos</a><a href="r7-mando/index.html#movil">Móvil</a><a href="r7-mando/index.html#ajustes">Opciones</a></div>
+</article>
+<article class="dir" style="--c:#7cc4ff">
+<span class="num">R8</span><h2>Híbrido R3 + R4</h2>
+<p class="tenue">Vista de mapa por defecto con ventanas que se invocan, flotan, se pegan a las barras o se vuelven botones desplegables; ☰ arriba a la derecha pasa al mosaico.</p>
+<ul><li>Mosaico: cada cuadro se divide en vertical u horizontal y se une con el contiguo; óvalo de agarre en cada división.</li><li>Ventanas de código, unidades, Vigilar, consola, misión y las de la planta (energía, recetas, almacén, bahía, piezas, ayuda).</li><li>Menú contextual del hito (clic derecho o ⋯), menú Planta, checkpoints y pieles del diorama.</li></ul>
+<div class="enlaces"><a href="r8-hibrido/index.html#juego">Abrir el juego</a><a href="r8-hibrido/index.html#campana">Operaciones</a><a href="r8-hibrido/index.html#movil">Móvil</a><a href="r8-hibrido/index.html#ajustes">Ajustes</a></div>
 </article>
 </div>
 

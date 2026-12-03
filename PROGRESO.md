@@ -1,3 +1,30 @@
+## Prototipo de interfaz 1, segunda ronda: R6 Consola RTS, R7 Mando, R8 Híbrido R3 + R4 y más menús de Campaign · 3 de diciembre de 2026 · rama `UI-prototype-1`
+
+- **Qué es.** Respuesta a la revisión del autor sobre R1–R5. Según esa revisión, R1 y R2 desperdician espacio en escritorio y R5 parece una web; R3 (mover y desplegar la interfaz, móvil horizontal) y R4 (modularidad, «Vigilar») son la base. Tres direcciones nuevas en [`Prototypes/UI-prototype-1/`](Prototypes/UI-prototype-1/README.md):
+  - **R6 Consola RTS** (`r6-consola/`). Mapa arriba y consola de mando abajo, con retrato, terminal de código y tarjeta de órdenes en rejilla QWER reasignable. Selección con caja, órdenes con clic derecho y grupos Ctrl+1…4.
+  - **R7 Mando** (`r7-mando/`). Para mando o Steam Deck: páginas con LB/RB, menú radial con ocho ranuras elegibles y avisos de botones abajo. El código se edita sin teclado: la línea con foco, ◀ ▶ cambian el número y la rueda de edición hace el resto. También tiene carrusel de hitos y glifos Xbox, PlayStation o teclado.
+  - **R8 Híbrido R3 + R4** (`r8-hibrido/`). Mapa por defecto con ventanas que se invocan, flotan, se anclan a las barras superior, inferior o laterales, o se vuelven botones desplegables. ☰, arriba a la derecha, pasa a un mosaico donde cada cuadro se divide en vertical u horizontal y se une con el contiguo, con un óvalo de agarre en cada división.
+
+  Las tres amplían los menús de la Campaña nivel 1 con `comun/planta-campana.js`:
+  - informe del hito;
+  - menú contextual del hito (desplegar, checkpoint, programa, récord, historial, estrella, enlace);
+  - menú Planta;
+  - energía con interruptores y aviso de exceso;
+  - recetas, almacén, bahía y pedidos, árbol de piezas;
+  - ayuda de la API, sugerencias, estadísticas;
+  - pieles del diorama y ajustes de Campaña.
+
+  Comunes nuevos: `comun/iconos.js`, `comun/planta.js`, `comun/planta-campana.js` y `CB.repintarSim()`. El índice pasa a ocho direcciones.
+- **Verificación.** Playwright (Chromium) sobre servidor local:
+  - Barrido: 96 pantallas (8 direcciones × 4 pantallas × 1440×900, 390×844 y 1280×720), sin errores de consola ni de página, sin desborde horizontal y con todos los enlaces del índice en 200.
+  - Recorridos de R6: selección con caja, órdenes, grupos, tarjeta, reasignar teclas, menús de hito y planta, teléfono vertical y horizontal.
+  - Recorridos de R7: Q/E, radial con Y y con clic derecho; x 214 → 210 con flechas, pierde y luego gana; pausa; carrusel y radial del hito; glifos en vivo; opciones a 390 px; teléfono vertical y horizontal.
+  - Recorridos de R8: dividir, unir, arrastrar pestañas, maximizar, distribuciones, anclar ventanas y volverlas botón; menú del hito y Planta; energía 11/10; recetas; ajustes de Campaña; teléfono.
+
+  Capturas revisadas a mano y `node --check` en todos los scripts. No se probó con mando físico, lector de pantalla ni teléfono físico.
+- **Límites.** Es un prototipo sin motor y no avanza ninguna fase de [docs/PLAN-ARQUITECTURA.md](docs/PLAN-ARQUITECTURA.md). Textos solo en español y en el HTML. R7 lee la Gamepad API, pero solo se probó con teclado y ratón. En R8 la distribución de ventanas se guarda por navegador. Revisión por otro modelo pendiente.
+- **Siguiente paso exacto.** Del autor: recorrer R6, R7 y R8 y decidir qué piezas pasan a especificarse en `docs/pantallas/`. Candidatas: el mosaico y el óvalo de R8, el radial y la edición con mando de R7, y la tarjeta de órdenes de R6.
+
 ## Prototipo de interfaz 1: cinco direcciones navegables (R1–R5) · 3 de diciembre de 2026 · rama `UI-prototype-1`
 
 - **Qué es.** Las cinco direcciones del rediseño de interfaz (maquetas estáticas en el lienzo de Claude Design, con auditoría de `trunk` y Campaign-V2) convertidas en páginas que se recorren: botones, ventanas, menús, pestañas, atajos y ajustes funcionan, **sin motor de juego**. Carpeta nueva [`Prototypes/UI-prototype-1/`](Prototypes/UI-prototype-1/README.md) con índice, `comun/` (datos de la B6, simulación falsa de 70 s que pierde, explica la causa con enlace a la línea y gana tras aplicar la idea, y `proto.js` con los comportamientos declarados por `data-*`) y una carpeta por dirección, cada una con campaña, juego, móvil y ajustes: **R1 Puesto de mando** (todo a la vista, cuatro distribuciones, paleta con búsqueda, ajustes con vista previa), **R2 Cuaderno de campo** (pasos Leer, Escribir, Probar y Revisar, notas al margen, temas), **R3 Táctico** (mapa a pantalla completa, cajón de código, atajos reasignables con perfiles, teléfono en horizontal), **R4 Mosaico** (paneles que se arrastran, intercambian, redimensionan con ratón o flechas, maximizan y se guardan en «★ Mi taller»; acento, fondo, densidad, esquinas y letra) y **R5 Foco** (un paso cada vez, botones grandes, subtítulos, anuncios para lector de pantalla, voz del navegador y ocho categorías de accesibilidad). Fuera del código del juego: no toca `paquetes/` ni `shared/`.

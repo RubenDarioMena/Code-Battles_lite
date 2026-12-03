@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R7 · Mando · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r7.css">
+</head>
+<body data-dir="r7" data-inicio="juego">
+
+<!-- ================= CAMPAÑA: carrusel de hitos y pestañas de hombro ================= -->
+<section data-pantalla="campana" data-titulo="Operaciones" class="r7-pantalla r7-ops" id="r7-campana">
+<img class="r7-ops-fondo" src="../img/mapa-h0.jpg" alt="">
+<header class="r7-sup">
+<div class="r7-hombros" role="tablist" aria-label="Secciones de Operaciones" data-hombros>
+<span class="r7-glifo-hombro" data-glifo="LB"></span>
+<button type="button" role="tab" class="on" aria-selected="true" data-tab="ops:hitos">Hitos</button><button type="button" role="tab" data-tab="ops:planta">Planta</button><button type="button" role="tab" data-tab="ops:inv">Investigación</button><button type="button" role="tab" data-tab="ops:hist">Historial</button><button type="button" role="tab" data-tab="ops:bib">Programas</button>
+<span class="r7-glifo-hombro" data-glifo="RB"></span>
+</div>
+<div class="r7-estado"><b>Nivel 1 · La muralla</b><span>11/15 hitos</span><span class="r7-rec"><span data-ico="moneda"></span>300 <span data-ico="rayo"></span>6/10</span></div>
+</header>
+<main class="r7-paginas">
+<section data-panel="ops:hitos" class="r7-pagina r7-carrusel-pag" data-ambito="hitos">
+<div class="r7-carrusel" id="r7-carrusel" role="listbox" aria-label="Hitos: izquierda y derecha para cambiar"></div>
+<div class="r7-hito-info" id="r7-hito-info" aria-live="polite"></div>
+</section>
+<section data-panel="ops:planta" class="r7-pagina" hidden data-ambito="planta-ops"><div class="r7-tiles" id="r7-ops-planta"></div></section>
+<section data-panel="ops:inv" class="r7-pagina" hidden data-ambito="inv"><div class="r7-tiles" id="r7-ops-inv"></div></section>
+<section data-panel="ops:hist" class="r7-pagina" hidden data-ambito="hist"><div class="r7-tiles" id="r7-ops-hist"></div></section>
+<section data-panel="ops:bib" class="r7-pagina" hidden data-ambito="bib"><div class="r7-tiles" id="r7-ops-bib"></div></section>
+</main>
+<footer class="r7-avisos" data-avisos></footer>
+</section>
+
+<!-- ================= JUEGO: mapa de fondo, páginas con LB/RB, menú radial y avisos de botones ================= -->
+<section data-pantalla="juego" data-titulo="Juego" class="r7-pantalla" id="r7-juego">
+<div class="r7-mapa"><div class="r7-lienzo" id="r7-lienzo"></div></div>
+<header class="r7-sup">
+<div class="r7-hombros" role="tablist" aria-label="Páginas del juego" data-hombros>
+<span class="r7-glifo-hombro" data-glifo="LB"></span>
+<button type="button" role="tab" class="on" aria-selected="true" data-tab="pag:mapa"><span data-ico="mapa"></span>Mapa</button><button type="button" role="tab" data-tab="pag:codigo"><span data-ico="codigo"></span>Código</button><button type="button" role="tab" data-tab="pag:unidades"><span data-ico="unidades"></span>Unidades</button><button type="button" role="tab" data-tab="pag:mision"><span data-ico="mision"></span>Misión</button><button type="button" role="tab" data-tab="pag:planta"><span data-ico="maquina"></span>Planta</button>
+<span class="r7-glifo-hombro" data-glifo="RB"></span>
+</div>
+<div class="r7-estado"><b>B6 · Fuera de la muralla</b><span><span data-ico="dron"></span><span data-sim-txt="derribos">0</span>/12</span><span><span data-ico="muralla"></span><span data-sim-txt="brechas">0</span>/2</span><b class="mono" data-sim-txt="t">0:00</b><span class="r7-pildora" data-sim-txt="estado">Detenido</span></div>
+</header>
+<main class="r7-paginas">
+<section data-panel="pag:mapa" class="r7-pagina r7-pag-mapa" data-ambito="mapa">
+<div class="r7-unidad-hud" id="r7-unidad-hud"></div>
+<ol class="r7-sucesos" data-sim-registro="arriba" data-max="3" aria-live="polite" aria-label="Sucesos"></ol>
+<div class="r7-ciclar" aria-hidden="true"><span data-glifo="IZQ"></span> unidad <span data-glifo="DER"></span></div>
+</section>
+<section data-panel="pag:codigo" class="r7-pagina r7-pag-codigo" hidden data-ambito="codigo">
+<div class="r7-cod-marco">
+<div class="r7-cod-cab"><b>Programa de <span id="r7-cod-u">VEH-01</span></b><div class="r7-seg" role="group" aria-label="Lenguaje" id="r7-lang"><button type="button" class="on" data-lang="js">JS</button><button type="button" data-lang="py">Python</button><button type="button" data-lang="seudo">Seudo</button></div></div>
+<div class="r7-cod mono" id="r7-cod" data-codigo="js" role="listbox" aria-label="Líneas: arriba y abajo para moverte, A para editar"></div>
+<div class="r7-cod-ayuda" id="r7-cod-ayuda">Elige una línea con <span data-glifo="ARR"></span><span data-glifo="ABA"></span> y pulsa <span data-glifo="A"></span>: rueda de edición. Sobre un número, <span data-glifo="IZQ"></span><span data-glifo="DER"></span> lo cambian.</div>
+</div>
+<aside class="r7-cod-lado">
+<button type="button" class="r7-tarjeta chica" data-sim="iniciar" data-ver-sim="parado fin"><span data-glifo="X"></span><b>Ejecutar</b></button>
+<button type="button" class="r7-tarjeta chica rojo" data-sim="detener" data-ver-sim="corriendo pausa"><span data-glifo="X"></span><b>Detener</b></button>
+<button type="button" class="r7-tarjeta chica" data-sim="paso"><span data-ico="revisar"></span><b>Paso a paso</b></button>
+<div class="r7-lecturas"><b>En vivo</b><span>hp <b class="mono" data-sim-txt="u:VEH-01:vida">4</b></span><span>línea <b class="mono" data-sim-txt="linea">—</b></span><span>estado <b class="mono" data-sim-txt="u:VEH-01:estado">—</b></span></div>
+</aside>
+</section>
+<section data-panel="pag:unidades" class="r7-pagina" hidden data-ambito="unidades"><div class="r7-tiles" id="r7-unidades"></div></section>
+<section data-panel="pag:mision" class="r7-pagina" hidden data-ambito="mision"><div class="r7-mision" id="r7-mision"></div></section>
+<section data-panel="pag:planta" class="r7-pagina" hidden data-ambito="planta"><div class="r7-tiles" id="r7-planta"></div></section>
+</main>
+<footer class="r7-avisos" data-avisos></footer>
+
+
+<dialog id="r7-res" class="r7-dlg r7-res" data-al-terminar aria-labelledby="r7-res-t">
+<div class="r7-res-cab"><b class="si-perdio">¡Casi!</b><b class="si-gano">¡Victoria!</b><span data-res="titulo"></span></div>
+<p data-res="resumen"></p><p class="r7-causa"><b>Por qué:</b> <span data-res="causa"></span></p><p class="si-perdio r7-idea"><b>Idea:</b> <span data-res="idea"></span></p>
+<div class="r7-res-acc">
+<button type="button" class="r7-boton primario" data-sim="reintentar" data-cerrar><span data-glifo="A"></span>Reintentar</button>
+<button type="button" class="r7-boton si-perdio si-sin-arreglo" data-sim="arreglar"><span data-glifo="X"></span>Aplicar la idea</button>
+<button type="button" class="r7-boton si-perdio" data-ir-linea="1" data-cerrar data-r7-pag="codigo"><span data-glifo="Y"></span>Ir a la línea 1</button>
+<button type="button" class="r7-boton si-gano" data-ir="campana"><span data-glifo="Y"></span>Seguir a B7</button>
+<button type="button" class="r7-boton" data-cerrar><span data-glifo="B"></span>Cerrar</button>
+</div>
+</dialog>
+</section>
+
+<div class="r7-radial" id="r7-radial" hidden role="menu" aria-label="Menú radial"></div>
+<dialog id="r7-pausa" class="r7-dlg r7-pausa" aria-labelledby="r7-pausa-t">
+<h2 id="r7-pausa-t">Pausa</h2>
+<div class="r7-pausa-lista">
+<button type="button" class="r7-boton grande primario" data-cerrar><span data-glifo="A"></span>Continuar</button>
+<button type="button" class="r7-boton grande" data-aviso="Guardado en la ranura 3"><span data-ico="guardar"></span>Guardar partida</button>
+<button type="button" class="r7-boton grande" data-aviso="La planta volvió al checkpoint de B6"><span data-ico="volver"></span>Volver al checkpoint</button>
+<a class="r7-boton grande" href="#ajustes" data-cerrar><span data-ico="ajustes"></span>Opciones</a>
+<a class="r7-boton grande" href="#campana" data-cerrar><span data-ico="mapa"></span>Operaciones</a>
+<button type="button" class="r7-boton grande" data-aviso="Salir: en el prototipo no hace nada"><span data-ico="cerrar"></span>Salir del juego</button>
+</div>
+<p class="r7-pausa-pie"><span data-glifo="B"></span> volver</p>
+</dialog>
+
+<!-- ================= MÓVIL: rombo de acciones táctil, pestañas deslizables y hojas ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r7-fondo-movil">
+<div class="telefono r7-tel" id="r7-tel">
+<div class="r7-mapa"><div class="r7-lienzo" id="r7-tel-lienzo"></div></div>
+<header class="r7-tel-sup"><button type="button" class="r7-redondo" data-abrir="r7-pausa" aria-label="Pausa">❚❚</button><b>B6</b><span class="mono"><span data-sim-txt="derribos">0</span>/12 · <span data-sim-txt="brechas">0</span>/2 · <span data-sim-txt="t">0:00</span></span></header>
+<div class="r7-tel-tabs" role="tablist" aria-label="Páginas"><button type="button" role="tab" class="on" aria-selected="true" data-tab="tp:mapa">Mapa</button><button type="button" role="tab" data-tab="tp:codigo">Código</button><button type="button" role="tab" data-tab="tp:unidades">Unidades</button><button type="button" role="tab" data-tab="tp:mision">Misión</button></div>
+<div class="r7-tel-hoja" data-panel="tp:codigo" hidden><div class="r7-cod mono" data-codigo="js"></div></div>
+<div class="r7-tel-hoja" data-panel="tp:unidades" hidden><div class="r7-tiles" id="r7-tel-unidades"></div></div>
+<div class="r7-tel-hoja" data-panel="tp:mision" hidden><div class="r7-mision" id="r7-tel-mision"></div></div>
+<div data-panel="tp:mapa" class="r7-tel-mapa-ui"><div class="r7-unidad-hud" id="r7-tel-hud"></div><ol class="r7-sucesos" data-sim-registro="arriba" data-max="2"></ol></div>
+<div class="r7-rombo" role="group" aria-label="Acciones">
+<button type="button" class="r7-rb y" data-r7-accion="Y" aria-label="Y: menú radial">Y</button>
+<button type="button" class="r7-rb x" data-r7-accion="X" aria-label="X: ejecutar o detener">X</button>
+<button type="button" class="r7-rb b" data-r7-accion="B" aria-label="B: atrás">B</button>
+<button type="button" class="r7-rb a" data-r7-accion="A" aria-label="A: elegir">A</button>
+</div>
+<div class="r7-tel-ciclar"><button type="button" class="r7-redondo" data-r7-accion="IZQ" aria-label="Unidad anterior">◀</button><span id="r7-tel-u" class="mono">VEH-01</span><button type="button" class="r7-redondo" data-r7-accion="DER" aria-label="Unidad siguiente">▶</button></div>
+</div>
+<aside class="nota-movil r7-nota"><b>Móvil · rombo táctil</b><p>Los mismos cuatro botones que en el mando, en la esquina del pulgar: A elige, B vuelve, X ejecuta, Y abre el menú radial. ◀ ▶ cambian de unidad.</p><p>Las páginas del mando son pestañas; cada una se abre como hoja sobre el mapa.</p><button type="button" class="r7-boton chico" id="r7-girar">Girar el teléfono</button></aside>
+</section>
+
+<!-- ================= AJUSTES: filas de consola con ◀ valor ▶ ================= -->
+<section data-pantalla="ajustes" data-titulo="Ajustes" class="r7-pantalla r7-ajustes">
+<header class="r7-sup">
+<div class="r7-hombros" role="tablist" aria-label="Secciones de opciones" data-hombros id="r7-aj-tabs"></div>
+<div class="r7-estado"><b>Opciones</b><button type="button" class="r7-boton chico" data-restablecer>Restablecer</button></div>
+</header>
+<main class="r7-paginas"><div class="r7-aj-cont" id="r7-aj-cont" data-ambito="ajustes"></div><aside class="r7-aj-vista" id="r7-aj-vista" aria-live="polite"></aside></main>
+<footer class="r7-avisos" data-avisos></footer>
+</section>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="../comun/iconos.js"></script>
+<script src="../comun/planta.js"></script>
+<script src="../comun/planta-campana.js"></script>
+<script src="r7.js"></script>
+<script src="r7-paginas.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R8 · Híbrido R3 + R4 · Prototipo UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/base.css">
+<link rel="stylesheet" href="r8.css">
+<link rel="stylesheet" href="r8-ventanas.css">
+<link rel="stylesheet" href="r8-movil.css">
+</head>
+<body data-dir="r8" data-inicio="juego">
+
+<!-- ================= OPERACIONES (CAMPAÑA): mismo sistema de ventanas sobre el mapa del nivel ================= -->
+<section data-pantalla="campana" data-titulo="Operaciones" class="r8-escena" id="r8-campana">
+<header class="r8-barra-sup">
+<span class="r8-logo h">CB</span><h1 class="r8-tit h">NIVEL 1 · LA MURALLA <small>11/15 hitos</small></h1>
+<div class="r8-botones" data-botones="arriba" aria-label="Ventanas como botones"></div>
+<span class="r8-rec-sup mono" role="group" aria-label="Recursos"><button type="button" data-ver-mas="bahia" title="Presupuesto: bahía y pedidos"><span data-ico="moneda"></span>300</button><button type="button" data-ver-mas="energia" title="Energía en uso"><span data-ico="rayo"></span>6/10</button><button type="button" data-ver-mas="almacen" title="Bodega: almacén"><span data-ico="caja"></span>31</button></span>
+<button type="button" class="bt" data-menu-planta aria-haspopup="menu"><span data-ico="maquina"></span><span>Planta</span><small class="r8-vivo" data-planta-estado>en marcha</small></button>
+<button type="button" class="bt" data-lanzador aria-haspopup="menu"><span data-ico="mas"></span><span>Ventanas</span></button>
+<button type="button" class="bi" data-distribucion aria-haspopup="menu" aria-label="Distribución de Operaciones" title="Distribución"><span data-ico="distribucion"></span></button>
+<a href="#ajustes" class="bi" aria-label="Ajustes" title="Ajustes"><span data-ico="ajustes"></span></a>
+</header>
+<div class="r8-dock" data-dock="arriba"></div><div class="r8-borde" data-lado="arriba"><button type="button" class="ovalo" aria-label="Alto de la barra de arriba: arrastra o usa las flechas"><span>⠿</span></button></div>
+<nav class="r8-rail" data-rail="izq" aria-label="Lateral izquierdo"><div class="r8-botones" data-botones="izq"></div></nav>
+<div class="r8-dock" data-dock="izq"></div><div class="r8-borde" data-lado="izq"><button type="button" class="ovalo" aria-label="Ancho de la barra izquierda: arrastra o usa las flechas"><span>⠿</span></button></div>
+<main class="r8-centro r8-ops" aria-label="Mapa de operaciones">
+<img class="r8-ops-fondo" src="../img/mapa-h0.jpg" alt="">
+<svg class="r8-ops-ruta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="r8-ruta" fill="none" vector-effect="non-scaling-stroke"/></svg>
+<div id="r8-nodos" role="listbox" aria-label="Hitos del nivel: flechas para cambiar, Intro para desplegar" tabindex="0"></div>
+<p class="r8-ops-ayuda"><kbd>←</kbd><kbd>→</kbd> cambiar de hito · <kbd>Intro</kbd> desplegar · las ventanas también se abren aquí</p>
+</main>
+<div class="r8-borde" data-lado="der"><button type="button" class="ovalo" aria-label="Ancho de la barra derecha: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="der"></div>
+<nav class="r8-rail" data-rail="der" aria-label="Lateral derecho"><div class="r8-botones" data-botones="der"></div></nav>
+<div class="r8-borde" data-lado="abajo"><button type="button" class="ovalo" aria-label="Alto de la barra de abajo: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="abajo"></div>
+<footer class="r8-barra-inf">
+<button type="button" class="bt grande primario h" id="r8-desplegar"><span data-ico="play"></span><span id="r8-desplegar-txt">DESPLEGAR B6</span><kbd>Intro</kbd></button>
+<span class="r8-progreso"><i><b style="width:73%"></b></i><small>11 de 15 hitos · la fábrica sigue en marcha durante las batallas</small></span>
+<button type="button" class="bt" data-checkpoint title="Volver al último checkpoint (H5)"><span data-ico="volver"></span><span>Checkpoint</span></button>
+<div class="r8-botones" data-botones="abajo"></div>
+</footer>
+<div class="r8-flota"></div><div class="r8-objetivo" hidden></div>
+</section>
+
+<!-- ================= JUEGO: vista de mapa (R3) y vista mosaico (R4) ================= -->
+<section data-pantalla="juego" data-titulo="Juego" class="r8-escena" id="r8-juego" data-vista="mapa">
+<header class="r8-barra-sup">
+<a href="#campana" class="bi" aria-label="Volver a Operaciones" title="Operaciones"><span data-ico="volver"></span></a>
+<h1 class="r8-tit h">B6 · FUERA DE LA MURALLA</h1>
+<div class="r8-botones" data-botones="arriba" aria-label="Ventanas como botones"></div>
+<button type="button" class="bt" data-lanzador aria-haspopup="menu" title="Abrir una ventana"><span data-ico="mas"></span><span>Ventanas</span></button>
+<button type="button" class="bt" data-distribucion aria-haspopup="menu" title="Distribuciones guardadas"><span data-ico="distribucion"></span><span>Distribución</span></button>
+<button type="button" class="bi r8-hamb" data-cambiar-vista aria-pressed="false" aria-label="Cambiar a la vista mosaico" title="Vista mosaico"><span data-ico="menu"></span></button>
+</header>
+<div class="r8-dock" data-dock="arriba"></div><div class="r8-borde" data-lado="arriba"><button type="button" class="ovalo" aria-label="Alto de la barra de arriba: arrastra o usa las flechas"><span>⠿</span></button></div>
+<nav class="r8-rail" data-rail="izq" aria-label="Lateral izquierdo"><div class="r8-botones" data-botones="izq"></div></nav>
+<div class="r8-dock" data-dock="izq"></div><div class="r8-borde" data-lado="izq"><button type="button" class="ovalo" aria-label="Ancho de la barra izquierda: arrastra o usa las flechas"><span>⠿</span></button></div>
+<main class="r8-centro" aria-label="Mapa">
+<div class="r8-mapa-fondo" id="r8-mapa"></div>
+<div class="r8-hud r8-hud-vista seg" role="group" aria-label="Vista del mapa" data-opciones data-ajuste="vista"><button type="button" data-valor="3d" class="on">3D</button><button type="button" data-valor="plano" data-tecla="v">2D <kbd>V</kbd></button></div>
+<div class="r8-hud r8-hud-esquina">
+<button type="button" class="r8-redondo con-nuevo" data-abrir="r8-pop-mision" aria-label="Misión" title="Misión"><span data-ico="mision"></span></button>
+<button type="button" class="r8-redondo" data-sim="paso" aria-label="Revisar el código paso a paso" title="Revisar paso a paso"><span data-ico="revisar"></span></button>
+<button type="button" class="r8-redondo" data-abrir="r8-pop-vida" aria-label="Vida de las unidades" title="Vida de las unidades"><span data-ico="vida"></span></button>
+<a href="#ajustes" class="r8-redondo" aria-label="Ajustes" title="Ajustes"><span data-ico="ajustes"></span></a>
+</div>
+<div class="r8-hud-pop" id="r8-pop-mision" data-capa data-menu role="dialog" aria-label="Misión">
+<span class="lbl rosa">B6 · Batalla</span><b>Fuera de la muralla</b><p>Saca el vehículo por la puerta y no dejes pasar más de dos enemigos.</p>
+<button type="button" class="bt" data-cerrar data-ver-mas="mision">Ver más</button>
+</div>
+<div class="r8-hud-pop" id="r8-pop-vida" data-capa data-menu role="dialog" aria-label="Vida de las unidades"><div id="r8-vida-hud"></div></div>
+<div class="r8-hud r8-hud-col">
+<ul class="r8-hud-metas" aria-label="Metas"></ul>
+<ul class="r8-hud-rec mono" aria-label="Recursos"><li><button type="button" data-ver-mas="bahia" title="Presupuesto: bahía y pedidos"><span data-ico="moneda"></span><b>300</b></button></li><li><button type="button" data-ver-mas="energia" title="Energía en uso"><span data-ico="rayo"></span><b>6/10</b></button></li><li><button type="button" data-ver-mas="almacen" title="Bodega: almacén"><span data-ico="caja"></span><b>31</b></button></li></ul>
+</div>
+<button type="button" class="r8-hud r8-hud-ficha" id="r8-ficha-hud" title="Clic: ficha completa"></button>
+<ol class="r8-hud r8-hud-ticker" data-sim-registro="arriba" data-max="3" aria-live="polite" aria-label="Sucesos"></ol>
+</main>
+<div class="r8-borde" data-lado="der"><button type="button" class="ovalo" aria-label="Ancho de la barra derecha: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="der"></div>
+<nav class="r8-rail" data-rail="der" aria-label="Lateral derecho"><div class="r8-botones" data-botones="der"></div></nav>
+<div class="r8-borde" data-lado="abajo"><button type="button" class="ovalo" aria-label="Alto de la barra de abajo: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="abajo"></div>
+<div class="r8-mosaico" id="r8-mosaico" aria-label="Vista mosaico"></div>
+<footer class="r8-barra-inf">
+<div class="r8-mandos" role="group" aria-label="Simulación">
+<button type="button" class="bt primario" data-sim="iniciar" data-ver-sim="parado fin" data-tecla="space"><span data-ico="play"></span><span>Ejecutar</span><kbd>Espacio</kbd></button>
+<button type="button" class="bt rojo" data-sim="detener" data-ver-sim="corriendo pausa" data-tecla="space"><span data-ico="stop"></span><span>Detener</span><kbd>Espacio</kbd></button>
+<button type="button" class="bi" data-sim="alternar" data-tecla="p" aria-label="Pausa o seguir (P)" title="Pausa (P)"><span data-ver-sim="corriendo" data-ico="pausa"></span><span data-ver-sim="parado pausa fin" data-ico="play"></span></button>
+<button type="button" class="bi" data-sim="paso" data-tecla="n" aria-label="Avanzar un suceso (N)" title="Un suceso (N)"><span data-ico="paso"></span></button>
+<div class="seg chico" role="group" aria-label="Velocidad" data-sim-vel><button type="button" data-valor="0.5" data-sim="velocidad:0.5">½×</button><button type="button" data-valor="1" data-sim="velocidad:1" class="on">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button><button type="button" data-valor="4" data-sim="velocidad:4">4×</button></div>
+<button type="button" class="sr-only" data-sim="mas" data-tecla="+ =">Más rápido</button><button type="button" class="sr-only" data-sim="menos" data-tecla="-">Más lento</button>
+<span class="r8-reloj mono"><b data-sim-txt="t">0:00</b><i><b data-sim-barra="tiempo"></b></i></span>
+</div>
+<div class="r8-botones" data-botones="abajo"></div>
+<span class="r8-estado"><span data-sim-txt="estado">Detenido</span></span>
+</footer>
+<div class="r8-flota"></div><div class="r8-objetivo" hidden></div>
+<dialog id="r8-res" class="r8-res" data-al-terminar aria-labelledby="r8-res-t">
+<div class="r8-res-cab si-perdio">DERROTA</div><div class="r8-res-cab si-gano gana">VICTORIA</div>
+<h2 id="r8-res-t" data-res="titulo"></h2><p data-res="resumen"></p><p><b>Por qué:</b> <span data-res="causa"></span></p><p class="si-perdio"><b>Idea:</b> <span data-res="idea"></span></p>
+<div class="r8-res-acc">
+<button type="button" class="bt si-perdio" data-ir-linea="1" data-cerrar>Ir a la línea 1</button>
+<button type="button" class="bt primario si-perdio si-sin-arreglo" data-sim="arreglar">Aplicar la idea</button>
+<button type="button" class="bt primario" data-sim="reintentar" data-cerrar>Reintentar</button>
+<button type="button" class="bt si-perdio" data-cerrar data-aviso="La planta volvió al checkpoint de B6">Volver al checkpoint</button>
+<button type="button" class="bt si-gano" data-cerrar data-ir="campana">Seguir a B7</button>
+</div>
+</dialog>
+</section>
+
+<!-- ================= MÓVIL: hojas inferiores, ventana mini y mosaico de hasta tres paneles ================= -->
+<section data-pantalla="movil" data-titulo="Móvil" class="marco-movil r8-fondo-movil">
+<div class="telefono r8-tel" id="r8-tel" data-vista="mapa">
+<div class="r8-tel-arriba" id="r8-tel-arriba"><div class="r8-tel-mapa" id="r8-tel-mapa"></div><div class="r8-tel-mos" id="r8-tel-mos"></div></div>
+<header class="r8-tel-sup">
+<button type="button" class="r8-redondo chico" data-tel-abrir="mision" aria-label="Misión"><span data-ico="mision"></span></button>
+<span class="mono"><b>B6</b> <span data-ico="dron"></span><b data-sim-txt="derribos">0</b>/12 <span data-ico="muralla"></span><b data-sim-txt="brechas">0</b>/2 <b data-sim-txt="t">0:00</b></span>
+<button type="button" class="r8-redondo chico" id="r8-tel-vista" aria-pressed="false" aria-label="Cambiar a la vista mosaico"><span data-ico="menu"></span></button>
+</header>
+<section class="r8-tel-hoja" id="r8-tel-hoja" hidden aria-label="Ventana">
+<div class="r8-tel-asa"><button type="button" class="ovalo" aria-label="Arrastra para cambiar el alto; flechas arriba y abajo"><span>⠿</span></button></div>
+<header class="r8-cab"><span class="r8-cab-ico" id="r8-tel-ico"></span><h2 id="r8-tel-tit">Ventana</h2>
+<button type="button" class="bi" data-tel="fijar" aria-pressed="false" title="Fijar abajo: el mapa se queda arriba" aria-label="Fijar abajo"><span data-ico="anclar"></span></button>
+<button type="button" class="bi" data-tel="mini" title="Ventana mini flotante" aria-label="Ventana mini flotante"><span data-ico="boton"></span></button>
+<button type="button" class="bi" data-tel="cerrar" aria-label="Cerrar"><span data-ico="cerrar"></span></button></header>
+<div class="r8-cuerpo" id="r8-tel-cuerpo"></div>
+</section>
+<section class="r8-tel-mini" id="r8-tel-mini" hidden aria-label="Ventana mini"><header class="r8-cab"><h2></h2><button type="button" class="bi" data-tel="agrandar" aria-label="Agrandar"><span data-ico="maxi"></span></button><button type="button" class="bi" data-tel="cerrar-mini" aria-label="Cerrar la ventana mini"><span data-ico="cerrar"></span></button></header><div class="r8-cuerpo"></div></section>
+<footer class="r8-tel-inf">
+<div class="r8-tel-mandos">
+<button type="button" class="bt primario" data-sim="iniciar" data-ver-sim="parado fin"><span data-ico="play"></span><span>Ejecutar</span></button>
+<button type="button" class="bt rojo" data-sim="detener" data-ver-sim="corriendo pausa"><span data-ico="stop"></span><span>Detener</span></button>
+<button type="button" class="bi" data-sim="alternar" aria-label="Pausa o seguir"><span data-ver-sim="corriendo" data-ico="pausa"></span><span data-ver-sim="parado pausa fin" data-ico="play"></span></button>
+<div class="seg chico" role="group" aria-label="Velocidad" data-sim-vel><button type="button" data-valor="1" data-sim="velocidad:1" class="on">1×</button><button type="button" data-valor="2" data-sim="velocidad:2">2×</button><button type="button" data-valor="4" data-sim="velocidad:4">4×</button></div>
+<button type="button" class="bi" id="r8-tel-dist" aria-haspopup="menu" aria-label="Distribución" hidden><span data-ico="distribucion"></span></button>
+</div>
+<div class="r8-tel-chips" id="r8-tel-chips" role="toolbar" aria-label="Ventanas"></div>
+</footer>
+</div>
+<div class="nota-movil"><span class="lbl">Móvil · R8</span>
+<p>El mapa manda. Abajo, los botones de ventana abren una <b>hoja</b> que se arrastra por su óvalo (un tercio, media o casi entera). <b>Fijar abajo</b> parte la pantalla con el mapa; <b>mini</b> la deja flotando pequeña sobre el mapa.</p>
+<p>☰ cambia al mosaico: hasta tres paneles apilados, con el mismo óvalo para repartir y el menú para unir o dividir. En horizontal también se dividen lado a lado.</p>
+<button type="button" class="bt" id="r8-girar">Girar el teléfono</button></div>
+</section>
+
+<!-- ================= AJUSTES: panel de juego sobre el mapa ================= -->
+<section data-pantalla="ajustes" data-titulo="Ajustes" class="r8-aj-pantalla">
+<img class="r8-aj-fondo" src="../img/mapa-b6.jpg" alt="">
+<div class="r8-aj" role="dialog" aria-labelledby="r8-aj-t">
+<header class="r8-aj-cab"><a href="#juego" class="bt" data-tecla="escape"><span data-ico="volver"></span><span>Volver</span><kbd>Esc</kbd></a><h1 id="r8-aj-t" class="h">AJUSTES</h1><input type="search" placeholder="Buscar ajuste…" aria-label="Buscar ajuste" data-filtrar="#r8-aj-cont"><button type="button" class="bt" data-restablecer>Restablecer</button></header>
+<nav class="r8-aj-tabs" role="tablist" aria-label="Secciones de ajustes" aria-orientation="vertical">
+<button type="button" role="tab" class="on" aria-selected="true" data-tab="aj:ventanas"><span data-ico="anclar"></span>Ventanas</button>
+<button type="button" role="tab" data-tab="aj:mosaico"><span data-ico="mosaico"></span>Mosaico</button>
+<button type="button" role="tab" data-tab="aj:codigo"><span data-ico="codigo"></span>Código</button>
+<button type="button" role="tab" data-tab="aj:mapa"><span data-ico="mapa"></span>Mapa y HUD</button>
+<button type="button" role="tab" data-tab="aj:campana"><span data-ico="maquina"></span>Campaña</button>
+<button type="button" role="tab" data-tab="aj:pantalla"><span data-ico="maxi"></span>Pantalla</button>
+<button type="button" role="tab" data-tab="aj:teclas"><span data-ico="teclado"></span>Teclas</button>
+</nav>
+<div class="r8-aj-cont" id="r8-aj-cont"></div>
+</div>
+</section>
+
+<script src="../comun/datos.js"></script>
+<script src="../comun/sim.js"></script>
+<script src="../comun/proto.js"></script>
+<script src="../comun/iconos.js"></script>
+<script src="../comun/planta.js"></script>
+<script src="../comun/planta-campana.js"></script>
+<script src="r8-nucleo.js"></script>
+<script src="r8-ventanas.js"></script>
+<script src="r8-planta.js"></script>
+<script src="r8-escena.js"></script>
+<script src="r8-mosaico.js"></script>
+<script src="r8-ajustes.js"></script>
+<script src="r8-movil.js"></script>
+<script src="r8-operaciones.js"></script>
+<script src="r8.js"></script>
+</body>
+</html>
