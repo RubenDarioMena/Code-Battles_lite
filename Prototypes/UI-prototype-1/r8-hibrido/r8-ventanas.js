@@ -23,9 +23,9 @@
   };
 
   // ---------- Código: barra modular (grupos que se muestran u ocultan) ----------
-  const GRUPOS = [['ejecutar', 'Ejecutar y revisar'], ['unidad', 'Programa de…'], ['edicion', 'Edición'], ['vista', 'Lenguaje, letra y sin teclado'], ['simbolos', 'Tira de signos (abajo)'], ['lecturas', 'Lecturas en vivo (abajo)']];
+  const GRUPOS = [['ejecutar', 'Ejecutar y revisar'], ['unidad', 'Programa de…'], ['edicion', 'Edición'], ['vista', 'Lenguaje, letra y sin teclado'], ['simbolos', 'Tira de signos (abajo)'], ['lecturas', 'Lecturas en vivo (abajo)'], ['botonera', 'Botonera de órdenes (abajo)']];
   R.GRUPOS = GRUPOS;
-  R.barra = R.cargar('cbl-proto-r8-barra', { ejecutar: 1, unidad: 1, edicion: 1, vista: 1, simbolos: 1, lecturas: 0 });
+  R.barra = Object.assign({ ejecutar: 1, unidad: 1, edicion: 1, vista: 1, simbolos: 1, lecturas: 0, botonera: 1 }, R.cargar('cbl-proto-r8-barra', {}));
   R.aplicarBarra = () => $$('.v-cod').forEach((c) => GRUPOS.forEach(([g]) => $$(`[data-grupo="${g}"]`, c).forEach((x) => (x.hidden = !R.barra[g]))));
   R.cambiarGrupo = (g, on) => { R.barra[g] = on ? 1 : 0; R.guardar('cbl-proto-r8-barra', R.barra); R.aplicarBarra(); CB.emitir('r8-barra'); };
   R.menuBarra = (b) => R.menu(b, [{ titulo: 'Qué muestra la barra del código' }, ...GRUPOS.map(([g, t]) => ({ t, ico: R.barra[g] ? 'ok' : null, on: !!R.barra[g], fn: () => R.cambiarGrupo(g, !R.barra[g]) }))], { etiqueta: 'Barra del código' });
@@ -47,6 +47,7 @@
   const ED = [['deshacer', 'Deshacer'], ['rehacer', 'Rehacer'], ['cortar', 'Cortar', 1], ['copiar', 'Copiar', 1], ['pegar', 'Pegar', 1], ['subir', 'Subir línea'], ['bajar', 'Bajar línea'], ['sangrar', 'Sangrar'], ['comentar', 'Comentar']];
   const programables = P.maquinas.filter((m) => m.prog);
   let cursor = 1;
+  CB.escuchar('r8-cursor', (n) => (cursor = n));
 
   tipo('codigo', { t: 'Código', ico: 'codigo', w: 500, h: 500, multi: true, grupo: 'Juego', desc: 'Editor con barra modular: ejecutar, edición, lenguaje, signos y lecturas.' }, (el, inst) => {
     const u = inst.unidad || (R.sel.find((id) => (P.maquina(id) || {}).prog)) || 'VEH-01';
@@ -61,18 +62,20 @@
           <button type="button" class="bi" data-barra-menu aria-label="Personalizar la barra del código" title="Personalizar la barra" aria-haspopup="menu">${ico('ajustes')}</button></div>
       </div>
       <div class="v-lineas mono" data-codigo="${R.lang}" tabindex="0" aria-label="Programa de ${u}">${CB.codigoHTML(R.lang)}</div>
+      <div class="v-bot8" data-grupo="botonera"></div>
       <div class="v-tira" data-grupo="simbolos"><div class="signos">${P.simbolos.map((s) => `<button type="button" class="signo mono" data-signo="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <div class="extra"><label>Letra <select class="sel">${P.letras.map((f) => `<option>${f}</option>`).join('')}</select></label><label class="fila"><input type="checkbox" data-raton> Modo ratón</label></div></div>
       <div class="v-tira lect mono" data-grupo="lecturas"><span>hp <b data-sim-txt="u:VEH-01:vida">4 de 4</b></span><span>state <b data-sim-txt="u:VEH-01:estado"></b></span><span>línea <b data-sim-txt="linea">—</b></span><span>t <b data-sim-txt="t">0:00</b></span></div>
     </div>`;
     const c = el.firstElementChild;
     c.querySelector(`.ln[data-linea="${cursor}"]`)?.classList.add('cursor');
+    R.botonera.montar(c, u);
     c.addEventListener('click', (e) => {
       const t = e.target;
       const ln = t.closest('.ln');
       if (ln) { $$('.ln.cursor').forEach((l) => l.classList.remove('cursor')); $$(`.ln[data-linea="${(cursor = +ln.dataset.linea)}"]`).forEach((l) => l.classList.add('cursor')); }
       const ed = t.closest('[data-ed]');
-      if (ed) CB.aviso(`${ed.dataset.ed} · línea ${cursor}`);
+      if (ed && !(ed.dataset.ed === 'Deshacer' && R.botonera.deshacer())) CB.aviso(`${ed.dataset.ed} · línea ${cursor}`);
       const lg = t.closest('[data-lang]');
       if (lg) CB.ajuste('lenguaje', lg.dataset.lang);
       const le = t.closest('[data-letra]');
@@ -83,7 +86,7 @@
       const bm = t.closest('[data-barra-menu]');
       if (bm) R.menuBarra(bm);
     });
-    c.querySelector('[data-grupo="unidad"] select').addEventListener('change', (e) => { inst.unidad = e.target.value; CB.aviso(`Programa de ${e.target.value} (en el prototipo se ve el mismo programa)`); CB.emitir('r8-guardar'); });
+    c.querySelector('[data-grupo="unidad"] select').addEventListener('change', (e) => { inst.unidad = e.target.value; R.botonera.cambiarUnidad(c, e.target.value); CB.aviso(`Programa de ${e.target.value} (en el prototipo se ve el mismo programa)`); CB.emitir('r8-guardar'); });
   });
 
   // ---------- Unidades: selector en árbol con casillas ----------

@@ -1,0 +1,61 @@
+/* R8 · Híbrido — ventana de código con el degradado de S3 Abismo y la botonera de trunk (pieles Trunk y Abismo). */
+
+/* ---------- Degradado de Abismo: solo en la ventana de código ---------- */
+.v-caja[data-tipo-ventana="codigo"] {
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(63 240 224 / .14), transparent 60%),
+    radial-gradient(90% 55% at 50% 112%, rgb(6 60 66 / .9), transparent 70%),
+    radial-gradient(circle at 86% 22%, rgb(63 240 224 / .5) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 64%, rgb(255 79 216 / .4) 0 1px, transparent 2px),
+    radial-gradient(circle at 12% 78%, rgb(63 240 224 / .35) 0 1px, transparent 2px),
+    linear-gradient(180deg, #05242c 0%, #03161c 48%, #010a0d 100%);
+}
+:is(.r8-ven, .r8-desp):has(> .r8-cuerpo > .v-caja[data-tipo-ventana="codigo"]) > .r8-cab { background: linear-gradient(90deg, #06303a, #04202a); border-bottom-color: rgb(63 240 224 / .25); }
+.v-caja[data-tipo-ventana="codigo"] .v-barra { background: rgb(2 18 23 / .55); border-bottom-color: rgb(63 240 224 / .18); }
+.v-caja[data-tipo-ventana="codigo"] .v-tira { border-top-color: rgb(63 240 224 / .18); }
+html:not([data-colores="claro"]):not([data-colores="contraste"]) .v-caja[data-tipo-ventana="codigo"] .v-lineas { background: transparent; color: #cffcf6; }
+html:not([data-colores="claro"]):not([data-colores="contraste"]) .v-caja[data-tipo-ventana="codigo"] .ln i { color: #3a8189; }
+.v-caja[data-tipo-ventana="codigo"] .ln:hover { background: rgb(63 240 224 / .05); }
+.v-caja[data-tipo-ventana="codigo"] .ln.cursor { box-shadow: inset 3px 0 0 #3ff0e0; }
+.ln.nueva { background: rgb(255 79 216 / .16); } .ln.nueva code { color: #ffc8f3; }
+
+/* ---------- Botonera ---------- */
+.v-bot8 { --sz: 36px; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px; border-top: 1px solid rgb(63 240 224 / .18); }
+.cab8 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.cab8 .lbl { color: #7fe7e0; } .cab8 .lbl b { color: #e9fffc; } .cab8 .lbl small { font: 500 11px var(--letra); letter-spacing: 0; text-transform: none; color: #6aa9ad; }
+.v-bot8[hidden] { display: none; }
+.bot8 { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px; }
+@container (max-width: 440px) { .v-bot8 { --sz: 31px; } }
+
+/* Piel Trunk: placas de metal de paquetes/editor/estilos/tema.css. */
+.sk-trunk { --pl: linear-gradient(180deg, #77818A, #545E67); --pv: linear-gradient(180deg, #2A333B, #161C22); --gr: #0A0E12; --bd: #05080A; --rd: 7px;
+  --sh: inset 0 1px 0 rgb(255 255 255 / .32), inset 0 -1px 0 rgb(0 0 0 / .45), 0 2px 3px rgb(0 0 0 / .45); }
+.sk-trunk .bot8 { border-radius: 9px; background: linear-gradient(180deg, #3A434B, #262E35); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 0 0 1px #05080A; }
+/* Piel Abismo: botones redondos bioluminiscentes sobre una banda ovalada. */
+.sk-abismo { --pl: radial-gradient(circle at 50% 30%, #14424c, #061a20); --pv: radial-gradient(circle at 50% 40%, #082a31, #02090b); --gr: #3c8590; --bd: #1d5560; --rd: 50%; --sh: 0 0 0 3px rgb(20 90 100 / .18); }
+.sk-abismo .bot8 { border-radius: 26px; padding: 6px 12px; border: 1px solid rgb(63 240 224 / .3); background: rgb(2 16 20 / .6); box-shadow: 0 0 24px rgb(63 240 224 / .08) inset; }
+
+.b8 { --t1: var(--gr); --t2: var(--gr); --t3: var(--gr); position: relative; width: var(--sz); height: var(--sz); padding: 0; display: grid; place-items: center; flex: none; cursor: pointer;
+  border: 1px solid var(--bd); border-radius: var(--rd); background: var(--pl); box-shadow: var(--sh); transition: background .12s, box-shadow .12s, transform .08s; }
+.b8 svg { width: 64%; height: 64%; overflow: visible; }
+.b8:hover, .b8:focus-visible, .b8.vivo { --t1: var(--c1); --t2: var(--c2, var(--c1)); --t3: var(--c3, var(--c2, var(--c1))); outline: none;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 72%), var(--pv);
+  box-shadow: 0 0 0 1px var(--c1), 0 0 14px color-mix(in srgb, var(--c1) 50%, transparent); }
+.b8:active { transform: translateY(1px); }
+.b8 .t1 { fill: var(--t1); } .b8 .t2 { fill: var(--t2); } .b8 .t3 { fill: var(--t3); }
+.b8 .s1 { fill: none; stroke: var(--t1); } .b8 .s2 { fill: none; stroke: var(--t2); } .b8 .s3 { fill: none; stroke: var(--t3); }
+.b8 .letra { font-family: var(--mono); font-weight: 700; }
+.g8 { position: relative; display: inline-flex; flex: none; }
+.car8 { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid var(--bd); background: var(--pv); color: #c9eef0; font: 700 11px/1 var(--mono); display: grid; place-items: center; z-index: 2; }
+.car8:hover, .car8[aria-expanded="true"] { color: #3ff0e0; border-color: #3ff0e0; }
+.vars8 { display: inline-flex; gap: 4px; padding: 3px; border-radius: calc(var(--sz) / 2 + 3px); outline: 1px dashed rgb(201 238 240 / .5); flex: none; }
+.sk-trunk .vars8 { border-radius: 9px; }
+.sep8 { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--bd); opacity: .8; flex: none; }
+
+/* Colores de trunk al encenderse, por botón. */
+.i-comentar { --c1: #6FA0FF; --c2: #E3ECFF; } .i-whileTrue, .i-para { --c1: #4D9BFF; --c2: #9CC8FF; } .i-para { --c2: #F2C14E; }
+.i-mientras, .i-hacer { --c1: #4CC38A; --c2: #F2C14E; } .i-siNo, .i-siSino { --c1: #F2C14E; --c2: #4CC38A; --c3: #F0645A; } .i-si { --c1: #F2C14E; --c2: #4CC38A; }
+.i-salir { --c1: #F0645A; --c2: #E9EEF2; } .i-y, .i-o { --c1: #F2C14E; --c2: #E9EEF2; } .i-no { --c1: #F0645A; --c2: #E9EEF2; }
+.i-igual, .i-mayor { --c1: #63D2E0; --c2: #E9EEF2; } .i-esperar { --c1: #D9B45A; --c2: #F7C866; } .i-variable { --c1: #B7C2CC; --c2: #F2C14E; }
+.i-apuntar { --c1: #F2C14E; --c2: #F0645A; } .i-disparo, .i-rafaga { --c1: #D5DDE4; --c2: #F0645A; --c3: #F7A93B; } .i-detener { --c1: #F0645A; --c2: #F1F4F6; }
+.i-sensor { --c1: #B7C2CC; --c2: #39C5CF; } .i-recoger { --c1: #7FA3FF; --c2: #E2894F; } .i-entregar { --c1: #7FA3FF; --c2: #5FC28A; } .i-aviso { --c1: #E0AE4A; --c2: #FFF4D6; }

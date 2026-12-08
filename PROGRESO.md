@@ -1,3 +1,16 @@
+## R8: ventana de código con el degradado de Abismo, botonera de trunk y botones de cabina · 8 de diciembre de 2026 · rama `UI-prototype-1`
+
+- **Qué es.** Iteración sobre R8 (`Prototypes/UI-prototype-1/r8-hibrido/`) pedida por el autor tras el lienzo de siete pieles:
+  - La ventana de código usa el degradado de fondo de la piel S3 Abismo. El resto de ventanas no cambia.
+  - Dentro de la ventana de código hay una botonera con los mismos SVG de `trunk` (`paquetes/editor/iconos.js` y `paquetes/interfaz/factory-iconos.js`). Tiene dos pieles, Trunk (placas de metal) y Abismo (botones redondos), y se elige en su cabecera. En reposo los iconos van en una tinta y al pasar el cursor toman sus colores de `trunk`.
+  - Parte fija: comentario, bucles (con variantes for, do…while y break), mientras, si / si no (con variantes), operadores, esperar, variable y consola. Órdenes según la unidad del selector «Programa de…»: vehículo (apuntar, disparo, ráfaga, detener), torreta (lo mismo más sensor) y obrero (recoger, entregar). Se enciende el botón que encaja con la fase de la batalla.
+  - Cada botón inserta su texto en JS, Python o seudocódigo debajo de la línea del cursor, con la sangría del bloque. «Deshacer» de la barra quita la última inserción. La botonera se puede ocultar desde «Personalizar la barra».
+  - Los botones de toda la R8 pasan al estilo de la piel S6 Cabina, con un color por función: naranja ejecuta (Ejecutar, Reintentar, Desplegar), verde confirma, rojo detiene, cian marca lo elegido y ámbar revisa paso a paso. El reloj se lee como `T+0:00`.
+  - Archivos nuevos: `r8-botonera.js`, `r8-botonera.css` y `r8-cabina.css`.
+- **Verificación.** Playwright (Chromium) sobre servidor local a 1440×900, vista de mapa y mosaico, sin errores de página ni de consola. Recorrido: insertar si / si no en la línea 3 (sale sangrado en las líneas 4 a 6), abrir variantes de bucle, deshacer, cambiar de piel, ejecutar (el botón encendido pasa de apuntar a ráfaga). `node --check` en los scripts. Capturas revisadas a mano.
+- **Límites.** Las líneas insertadas desplazan los números de línea que marca la simulación falsa, que sigue el programa original. En el mosaico, Ejecutar y Detener de la ventana de código se ven a la vez; ya pasaba antes de este cambio.
+- **Siguiente paso exacto.** Del autor: probar el enlace y decidir si la botonera y los botones de cabina se quedan, y con qué piel por defecto.
+
 ## Prototipo de interfaz 1, segunda ronda: R6 Consola RTS, R7 Mando, R8 Híbrido R3 + R4 y más menús de Campaign · 3 de diciembre de 2026 · rama `UI-prototype-1`
 
 - **Qué es.** Respuesta a la revisión del autor sobre R1–R5. Según esa revisión, R1 y R2 desperdician espacio en escritorio y R5 parece una web; R3 (mover y desplegar la interfaz, móvil horizontal) y R4 (modularidad, «Vigilar») son la base. Tres direcciones nuevas en [`Prototypes/UI-prototype-1/`](Prototypes/UI-prototype-1/README.md):

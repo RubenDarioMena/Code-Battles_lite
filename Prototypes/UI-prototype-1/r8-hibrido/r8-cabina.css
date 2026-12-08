@@ -1,0 +1,56 @@
+/* R8 · Híbrido — botones de cabina (S6): teclas de metal con letra iluminada.
+   Un color por función: naranja ejecuta, verde confirma, rojo detiene, cian marca lo elegido y ámbar revisa. */
+:root {
+  --k-placa: linear-gradient(180deg, #3a4046, #24292e); --k-placa-h: linear-gradient(180deg, #444b52, #2b3136); --k-hundida: linear-gradient(180deg, #15191c, #1f2428);
+  --k-texto: #e6f2f8; --k-tenue: #b4c0c8; --k-sombra: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 0 #000;
+  --k-naranja: #ffa24a; --k-verde: #7cff8a; --k-rojo: #ff6a6a; --k-cian: #5ad8ff; --k-ambar: #ffc247;
+  --k-letra: B612, var(--letra); --k-mono: 'B612 Mono', var(--mono);
+}
+
+/* Teclas con texto */
+.bt { height: 34px; padding: 0 13px; border-radius: 4px; border: 1px solid #000; background: var(--k-placa); color: var(--k-texto);
+  font: 700 11.5px var(--k-letra); letter-spacing: .12em; text-transform: uppercase; box-shadow: var(--k-sombra); transition: color .12s, text-shadow .12s; }
+.bt:hover { border-color: #000; background: var(--k-placa-h); color: var(--k-cian); text-shadow: 0 0 8px rgb(90 216 255 / .6); }
+.bt:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 1px 0 #000; }
+.bt kbd { text-transform: none; letter-spacing: 0; color: inherit; opacity: .75; border-color: rgb(255 255 255 / .18); background: rgb(0 0 0 / .3); }
+.bt.grande { height: 44px; padding: 0 18px; font: 700 13.5px var(--k-letra); letter-spacing: .16em; }
+
+/* Verde: confirmar y aceptar */
+.bt.primario { background: linear-gradient(180deg, #1f5a2c, #123a1b); border-color: #000; color: var(--k-verde); text-shadow: 0 0 8px rgb(124 255 138 / .7); }
+.bt.primario:hover { background: linear-gradient(180deg, #266b35, #164521); color: #b6ffbe; }
+/* Naranja: ejecutar, reintentar y desplegar */
+.bt[data-sim="iniciar"], .bt[data-sim="reintentar"], #r8-desplegar { background: linear-gradient(180deg, #6b3a12, #42230a); color: var(--k-naranja); text-shadow: 0 0 9px rgb(255 150 50 / .75); }
+.bt[data-sim="iniciar"]:hover, .bt[data-sim="reintentar"]:hover, #r8-desplegar:hover { background: linear-gradient(180deg, #7d4516, #4e2a0c); color: #ffc58a; }
+/* Rojo: detener */
+.bt.rojo { background: linear-gradient(180deg, #5e1d1e, #3a0f10); border-color: #000; color: var(--k-rojo); text-shadow: 0 0 8px rgb(255 90 90 / .7); }
+.bt.rojo:hover { background: linear-gradient(180deg, #6f2224, #461314); color: #ffa3a3; }
+
+/* Teclas de icono */
+.bi { border-radius: 4px; border: 1px solid #000; background: var(--k-placa); color: var(--k-tenue); box-shadow: var(--k-sombra); }
+.bi:hover { border-color: #000; background: var(--k-placa-h); color: var(--k-cian); }
+.bi:active { transform: translateY(1px); }
+.bi[aria-pressed="true"] { border-color: #000; background: var(--k-hundida); color: var(--k-cian); box-shadow: inset 0 2px 3px rgb(0 0 0 / .7), 0 0 0 1px rgb(90 216 255 / .35); }
+.bi.txt { font: 700 11px var(--k-mono); }
+.r8-cab .bi { background: linear-gradient(180deg, #2e3439, #1d2125); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 1px 0 #000; }
+/* Ámbar: revisar paso a paso */
+.bi[data-sim="paso"] { color: var(--k-ambar); } .bi[data-sim="paso"]:hover { color: #ffe0a0; }
+
+/* Selectores segmentados: pantalla negra con la opción encendida en cian */
+.seg { border-radius: 4px; border: 1px solid #000; background: #07090b; box-shadow: inset 0 0 10px rgb(0 0 0 / .8); }
+.seg button { border-radius: 3px; color: #8a979f; font: 700 11px var(--k-mono); letter-spacing: .06em; }
+.seg button:hover { color: var(--k-texto); }
+.seg button.on { background: var(--k-placa); color: var(--k-cian); text-shadow: 0 0 8px rgb(90 216 255 / .7); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 0 0 1px #000; }
+
+/* Ventanas convertidas en botón */
+.r8-chip { border-radius: 4px; border-color: #000; background: var(--k-placa); box-shadow: var(--k-sombra); font: 700 11px var(--k-letra); letter-spacing: .08em; text-transform: uppercase; }
+.r8-chip:hover { border-color: #000; color: var(--k-cian); }
+.r8-chip.on, .r8-chip[aria-pressed="true"] { border-color: #000; background: var(--k-hundida); color: var(--k-cian); box-shadow: inset 0 2px 3px rgb(0 0 0 / .7), 0 0 0 1px rgb(90 216 255 / .35); }
+
+/* Botones redondos sobre el mapa: perillas */
+.r8-redondo { border-color: #000; background: radial-gradient(circle at 40% 35%, #5a6168, #1b1f23); color: var(--k-texto); box-shadow: 0 3px 6px rgb(0 0 0 / .7); }
+.r8-redondo:hover { border-color: #000; color: var(--k-cian); }
+
+/* Reloj: lectura de pantalla, como T+0:00 de la cabina */
+.r8-reloj > b { min-width: 72px; padding: 4px 8px; text-align: center; border: 1px solid #000; border-radius: 3px; background: #020405; box-shadow: inset 0 0 8px rgb(0 0 0 / .9);
+  font: 700 15px var(--k-mono); color: var(--k-verde); text-shadow: 0 0 8px rgb(124 255 138 / .6); }
+.r8-reloj > b::before { content: "T+"; }
