@@ -89,7 +89,7 @@ function estado({ ancla, efecto }) {
       o.userData.vocabulario, o.matrixWorld.toArray(),
       ...(o.isPointLight ? [o.intensity, o.distance] : []),
       ...(o.isInstancedMesh ? [Array.from(o.instanceMatrix.array.subarray(0, o.count * 16)),
-        Array.from(o.geometry.attributes.datosVFX.array.subarray(0, o.count * 4))] : []),
+        Array.from(o.geometry.attributes.datosVFX?.array.subarray(0, o.count * 4) ?? [])] : []),
       ...(o.material?.uniforms?.opacidad ? [o.material.uniforms.opacidad.value] : []),
     ]),
   };
@@ -181,20 +181,31 @@ if (atlasReales.has('vfx/incendio.json')) {
 
 const tAire = guion.sucesos.find(s => s.tipo === 'derribo' && guion.porId.get(s.unidad).vuelo).paso * DT + .03;
 a.efecto.actualizar(tAire);
-// Feedback del autor (1 dic.): el dron derribado no estalla en el aire; queda la explosión de tierra de su impacto.
-assert.ok(!visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-aerea' && o.count), 'el dron no estalla en el aire');
-assert.ok(visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-tierra' && o.count), 'su impacto estalla en el suelo');
+// Feedback del autor (6 dic.): el dron estalla en el aire mientras se desarma; su impacto no repite la explosión en el suelo.
+assert.ok(visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-aerea' && o.count), 'el dron estalla en el aire');
+assert.ok(!visible(a.ancla).some(o => o.userData.vocabulario === 'vfx.explosion-tierra' && o.count), 'sin explosión en el suelo');
 const alta = a.efecto.medir();
 a.efecto.aplicar({ ...p, 'calidad.render': 'media' });
 a.efecto.actualizar(tAire);
 assert.ok(a.efecto.medir().particulas < alta.particulas);
-// Con una sola explosión en tierra ambas calidades caben en el tope de luces de «media».
+// Con una sola explosión ambas calidades caben en el tope de luces de «media».
 assert.ok(a.efecto.medir().luces <= alta.luces);
 assert.equal(a.efecto.medir().piezas, alta.piezas);
 a.efecto.aplicar({ ...p, 'vfx.destello.intensidad': 0, 'destruccion.piezas.vida': .01 });
 a.efecto.actualizar(tAire);
 assert.equal(a.efecto.medir().luces, 0);
-assert.equal(a.efecto.medir().piezas, 0);
+// Feedback del autor (6 dic.): tras hundirse las pequeñas solo quedan en el campo las piezas grandes,
+// y donde se hundieron brota la materia reciclable.
+a.efecto.actualizar(tAire + 2);
+const minimo = p['destruccion.restos.tamano'];
+const quedan = [];
+a.ancla.traverseVisible(o => { if (o.userData.vocabulario === 'destruccion.piezas' && o.userData.tamano !== undefined) quedan.push(o.userData.tamano); });
+assert.ok(quedan.length > 0 && quedan.every(t => t >= minimo), 'solo quedan las piezas grandes');
+assert.equal(a.efecto.medir().piezas, quedan.length);
+assert.ok(visible(a.ancla).some(o => o.userData.vocabulario === 'destruccion.materia'), 'queda materia reciclable');
+a.efecto.aplicar({ ...p, 'destruccion.restos.tamano': 99, 'destruccion.piezas.vida': .01 });
+a.efecto.actualizar(tAire + 2);
+assert.equal(a.efecto.medir().piezas, 0, 'con un tamaño mínimo enorme todo se hunde');
 
 for (const x of [a, b, conEstela, conAtlas]) {
   x.efecto.destruir();

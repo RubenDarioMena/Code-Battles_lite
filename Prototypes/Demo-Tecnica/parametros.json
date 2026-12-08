@@ -233,19 +233,28 @@
       "valor": 11,
       "describe": "Radio en el que la esfera lanza su arco al objetivo más cercano.",
       "unidad": "m",
-      "rango": [4, 25]
+      "rango": [
+        4,
+        25
+      ]
     },
     "unidad.esfera.recarga": {
       "valor": 3,
       "describe": "Pausa de la esfera entre un arco y el siguiente.",
       "unidad": "s",
-      "rango": [0.5, 10]
+      "rango": [
+        0.5,
+        10
+      ]
     },
     "unidad.esfera.descarga": {
       "valor": 0.55,
       "describe": "Duración de cada arco hasta destruir su objetivo.",
       "unidad": "s",
-      "rango": [0.2, 2]
+      "rango": [
+        0.2,
+        2
+      ]
     },
     "unidad.tanque.alcance": {
       "valor": 40,
@@ -434,11 +443,37 @@
     },
     "destruccion.piezas.vida": {
       "valor": 8,
-      "describe": "Lo que tardan los restos en hundirse.",
+      "describe": "Lo que tardan las piezas pequeñas en empezar a hundirse; las grandes quedan en el campo.",
       "unidad": "s",
       "rango": [
         1,
         60
+      ]
+    },
+    "destruccion.restos.tamano": {
+      "valor": 0.9,
+      "describe": "Lado mínimo de una pieza para quedarse en el campo de batalla; las menores se hunden.",
+      "unidad": "m",
+      "rango": [
+        0,
+        5
+      ]
+    },
+    "destruccion.restos.hundir": {
+      "valor": 1.6,
+      "describe": "Lo que tarda una pieza pequeña en hundirse en el terreno.",
+      "unidad": "s",
+      "rango": [
+        0.2,
+        6
+      ]
+    },
+    "destruccion.materia.probabilidad": {
+      "valor": 0.7,
+      "describe": "Probabilidad de que una rotura con piezas hundidas deje un montón de materia reciclable.",
+      "rango": [
+        0,
+        1
       ]
     },
     "camara.fov": {

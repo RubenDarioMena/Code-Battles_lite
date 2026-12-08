@@ -6,12 +6,17 @@ const PASO = 1 / 60;
 const MUESTRAS = 6 * 60 + 1;
 const GRAVEDAD = 9.81;
 const CLAVE = 'destruccion.piezas';
+// Restos (feedback del autor, 6 dic.): las piezas grandes quedan en el campo; las menores se hunden en el terreno
+// y la rotura puede dejar un montón de materia reciclable donde se hundieron.
+const MATERIA = 'destruccion.materia';
+const CRISTALES = 5;
+const suave = k => (k = Math.min(1, Math.max(0, k)), k * k * (3 - 2 * k));
 
 export function crearPiezas(THREE, grupo, mundo, guion, dt, golpes) {
   const rot = new THREE.Quaternion(), giro = new THREE.Quaternion();
   const centro = new THREE.Vector3(), escala = new THREE.Vector3(), brazo = new THREE.Vector3(), impulso = new THREE.Vector3();
   const punto = new THREE.Vector3();
-  let potencia, alturaDron;
+  let potencia, alturaDron, minimo = .9, hundir = 1.6, probabilidad = .7;
   const roturas = [];
   for (const golpe of golpes) {
     const actor = guion?.porId?.get(golpe.unidad);
@@ -140,14 +145,50 @@ export function crearPiezas(THREE, grupo, mundo, guion, dt, golpes) {
     }
     const final = pieza.n * 7;
     pieza.reposo = contacto(pieza, pista[final], pista[final + 2], rot.fromArray(pista, final + 3), 1);
+    // Lado mayor de la pieza ya escalada: decide si queda en el campo o se hunde.
+    pieza.tamano = Math.max(...['x', 'y', 'z'].map(e => Math.abs(limites[7][e] - limites[0][e])));
+    pivote.userData.tamano = pieza.tamano;
     pivote.scale.setScalar(1);
+  }
+
+  // Materia reciclable: cristales instanciados, un montón por rotura que haya hundido piezas.
+  const cristal = new THREE.OctahedronGeometry(1, 0);
+  const brillo = new THREE.MeshStandardMaterial({ color: 0x47d9a8, emissive: 0x179c74, emissiveIntensity: .85, roughness: .35, metalness: .1, flatShading: true });
+  const materia = new THREE.InstancedMesh(cristal, brillo, Math.max(1, roturas.length * CRISTALES));
+  materia.name = MATERIA;
+  materia.userData.vocabulario = MATERIA;
+  materia.frustumCulled = false;
+  materia.castShadow = true;
+  grupo.add(materia);
+  const nada = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), e = new THREE.Euler();
+  for (let i = 0; i < materia.count; i++) materia.setMatrixAt(i, nada);
+
+  function colocarMateria() {
+    for (const r of roturas) {
+      const hundidas = r.piezas.filter(pz => pz.tamano < minimo);
+      r.materia = null;
+      if (!hundidas.length || r.golpe.muestra(9001) >= probabilidad) continue;
+      let x = 0, z = 0;
+      for (const { pista, n } of hundidas) { x += pista[n * 7]; z += pista[n * 7 + 2]; }
+      x /= hundidas.length;
+      z /= hundidas.length;
+      r.materia = Array.from({ length: CRISTALES }, (_, c) => {
+        const ang = r.golpe.muestra(9010 + c) * Math.PI * 2, dist = c ? .12 + .3 * r.golpe.muestra(9020 + c) : 0;
+        const px = x + Math.cos(ang) * dist, pz = z + Math.sin(ang) * dist;
+        return { x: px, z: pz, suelo: mundo.alturaEn(px, pz), r: c ? .07 + .06 * r.golpe.muestra(9030 + c) : .16,
+          giro: [r.golpe.muestra(9040 + c) * .9, ang, r.golpe.muestra(9050 + c) * .9] };
+      });
+    }
   }
 
   return {
     aplicar(p) {
       const nuevaPotencia = p['destruccion.piezas.impulso'] ?? 1;
       const nuevaAltura = p['unidad.dron.altura'] ?? 2.5;
-      if (nuevaPotencia === potencia && nuevaAltura === alturaDron) return;
+      minimo = p['destruccion.restos.tamano'] ?? .9;
+      hundir = p['destruccion.restos.hundir'] ?? 1.6;
+      probabilidad = p['destruccion.materia.probabilidad'] ?? .7;
+      if (nuevaPotencia === potencia && nuevaAltura === alturaDron) return colocarMateria();
       potencia = nuevaPotencia;
       alturaDron = nuevaAltura;
       for (const { golpe, actor, modelo, animador, piezas } of roturas) {
@@ -161,16 +202,19 @@ export function crearPiezas(THREE, grupo, mundo, guion, dt, golpes) {
         modelo.updateMatrixWorld(true);
         for (let i = 0; i < piezas.length; i++) hornear(piezas[i], golpe, i);
       }
+      colocarMateria();
     },
     actualizar(t, vida) {
-      let total = 0;
-      for (const { golpe, trozos, piezas } of roturas) {
+      let total = 0, montones = 0;
+      roturas.forEach(({ golpe, trozos, piezas, materia: cristales }, ri) => {
         const edad = t - golpe.t;
-        trozos.visible = edad >= 0 && edad < vida;
-        if (!trozos.visible) continue;
-        const k = Math.min(1, (vida - edad) / .55);
-        for (const pieza of piezas) {
+        const hundidas = edad >= vida + hundir;
+        trozos.visible = edad >= 0 && (!hundidas || piezas.some(pz => pz.tamano >= minimo));
+        if (trozos.visible) for (const pieza of piezas) {
           const { pivote, pista, n } = pieza;
+          const queda = pieza.tamano >= minimo;
+          pivote.visible = queda || !hundidas;
+          if (!pivote.visible) continue;
           const indice = Math.min(n, edad / PASO);
           const paso = Math.floor(indice), f = indice - paso;
           const a = paso * 7, b = Math.min(n, paso + 1) * 7;
@@ -178,13 +222,27 @@ export function crearPiezas(THREE, grupo, mundo, guion, dt, golpes) {
           const x = pista[a] + (pista[b] - pista[a]) * f;
           const z = pista[a + 2] + (pista[b + 2] - pista[a + 2]) * f;
           let y = pista[a + 1] + (pista[b + 1] - pista[a + 1]) * f;
-          const suelo = paso === n && k === 1 ? pieza.reposo : contacto(pieza, x, z, pivote.quaternion, k);
+          const suelo = paso === n ? pieza.reposo : contacto(pieza, x, z, pivote.quaternion, 1);
           y = paso === n ? suelo : Math.max(y, suelo);
+          // Las menores se hunden en el terreno al acabar su vida; las grandes quedan.
+          if (!queda && edad > vida) y -= (pieza.tamano + .06) * suave((edad - vida) / hundir);
           pivote.position.set(x, y, z);
-          pivote.scale.setScalar(k);
           total++;
         }
-      }
+        // La materia brota mientras se hunden las piezas y se queda.
+        const k = cristales && edad >= 0 ? suave((edad - vida - hundir * .4) / .7) : 0;
+        for (let c = 0; c < CRISTALES; c++) {
+          const i = ri * CRISTALES + c;
+          if (!k) { materia.setMatrixAt(i, nada); continue; }
+          const q = cristales[c], r = q.r * k;
+          m4.makeRotationFromEuler(e.set(...q.giro)).scale(punto.set(r * .7, r * 1.25, r * .7)).setPosition(q.x, q.suelo + r * .55, q.z);
+          materia.setMatrixAt(i, m4);
+        }
+        if (k) montones++;
+      });
+      materia.instanceMatrix.needsUpdate = true;
+      materia.visible = montones > 0;
+      brillo.emissiveIntensity = .7 + .25 * Math.sin(t * 2.4);
       return total;
     },
   };

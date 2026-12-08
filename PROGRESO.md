@@ -1,3 +1,10 @@
+## Demo técnica «Code Battle · Maqueta» · Explosión del dron y restos · 6 de diciembre de 2026
+
+- **Explosión del dron:** se había quitado la equivocada. Ahora el dron estalla en el aire, donde se desarma (`explosion-aerea`), y su impacto letal ya no repite una explosión en el suelo (`js/vfx.js`).
+- **Restos:** las piezas con un lado de al menos 0,9 m (`destruccion.restos.tamano`) quedan en el campo de batalla. Son las grandes del tanque, de la oruga y una de la WHL. Las menores se hunden en el terreno a los 8 s (`destruccion.piezas.vida`), en 1,6 s (`destruccion.restos.hundir`).
+- **Materia reciclable:** una rotura que hunde piezas deja, con probabilidad 0,7 (`destruccion.materia.probabilidad`), un montón de cristales verdes donde se hundieron. El montón usa una malla instanciada, `destruccion.materia` (`js/piezas.js`).
+- **Pruebas:** las 4 suites de la demo pasan, igual que el verificador de escena. `npm test` da 97 ok y las mismas 7 fallas previas, ajenas a la demo.
+
 ## Demo técnica «Code Battle · Maqueta» · Feedback del 1 de diciembre (motor y planos) · 1 de diciembre de 2026
 
 - **Drones:** el derribo de un dron ya no estalla en el aire. Suelta sus piezas y la única explosión es la de su impacto en el suelo (`js/vfx.js`, `soloPiezas`).
