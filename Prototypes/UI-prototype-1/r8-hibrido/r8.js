@@ -1,8 +1,28 @@
 // R8 · Híbrido R3 + R4 — une las piezas: vista de mapa con HUD táctico (R3) y ventanas libres,
 // vista mosaico (R4) tras el botón ☰, mapa de operaciones con el mismo sistema de ventanas.
-(function () {
+// Todo arranca cuando el puerto tiene un motor instalado (puerto/puerto.js): la maqueta o uno real.
+(function () { window.CB.puerto.arrancar(function () {
   const CB = window.CB, R = CB.r8, D = CB.datos, $$ = R.$$, ico = R.ico;
   $$('[data-ico]').forEach((el) => el.insertAdjacentHTML('afterbegin', ico(el.dataset.ico)));
+
+  // ---------- Motor conectado: selector, títulos y selección válida ----------
+  const juegoSec = document.getElementById('r8-juego');
+  juegoSec.querySelector('.r8-barra-sup [data-lanzador]').before(CB.puerto.selector());
+  juegoSec.querySelector('.r8-tit').textContent = `${D.mision.hito} · ${D.mision.titulo.toUpperCase()}`;
+  const popM = document.getElementById('r8-pop-mision');
+  popM.querySelector('.lbl').textContent = `${D.mision.hito} · Batalla`;
+  popM.querySelector('b').textContent = D.mision.titulo;
+  popM.querySelector('p').textContent = D.mision.texto;
+  const metasM = D.mision.metas || {};
+  $$('[data-mision]').forEach((el) => { const k = el.dataset.mision; el.textContent = k === 'hito' ? D.mision.hito : metasM[k] ?? el.textContent; });
+  // «Seguir» del diálogo de victoria: el motor dice a dónde (o no hay siguiente).
+  const esc0 = CB.juego.escenario;
+  if (esc0 && 'siguiente' in esc0) {
+    const bt = document.querySelector('#r8-res [data-ir="campana"]');
+    if (!esc0.siguiente) bt.hidden = true;
+    else { bt.textContent = esc0.siguiente.texto; bt.removeAttribute('data-ir'); bt.addEventListener('click', () => CB.puerto.cambiar(esc0.siguiente.motor, esc0.siguiente.variante)); }
+  }
+  if (!R.sel.some((id) => CB.planta.maquina(id))) R.seleccionar([(CB.planta.maquinas.find((m) => m.prog) || CB.planta.maquinas[0]).id]);
 
   // ---------- Presets de la vista de mapa ----------
   const b = (tipo, lado) => ({ tipo, modo: 'boton', lado });
@@ -116,4 +136,4 @@
     if (p === 'campana') ops.pintar();
   });
   CB.iniciar();
-})();
+}); })();

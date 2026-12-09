@@ -204,7 +204,7 @@
     CB.emitir('linea', +n);
   };
   function pintarCodigo() {
-    $$('[data-codigo]').forEach((c) => (c.innerHTML = CB.codigoHTML(c.dataset.codigo)));
+    $$('[data-codigo]').forEach((c) => (c.innerHTML = CB.codigoHTML(c.dataset.codigo, c.dataset.codigoUnidad)));
   }
 
   // ---- Clics ----
@@ -365,7 +365,13 @@
       $$('[data-sim-unidad]').forEach((el) => el.classList.toggle('destruida', (s.unidades[el.dataset.simUnidad] || {}).vida === 0));
       $$('[data-sim-vel] [data-valor]').forEach((b) => b.classList.toggle('on', +b.dataset.valor === s.vel));
       $$('.ln.activa').forEach((l) => l.classList.remove('activa'));
-      if (s.estado !== 'parado' && s.linea) $$(`.ln[data-linea="${s.linea}"]`).forEach((l) => l.classList.add('activa'));
+      if (s.estado !== 'parado' && s.lineas) {
+        // Motor con varias unidades: cada ventana marca la línea de su propia unidad.
+        $$('[data-codigo]').forEach((c) => {
+          const n = (c.dataset.codigoUnidad && s.lineas[c.dataset.codigoUnidad]) || s.linea;
+          if (n) c.querySelectorAll(`.ln[data-linea="${n}"]`).forEach((l) => l.classList.add('activa'));
+        });
+      } else if (s.estado !== 'parado' && s.linea) $$(`.ln[data-linea="${s.linea}"]`).forEach((l) => l.classList.add('activa'));
       if (motivo === 'reset' || motivo === 'inicio') {
         $$('[data-sim-registro], [data-sim-marcas]').forEach((c) => (c.innerHTML = ''));
         $$('[data-sim-subtitulo]').forEach((c) => (c.textContent = c.dataset.simSubtitulo || ''));

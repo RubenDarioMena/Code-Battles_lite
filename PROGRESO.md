@@ -1,3 +1,27 @@
+## R8 conectado a un motor real: puerto de juego con la maqueta y War B1–B5 · 9 de diciembre de 2026 · rama `UI-prototype-1`
+
+- **Qué es.** El autor pidió conectar la interfaz R8 a algo más cercano al juego, fácil de desconectar para el mapa futuro basado en la demo técnica de `Campaign-V2`. Contrato completo en `Prototypes/UI-prototype-1/puerto/README.md`.
+  - **Puerto de juego** (`Prototypes/UI-prototype-1/puerto/`). R8 solo habla con `CB.sim` (partida) y `CB.juego` (escenario, programas por unidad, lenguajes, vigilables, mapa propio y siguiente reto). Cada motor es un adaptador registrado con `CB.puerto.registrar`. Se elige con `?motor=…&variante=…` o con el selector de la barra de Juego. Si un motor falla al cargar, vuelve a la maqueta y lo avisa.
+  - **Adaptador `guion`.** La maqueta de B6 de siempre, sin cambios de comportamiento.
+  - **Adaptador `war`.** El motor real de `paquetes/` (núcleo, reglas-war, anfitrión, lenguaje y conductor), con los retos B1–B5.
+    - `motor-war.mjs` es el motor sin DOM y corre también en Node.
+    - `adaptador-war.mjs` lo adapta al contrato: reloj, sucesos y lecturas a consola, línea activa por unidad, resultado con causa e idea, y errores de compilación con su línea.
+    - `mapa-war.mjs` dibuja el mapa 2D en canvas.
+  - **Ventana de código editable** (`r8-hibrido/r8-editor.js`). Es un textarea transparente sobre el código resaltado, con Tab, Intro con sangría y línea del cursor. La botonera inserta en el programa real de cada unidad.
+  - Al usar War: Vigilar usa expresiones del motor (`LAU-01.missiles`, `enemies.length`…), con una lista guardada por motor. El selector «Programa de» solo ofrece las máquinas del motor. La victoria ofrece «Seguir a B(n+1)». El teléfono usa el mapa y los contadores del motor.
+- **Verificación.**
+  - `node Prototypes/UI-prototype-1/puerto/prueba-motor-war.mjs` pasa: B1 gana en JS y en Python, el programa inicial pierde, los errores llevan su línea y B5 tiene dos lanzadores.
+  - Playwright (Chromium) con servidor local, 1440×900 y 390×844, sin errores de página ni de consola. Recorrido:
+    - War B1: el programa inicial pierde por brecha. El bucle escrito en la ventana gana 6/6, con consola, línea activa y «Seguir a B2». En Python también gana. Un error de sintaxis da «El programa no arranca» con línea 1.
+    - War B5: el selector lista solo LAU-01 y LAU-02.
+    - Maqueta: pierde, «Aplicar la idea» y gana.
+    - B3 en mosaico, selector y teléfono.
+- **Límites.**
+  - Los recursos del HUD (300, 6/10, 31) y los menús de Campaña siguen siendo de la maqueta.
+  - War no tiene «Aplicar la idea»: el botón se esconde y la idea es la pista del reto.
+  - Con `file://` War no carga (módulos ES) y queda la maqueta.
+- **Siguiente paso exacto.** Del autor: probar `?motor=war&variante=1` a `5` y decidir qué falta en el contrato antes de escribir el adaptador del mapa de `Campaign-V2`.
+
 ## R8: ventana de código con el degradado de Abismo, botonera de trunk y botones de cabina · 8 de diciembre de 2026 · rama `UI-prototype-1`
 
 - **Qué es.** Iteración sobre R8 (`Prototypes/UI-prototype-1/r8-hibrido/`) pedida por el autor tras el lienzo de siete pieles:

@@ -103,8 +103,10 @@
   }
 
   /** HTML de las líneas del programa: <div class="ln" data-linea="n"><i>n</i><code>…</code></div> */
-  CB.codigoHTML = function (lang) {
-    const lineas = CB.datos.programa[lang] || CB.datos.programa.js;
+  CB.codigoHTML = function (lang, unidad) {
+    // Con un motor conectado al puerto (puerto/puerto.js), el programa es suyo y va por unidad.
+    const texto = CB.juego && CB.juego.programa ? CB.juego.programa(unidad, lang) : null;
+    const lineas = texto != null ? String(texto).split('\n') : CB.datos.programa[lang] || CB.datos.programa.js;
     return lineas
       .map((l, i) => `<div class="ln" data-linea="${i + 1}"><i aria-hidden="true">${i + 1}</i><code>${resaltar(l) || ' '}</code></div>`)
       .join('');

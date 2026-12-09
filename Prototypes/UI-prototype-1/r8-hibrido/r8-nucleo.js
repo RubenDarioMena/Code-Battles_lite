@@ -21,7 +21,7 @@
     CB.emitir('r8-sel', R.sel);
     if (op.abarcar && R.sel.length > 1) CB.aviso(`La cámara abarca ${R.sel.length} unidades`);
   };
-  R.unidad = () => CB.planta.maquina(R.sel[0]) || CB.planta.maquina('VEH-01');
+  R.unidad = () => CB.planta.maquina(R.sel[0]) || CB.planta.maquina('VEH-01') || CB.planta.maquinas.find((m) => m.prog) || CB.planta.maquinas[0];
   R.lang = 'js'; // lo fija el ajuste «lenguaje»
 
   // ---- Sucesos de la simulación (para rellenar ventanas que se abren a mitad) ----
@@ -110,6 +110,8 @@
     { e: 'Drones ×4', p3: [47, 51], p2: [71.7, 59.6] },
   ];
   R.mapa = function (el) {
+    // Si el motor trae su propio mapa, lo monta él; la interfaz solo le pasa la selección.
+    if (CB.juego && CB.juego.mapa) return CB.juego.mapa.montar(el, { seleccion: () => R.sel, elegir: (id, sumar) => R.seleccionar(sumar ? (R.sel.includes(id) ? R.sel.filter((x) => x !== id) : [...R.sel, id]) : [id], { abarcar: sumar }) });
     el.classList.add('r8-mapa');
     el.innerHTML = `<div class="r8-lienzo">
       <img class="m3d" src="../img/mapa-b6.jpg" alt="Campo de la Batalla B6 en 3D" draggable="false">

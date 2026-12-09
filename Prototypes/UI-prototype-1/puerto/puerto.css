@@ -1,0 +1,9 @@
+/* Puerto de juego: lo que dibuja un adaptador dentro de la interfaz (mapa propio) y el selector de motor. */
+.puerto-mapa { overflow: hidden; background: #03100f; } /* la interfaz decide dónde va (en R8, .r8-mapa) */
+.puerto-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.puerto-pie { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); white-space: nowrap; margin: 0; font-size: 11px; color: #8fb7b2; pointer-events: none; }
+.puerto-sel { max-width: 230px; }
+
+/* Lo que el motor no ofrece no se enseña. */
+html[data-motor-arreglar="no"] [data-sim="arreglar"] { display: none !important; }
+html[data-motor-mapa="propio"] .r8-hud-vista { display: none; }

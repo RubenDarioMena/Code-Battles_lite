@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="r8-movil.css">
 <link rel="stylesheet" href="r8-botonera.css">
 <link rel="stylesheet" href="r8-cabina.css">
+<link rel="stylesheet" href="../puerto/puerto.css">
 </head>
 <body data-dir="r8" data-inicio="juego">
 
@@ -118,7 +119,7 @@
 <div class="r8-tel-arriba" id="r8-tel-arriba"><div class="r8-tel-mapa" id="r8-tel-mapa"></div><div class="r8-tel-mos" id="r8-tel-mos"></div></div>
 <header class="r8-tel-sup">
 <button type="button" class="r8-redondo chico" data-tel-abrir="mision" aria-label="Misión"><span data-ico="mision"></span></button>
-<span class="mono"><b>B6</b> <span data-ico="dron"></span><b data-sim-txt="derribos">0</b>/12 <span data-ico="muralla"></span><b data-sim-txt="brechas">0</b>/2 <b data-sim-txt="t">0:00</b></span>
+<span class="mono"><b data-mision="hito">B6</b> <span data-ico="dron"></span><b data-sim-txt="derribos">0</b>/<span data-mision="derribos">12</span> <span data-ico="muralla"></span><b data-sim-txt="brechas">0</b>/<span data-mision="brechas">2</span> <b data-sim-txt="t">0:00</b></span>
 <button type="button" class="r8-redondo chico" id="r8-tel-vista" aria-pressed="false" aria-label="Cambiar a la vista mosaico"><span data-ico="menu"></span></button>
 </header>
 <section class="r8-tel-hoja" id="r8-tel-hoja" hidden aria-label="Ventana">
@@ -167,11 +168,15 @@
 
 <script src="../comun/datos.js"></script>
 <script src="../comun/sim.js"></script>
+<script src="../puerto/puerto.js"></script>
+<script src="../puerto/adaptador-guion.js"></script>
+<script src="../puerto/adaptador-war.js"></script>
 <script src="../comun/proto.js"></script>
 <script src="../comun/iconos.js"></script>
 <script src="../comun/planta.js"></script>
 <script src="../comun/planta-campana.js"></script>
 <script src="r8-nucleo.js"></script>
+<script src="r8-editor.js"></script>
 <script src="r8-botonera.js"></script>
 <script src="r8-ventanas.js"></script>
 <script src="r8-planta.js"></script>

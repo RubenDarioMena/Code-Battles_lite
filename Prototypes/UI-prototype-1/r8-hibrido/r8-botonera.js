@@ -80,37 +80,40 @@
   const todas = () => $$('.v-cod .v-bot8').forEach((b) => R.botonera.pintar(b, b.closest('.v-cod').dataset.unidad || 'VEH-01'));
   R.botonera.repintar = todas;
 
-  function marcarNuevas(desde, k) {
+  function marcarNuevas(u, desde, k) {
     $$('.ln.nueva').forEach((l) => l.classList.remove('nueva'));
-    $$('.ln.cursor').forEach((l) => l.classList.remove('cursor'));
-    for (let i = desde; i < desde + k; i++) $$(`.v-cod .ln[data-linea="${i}"]`).forEach((l) => l.classList.add('nueva'));
-    $$(`.v-cod .ln[data-linea="${desde + k - 1}"]`).forEach((l) => { l.classList.add('cursor'); l.scrollIntoView({ block: 'nearest' }); });
-    CB.emitir('r8-cursor', desde + k - 1);
+    $$('.v-cod').forEach((cod) => {
+      if (cod.dataset.unidad !== u) return;
+      for (let i = desde; i < desde + k; i++) cod.querySelector(`.ln[data-linea="${i}"]`)?.classList.add('nueva');
+      R.editor.irALinea(cod, desde + k - 1);
+      cod.querySelector(`.ln[data-linea="${desde + k - 1}"]`)?.scrollIntoView({ block: 'nearest' });
+    });
   }
-  const repintarCodigo = () => $$('[data-codigo]').forEach((c) => (c.innerHTML = CB.codigoHTML(c.dataset.codigo)));
 
-  /** Inserta el texto del botón debajo de la línea del cursor, con la sangría del bloque. */
+  /** Inserta el texto del botón debajo de la línea del cursor, con la sangría del bloque. El texto vive en el motor. */
   function insertar(cod, id) {
-    const lang = CB.datos.programa[R.lang] ? R.lang : 'js', arr = CB.datos.programa[lang];
+    const u = cod.dataset.unidad, lang = R.lang, arr = CB.juego.programa(u, lang).split('\n');
     const cur = cod.querySelector('.ln.cursor'), n = cur ? +cur.dataset.linea : arr.length;
     const base = arr[n - 1] || '', ind = base.match(/^\s*/)[0];
     const abre = /[{:]\s*$/.test(base), sang = abre ? ind + (lang === 'js' ? '  ' : '    ') : ind;
     const nuevas = (SN[lang] || SN.js)[id].map((l) => sang + l);
     arr.splice(n, 0, ...nuevas);
-    pila.push({ lang, n, k: nuevas.length });
-    repintarCodigo();
-    marcarNuevas(n + 1, nuevas.length);
+    CB.juego.ponerPrograma(u, lang, arr.join('\n'));
+    pila.push({ u, lang, n, k: nuevas.length });
+    R.editor.sincronizar(u);
+    marcarNuevas(u, n + 1, nuevas.length);
     CB.aviso(`${ICONOS[id].a} · ${nuevas.length === 1 ? `línea ${n + 1}` : `líneas ${n + 1} a ${n + nuevas.length}`}`);
   }
   /** Quita la última inserción de la botonera. Devuelve false si no queda ninguna. */
   R.botonera.deshacer = function () {
-    const u = pila.pop();
-    if (!u) return false;
-    CB.datos.programa[u.lang].splice(u.n, u.k);
-    repintarCodigo();
-    $$(`.v-cod .ln[data-linea="${u.n}"]`).forEach((l) => l.classList.add('cursor'));
-    CB.emitir('r8-cursor', u.n);
-    CB.aviso(`Deshecho: ${u.k === 1 ? 'una línea' : `${u.k} líneas`}`);
+    const d = pila.pop();
+    if (!d) return false;
+    const arr = CB.juego.programa(d.u, d.lang).split('\n');
+    arr.splice(d.n, d.k);
+    CB.juego.ponerPrograma(d.u, d.lang, arr.join('\n'));
+    R.editor.sincronizar(d.u);
+    $$('.v-cod').forEach((cod) => { if (cod.dataset.unidad === d.u) R.editor.irALinea(cod, Math.max(1, d.n)); });
+    CB.aviso(`Deshecho: ${d.k === 1 ? 'una línea' : `${d.k} líneas`}`);
     return true;
   };
 
@@ -139,5 +142,6 @@
 
   // Cuando cambia la fase de la batalla, se enciende otro botón.
   let faseAntes = null;
-  if (CB.sim) CB.sim.on(() => { const f = fase(); if (f !== faseAntes) { faseAntes = f; todas(); } });
+  // Se escucha el aviso de la interfaz (no CB.sim): el motor se instala después de cargar este archivo.
+  CB.escuchar('sim', () => { const f = fase(); if (f !== faseAntes) { faseAntes = f; todas(); } });
 })();

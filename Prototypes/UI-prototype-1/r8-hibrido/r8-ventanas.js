@@ -38,36 +38,40 @@
     if (nombre === 'lenguaje') ponerLang(valor === 'bloques' ? 'seudo' : valor);
   });
   function ponerLang(l) {
-    if (!CB.datos.programa[l]) return;
+    if (!CB.puerto.admite(l)) l = 'js'; // p. ej. War no ejecuta seudocódigo
     R.lang = l;
-    $$('.v-cod').forEach((x) => { const ls = x.querySelector('.v-lineas'); ls.dataset.codigo = l; ls.innerHTML = CB.codigoHTML(l); $$('[data-lang]', x).forEach((b) => b.classList.toggle('on', b.dataset.lang === l)); x.querySelector(`.ln[data-linea="${cursor}"]`)?.classList.add('cursor'); });
-    if (CB.repintarSim) CB.repintarSim();
+    if (CB.juego && CB.juego.usarLenguaje) CB.juego.usarLenguaje(l);
+    $$('.v-cod [data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    R.editor.sincronizar();
   }
   // Cortar, copiar y pegar solo se ven sin teclado: con teclado están Ctrl+X, C y V.
   const ED = [['deshacer', 'Deshacer'], ['rehacer', 'Rehacer'], ['cortar', 'Cortar', 1], ['copiar', 'Copiar', 1], ['pegar', 'Pegar', 1], ['subir', 'Subir línea'], ['bajar', 'Bajar línea'], ['sangrar', 'Sangrar'], ['comentar', 'Comentar']];
-  const programables = P.maquinas.filter((m) => m.prog);
+  // Un motor que ejecuta programas solo deja programar sus propias máquinas (escenario.maquinas).
+  const delMotor = () => { const j = CB.juego || {}; return (j.capacidades || {}).ejecutaProgramas && j.escenario && j.escenario.maquinas; };
+  const programables = () => (delMotor() || P.maquinas).filter((m) => m.prog);
   let cursor = 1;
   CB.escuchar('r8-cursor', (n) => (cursor = n));
 
   tipo('codigo', { t: 'Código', ico: 'codigo', w: 500, h: 500, multi: true, grupo: 'Juego', desc: 'Editor con barra modular: ejecutar, edición, lenguaje, signos y lecturas.' }, (el, inst) => {
-    const u = inst.unidad || (R.sel.find((id) => (P.maquina(id) || {}).prog)) || 'VEH-01';
+    const u = inst.unidad || (R.sel.find((id) => programables().some((m) => m.id === id))) || (programables()[0] || {}).id || 'VEH-01';
     el.innerHTML = `<div class="v-cod${R.sinTeclado ? ' sin-teclado' : ''}">
       <div class="v-barra" role="toolbar" aria-label="Acciones del código">
         <div class="grupo" data-grupo="ejecutar"><button type="button" class="bt primario" data-sim="iniciar" data-ver-sim="parado fin">${ico('play')}<span>Ejecutar</span></button><button type="button" class="bt rojo" data-sim="detener" data-ver-sim="corriendo pausa">${ico('stop')}<span>Detener</span></button><button type="button" class="bi" data-sim="paso" title="Revisar paso a paso" aria-label="Revisar paso a paso">${ico('revisar')}</button></div>
-        <div class="grupo" data-grupo="unidad"><select class="sel" aria-label="Programa de">${programables.map((m) => `<option value="${m.id}"${m.id === u ? ' selected' : ''}>${m.id} · ${m.prog}</option>`).join('')}</select></div>
+        <div class="grupo" data-grupo="unidad"><select class="sel" aria-label="Programa de">${programables().map((m) => `<option value="${m.id}"${m.id === u ? ' selected' : ''}>${m.id} · ${m.prog}</option>`).join('')}</select></div>
         <div class="grupo" data-grupo="edicion">${ED.map(([i, t, st]) => `<button type="button" class="bi${st ? ' solo-st' : ''}" data-ed="${t}" title="${t}" aria-label="${t}">${ico(i)}</button>`).join('')}</div>
-        <div class="cola"><div class="grupo" data-grupo="vista"><div class="seg" role="group" aria-label="Lenguaje">${[['js', 'JS'], ['py', 'Py'], ['seudo', 'Seudo']].map(([l, t]) => `<button type="button" data-lang="${l}" class="${l === R.lang ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <div class="cola"><div class="grupo" data-grupo="vista"><div class="seg" role="group" aria-label="Lenguaje">${[['js', 'JS'], ['py', 'Py'], ['seudo', 'Seudo']].map(([l, t]) => `<button type="button" data-lang="${l}" class="${l === R.lang ? 'on' : ''}"${CB.puerto.admite(l) ? '' : ' hidden'}>${t}</button>`).join('')}</div>
           <button type="button" class="bi txt" data-letra="-1" aria-label="Letra más pequeña">A−</button><button type="button" class="bi txt" data-letra="1" aria-label="Letra más grande">A+</button>
           <button type="button" class="bi" data-teclado aria-pressed="${R.sinTeclado}" title="Modo sin teclado: signos en dos líneas, letra y modo ratón">${ico('teclado')}</button></div>
           <button type="button" class="bi" data-barra-menu aria-label="Personalizar la barra del código" title="Personalizar la barra" aria-haspopup="menu">${ico('ajustes')}</button></div>
       </div>
-      <div class="v-lineas mono" data-codigo="${R.lang}" tabindex="0" aria-label="Programa de ${u}">${CB.codigoHTML(R.lang)}</div>
+      <div class="v-lineas mono"><div class="v-pintado" data-codigo="${R.lang}" data-codigo-unidad="${u}" aria-hidden="true"></div><textarea class="v-edicion" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Programa de ${u}"></textarea></div>
       <div class="v-bot8" data-grupo="botonera"></div>
       <div class="v-tira" data-grupo="simbolos"><div class="signos">${P.simbolos.map((s) => `<button type="button" class="signo mono" data-signo="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <div class="extra"><label>Letra <select class="sel">${P.letras.map((f) => `<option>${f}</option>`).join('')}</select></label><label class="fila"><input type="checkbox" data-raton> Modo ratón</label></div></div>
-      <div class="v-tira lect mono" data-grupo="lecturas"><span>hp <b data-sim-txt="u:VEH-01:vida">4 de 4</b></span><span>state <b data-sim-txt="u:VEH-01:estado"></b></span><span>línea <b data-sim-txt="linea">—</b></span><span>t <b data-sim-txt="t">0:00</b></span></div>
+      <div class="v-tira lect mono" data-grupo="lecturas"><span>${CB.juego && CB.juego.id === 'war' ? 'missiles' : 'hp'} <b data-sim-txt="u:${u}:vida">—</b></span><span>state <b data-sim-txt="u:${u}:estado"></b></span><span>línea <b data-sim-txt="linea">—</b></span><span>t <b data-sim-txt="t">0:00</b></span></div>
     </div>`;
     const c = el.firstElementChild;
+    R.editor.montar(c, u);
     c.querySelector(`.ln[data-linea="${cursor}"]`)?.classList.add('cursor');
     R.botonera.montar(c, u);
     c.addEventListener('click', (e) => {
@@ -86,7 +90,15 @@
       const bm = t.closest('[data-barra-menu]');
       if (bm) R.menuBarra(bm);
     });
-    c.querySelector('[data-grupo="unidad"] select').addEventListener('change', (e) => { inst.unidad = e.target.value; R.botonera.cambiarUnidad(c, e.target.value); CB.aviso(`Programa de ${e.target.value} (en el prototipo se ve el mismo programa)`); CB.emitir('r8-guardar'); });
+    c.querySelector('[data-grupo="unidad"] select').addEventListener('change', (e) => {
+      const id = e.target.value;
+      inst.unidad = id;
+      c.querySelector('.v-edicion').setAttribute('aria-label', `Programa de ${id}`);
+      R.botonera.cambiarUnidad(c, id);
+      R.editor.sincronizar(id);
+      CB.aviso(CB.juego.capacidades.ejecutaProgramas ? `Programa de ${id}` : `Programa de ${id} (la maqueta tiene un único programa)`);
+      CB.emitir('r8-guardar');
+    });
   });
 
   // ---------- Unidades: selector en árbol con casillas ----------
@@ -153,11 +165,17 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-sel-u]'); if (b) R.seleccionar([b.dataset.selU]); });
 
   // ---------- Vigilar ----------
-  R.vigilar = R.cargar('cbl-proto-r8-vigilar', ['VEH-01.hp', 'distanceTo(tirador)', 'derribos', 'enemiesInRange().length']);
+  // Cada motor trae sus expresiones (escenario.vigilables / escenario.vigilar) y guarda su propia lista.
   const dl = document.createElement('datalist');
   dl.id = 'r8-vigilables';
-  dl.innerHTML = Object.keys(CB.vigilables).map((k) => `<option value="${k}">`).join('');
   document.body.append(dl);
+  let claveVig = 'cbl-proto-r8-vigilar';
+  CB.puerto.alListo((juego) => {
+    const e = juego.escenario || {};
+    if (juego.id !== 'guion') claveVig += `-${juego.id}`;
+    R.vigilar = R.cargar(claveVig, e.vigilar || ['VEH-01.hp', 'distanceTo(tirador)', 'derribos', 'enemiesInRange().length']);
+    dl.innerHTML = Object.keys(CB.vigilables).map((k) => `<option value="${esc(k)}">`).join('');
+  });
   function pintarVig(c) {
     c.querySelector('.lista').innerHTML = R.vigilar.map((x, i) => `<li><code class="mono">${esc(x)}</code><b class="mono" data-expr="${esc(x)}">—</b><button type="button" class="mini" data-quitar="${i}" aria-label="Dejar de vigilar ${esc(x)}">${ico('cerrar')}</button></li>`).join('') || '<li class="v-nota">Nada vigilado. Añade una expresión.</li>';
     valoresVig(CB.sim.estado, true, c);
@@ -166,11 +184,11 @@
     $$(raiz ? '[data-expr]' : '.v-vig [data-expr]', raiz || document).forEach((b) => { const f = CB.vigilables[b.dataset.expr]; const v = f ? f(s) : 'undefined'; if (b.textContent !== v && !sinDestello) { b.classList.remove('cambia'); void b.offsetWidth; b.classList.add('cambia'); } b.textContent = v; });
   }
   tipo('vigilar', { t: 'Vigilar', ico: 'ojo', w: 300, h: 240, multi: true, grupo: 'Juego', desc: 'Expresiones que eliges y su valor en vivo.' }, (el) => {
-    el.innerHTML = `<div class="v-vig"><ul class="lista"></ul><form class="add"><input list="r8-vigilables" placeholder="VEH-01.hp, distanceTo(…)…" aria-label="Expresión que vigilar"><button type="submit" class="bt">${ico('mas')}<span>Vigilar</span></button></form></div>`;
+    el.innerHTML = `<div class="v-vig"><ul class="lista"></ul><form class="add"><input list="r8-vigilables" placeholder="${esc(Object.keys(CB.vigilables).slice(0, 2).join(', '))}…" aria-label="Expresión que vigilar"><button type="submit" class="bt">${ico('mas')}<span>Vigilar</span></button></form></div>`;
     const c = el.firstElementChild;
     pintarVig(c);
-    c.addEventListener('submit', (e) => { e.preventDefault(); const i = c.querySelector('input'); const v = i.value.trim(); if (!v) return; R.vigilar.push(v); i.value = ''; R.guardar('cbl-proto-r8-vigilar', R.vigilar); $$('.v-vig').forEach(pintarVig); });
-    c.addEventListener('click', (e) => { const q = e.target.closest('[data-quitar]'); if (q) { R.vigilar.splice(+q.dataset.quitar, 1); R.guardar('cbl-proto-r8-vigilar', R.vigilar); $$('.v-vig').forEach(pintarVig); } });
+    c.addEventListener('submit', (e) => { e.preventDefault(); const i = c.querySelector('input'); const v = i.value.trim(); if (!v) return; R.vigilar.push(v); i.value = ''; R.guardar(claveVig, R.vigilar); $$('.v-vig').forEach(pintarVig); });
+    c.addEventListener('click', (e) => { const q = e.target.closest('[data-quitar]'); if (q) { R.vigilar.splice(+q.dataset.quitar, 1); R.guardar(claveVig, R.vigilar); $$('.v-vig').forEach(pintarVig); } });
   });
   CB.escuchar('sim', ({ s, motivo }) => motivo !== 'repintar' && valoresVig(s));
 

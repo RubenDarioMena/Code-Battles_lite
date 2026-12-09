@@ -17,6 +17,17 @@ Entrada: [`index.html`](index.html). Cada dirección tiene cuatro pantallas por 
 
 Las maquetas estáticas de partida (auditoría y R1–R5) están en el lienzo de Claude Design; este prototipo las convierte en páginas navegables.
 
+### R8 conectado a un motor (`puerto/`)
+
+R8 ya no depende de la maqueta: habla con un **puerto de juego** (`puerto/`) con adaptadores que se pueden cambiar. Contrato y guía en [`puerto/README.md`](puerto/README.md).
+
+- `?motor=guion` (por defecto): la maqueta de B6 de siempre.
+- `?motor=war&variante=1…5`: el motor real de War de `paquetes/`, con los retos B1–B5.
+  - Se escribe el programa en la ventana de código, en JS o Python, y se ejecuta de verdad.
+  - El mapa 2D, la consola, Vigilar, el resultado y la línea activa salen del motor.
+- El selector de la barra de Juego cambia de motor y recarga la página.
+- Con `file://` el motor War no carga, porque usa módulos ES; la página vuelve a la maqueta y lo avisa.
+
 ### Revisión de R1–R5 (usuario) y segunda ronda
 
 - **R1:** buena en móvil; adaptar botones de trunk; la línea de tiempo de escritorio desperdicia espacio.

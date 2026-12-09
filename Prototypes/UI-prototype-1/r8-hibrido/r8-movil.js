@@ -1,7 +1,8 @@
 // R8 · Híbrido — teléfono: el mapa manda; las ventanas se abren en una hoja inferior que se
 // arrastra por su óvalo (un tercio, media o casi entera), se fija abajo partiendo la pantalla
 // o se vuelve una ventana mini flotante. ☰ cambia a un mosaico de hasta tres paneles.
-(function () {
+// Espera al puerto: el mapa del teléfono también es el del motor conectado.
+window.CB.puerto.alListo(function () {
   const CB = window.CB, R = CB.r8, $$ = R.$$, ico = R.ico;
   const tel = document.getElementById('r8-tel');
   if (!tel) return;
@@ -125,4 +126,4 @@
   apaisadoReal.addEventListener('change', girarReal);
   if (apaisadoReal.matches) girarReal();
   CB.escuchar('pantalla', (p) => { if (p === 'movil') { aplicar(); if (tel.dataset.vista === 'mosaico') R.telMosaico.pintar(); } });
-})();
+});
