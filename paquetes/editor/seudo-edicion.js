@@ -47,6 +47,10 @@ export function preparar(ctx) {
   };
   ctx.nuevoLadrillo = function(t) {
     const d = ctx.datos(), tipo = d.tipos.find(x => x.enReto)?.id || "crawler", v = ctx.variables()[0] || "pos";
+    if (ctx.ordenes[t]) {
+      const valores = Object.entries(ctx.ordenes[t]).map(([k, lista]) => [k, lista[0]]);
+      return ctx.conIds([{ t, ...Object.fromEntries(valores) }])[0];
+    }
     const base = {
       apuntar: { var: "pos", tipo, sensor: "visual", alt: null },
       oir: { var: "pos", tipo: "crawler", red: d.red[0] || "VIB_01" },
@@ -135,6 +139,7 @@ export function preparar(ctx) {
   ctx.opciones = function(campo, n) {
     const d = ctx.datos(), vars = ctx.variables(), tx = ctx.TXT[ctx.idioma];
     const o = (v, nota, ver) => ({ v, nota, ver });
+    if (ctx.ordenes[n.t]?.[campo]) return ctx.ordenes[n.t][campo].map(v => o(v));
     if (ctx.factory) {
       if (campo === "lugar") return [...d.lugares.map(x => o(x.expresion, x.tipo)), ...vars.map(v => o(v, "variable"))];
       if (campo === "mat") return d.materiales.map(v => o(v));

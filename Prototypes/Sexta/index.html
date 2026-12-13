@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Battle Lite · Campaign</title>
+<script type="importmap">{"imports":{"three":"../../shared/vendor/three-r180/three.module.min.js"}}</script>
+<link rel="stylesheet" href="../../paquetes/editor/estilos/tema.css">
+<link rel="stylesheet" href="../../paquetes/editor/estilos/editor.css">
+<link rel="stylesheet" href="../../paquetes/editor/estilos/edicion.css">
+<link rel="stylesheet" href="../../paquetes/editor/estilos/autonomo.css">
+<link rel="stylesheet" href="../../paquetes/editor/estilos/codemirror.css">
+
+<link rel="stylesheet" href="r8/base.css">
+<link rel="stylesheet" href="r8/ventanas.css">
+<link rel="stylesheet" href="sexta.css?v=1">
+<body>
+<section class="r8-escena" data-vista="mosaico">
+<header class="r8-barra-sup">
+<a class="brand" href="../../"><b>&lt;/&gt;</b> <span>CODE BATTLE <em>LITE</em></span></a>
+<button id="route"></button><div id="steps"></div>
+<div class="r8-botones" data-botones="arriba"></div>
+<a id="trial"></a><button id="layout"></button>
+</header>
+<div class="r8-dock" data-dock="arriba"></div><div class="r8-borde" data-lado="arriba"><button type="button" class="ovalo" aria-label="Alto de la barra de arriba: arrastra o usa las flechas"><span>⠿</span></button></div>
+<nav class="r8-rail" data-rail="izq" aria-label="Lateral izquierdo"><div class="r8-botones" data-botones="izq"></div></nav>
+<div class="r8-dock" data-dock="izq"></div><div class="r8-borde" data-lado="izq"><button type="button" class="ovalo" aria-label="Ancho de la barra izquierda: arrastra o usa las flechas"><span>⠿</span></button></div>
+<div class="r8-borde" data-lado="der"><button type="button" class="ovalo" aria-label="Ancho de la barra derecha: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="der"></div>
+<nav class="r8-rail" data-rail="der" aria-label="Lateral derecho"><div class="r8-botones" data-botones="der"></div></nav>
+<div class="r8-borde" data-lado="abajo"><button type="button" class="ovalo" aria-label="Alto de la barra de abajo: arrastra o usa las flechas"><span>⠿</span></button></div><div class="r8-dock" data-dock="abajo"></div>
+<main class="r8-centro"></main><div class="r8-mosaico"></div>
+<div class="r8-flota"></div><div class="r8-objetivo" hidden></div>
+<footer class="r8-barra-inf">
+<button id="run" class="primary"></button><button id="retry"></button>
+<select id="speed" aria-label="×"><option>1</option><option>4</option><option selected>10</option><option>25</option></select>
+<time></time><output id="events" aria-live="polite"></output>
+<div class="r8-botones" data-botones="abajo"></div>
+<button id="next" class="primary" hidden></button>
+</footer></section>
+<div hidden id="parking">
+<section id="mundo">
+<div class="brief"><small id="number"></small><h1></h1><p id="goal"></p><progress></progress></div>
+<div id="map"><div class="tools"><button id="view"></button><button id="sector"></button><button id="quality"></button></div></div>
+<div id="select"></div><div id="counts"></div>
+</section>
+<section id="codigo">
+<div class="row"><select id="bot"></select><span id="saved"></span><button id="example"></button></div>
+<div id="editor"></div>
+<details id="help" open><summary></summary><p></p></details>
+</section>
+<section id="industria" class="sheet"></section>
+<section id="swarm" class="sheet"></section>
+</div>
+<dialog><button id="close"></button><article></article></dialog>
+<script src="../../shared/vendor/acorn-8.11.3.js"></script>
+<script src="../../shared/vendor/lezer-python-1.1.19.js"></script>
+<script src="../../shared/vendor/codemirror/codemirror.min.js"></script>
+<script src="r8/iconos.js"></script>
+<script src="r8/nucleo.js"></script>
+<script src="r8/mosaico.js"></script>
+<script src="r8/escena.js"></script>
+<script type="module" src="app.js?v=1"></script>
+</body></html>

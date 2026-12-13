@@ -42,7 +42,11 @@ export function preparar(ctx) {
       const decl = (v) => { if (veces[v] === 1) return `const ${v}`; if (vistas.has(v)) return v; vistas.add(v); return `let ${v}`; };
       for (const n of lista) {
         const declarar = () => Object.hasOwn(n, "declaracion") ? (n.declaracion ? `${n.declaracion} ${n.var}` : n.var) : decl(n.var);
-        if (n.t === "apuntar") emit(`${declarar()} = ${at(n.tipo, n.sensor)}${n.alt ? ` ?? ${at(n.alt, n.sensor)}` : ""};`, n.id, nivel);
+        if (ctx.ordenes?.[n.t]) {
+          const args = Object.keys(ctx.ordenes[n.t]).map(k => q(n[k]));
+          emit(`await ${n.t}(${args.join(", ")});`, n.id, nivel);
+        }
+        else if (n.t === "apuntar") emit(`${declarar()} = ${at(n.tipo, n.sensor)}${n.alt ? ` ?? ${at(n.alt, n.sensor)}` : ""};`, n.id, nivel);
         else if (n.t === "oir") emit(`${declarar()} = ${n.red}.detect(${q(n.tipo)});`, n.id, nivel);
         else if (n.t === "disparo") emit(`regularShoot(${n.lugar});`, n.id, nivel);
         else if (n.t === "rafaga") emit(`burstFire(${n.lugar});`, n.id, nivel);
@@ -93,6 +97,12 @@ export function preparar(ctx) {
       const espera = e.type === "AwaitExpression"; const c = espera ? e.argument : e;
       if (c.type !== "CallExpression") return null;
       const f = c.callee.type === "Identifier" ? c.callee.name : c.callee.type === "MemberExpression" && !c.callee.computed && c.callee.object.name === "yo" ? c.callee.property.name : null;
+      // Órdenes declaradas por el anfitrión con opciones literales y valores por defecto.
+      if (espera && c.callee.type === "Identifier" && Object.hasOwn(ctx.ordenes, f)) {
+        const campos = Object.entries(ctx.ordenes[f]);
+        if (c.arguments.length > campos.length || !c.arguments.every((a, i) => str(a) && campos[i][1].includes(a.value))) return null;
+        return { t: f, ...Object.fromEntries(campos.map(([k, valores], i) => [k, c.arguments[i]?.value ?? valores[0]])) };
+      }
       const t = {pickUp:"recoger",recoger:"recoger",deliver:"entregar",entregar:"entregar",wait:"esperar",esperar:"esperar",count:"contar",cuantos:"contar"}[f];
       if (!t) return null;
       const [a,b] = c.arguments;
@@ -231,6 +241,14 @@ export function preparar(ctx) {
   (ctx.COND = [["slot", "cond.que"], ["slot", "cond.op"], ["slot", "cond.n"]]);
   (ctx.CATEGORIA = { recoger: "accion", entregar: "accion", contar: "sentido", apuntar: "sentido", oir: "sentido", disparo: "accion", rafaga: "accion", detener: "accion", aviso: "accion", esperar: "espera", siempre: "control", repetir: "control", mientras: "control", si: "control", salir: "control" });
   (ctx.ICONO = { recoger: "recoger", entregar: "entregar", contar: "sensor", apuntar: "apuntar", oir: "sensor", disparo: "disparo", rafaga: "rafaga", detener: "detener", esperar: "esperar", aviso: "aviso", siempre: "whileTrue", repetir: "para", mientras: "mientras", si: "siNo", salir: "salir" });
+  ctx.ordenes = Object.assign(Object.create(null), ctx.factory && ctx.cmg.datos?.()?.ordenes);
+  for (const [nombre, campos] of Object.entries(ctx.ordenes)) {
+    ctx.CATEGORIA[nombre] = "accion";
+    for (const tx of Object.values(ctx.TXT)) {
+      tx.paleta[nombre] = nombre;
+      tx[nombre] = [["kw", nombre], ...Object.keys(campos).map(k => ["slot", k])];
+    }
+  }
   (ctx.LADRILLOS = ["apuntar", "oir", "disparo", "rafaga", "detener", "esperar", "|", "siempre", "repetir", "mientras", "si", "salir", "|", "aviso"]);
   (ctx.OPS = ["existe", "noexiste", ">", ">=", "<", "<=", "==", "!="]);
   (ctx.OP_JS = { ">": ">", ">=": ">=", "<": "<", "<=": "<=", "==": "===", "!=": "!==" });

@@ -50,6 +50,8 @@ El editor es el paquete `paquetes/editor/` (contrato en su `README.md`). Lo usan
 - [x] `EDITOR-F19` · En el juego, `window.cmg`, `cmg.edicion`, `cmg.seudo` y `cmg.tieneFoco()` siguen funcionando, y las vistas Seudo y Bloques se conservan.
 - [ ] `EDITOR-F20` · `?editor=textarea` activa el motor anterior para comparar (el anfitrión no inyecta CodeMirror).
 
+- [x] `EDITOR-F21` · En la fábrica de Sexta, las vistas Seudo y Bloques reconocen feed, supply y cut mediante las opciones literales declaradas por el anfitrión. Se comprobó el cambio de vista con un DOM emulado.
+
 ## Límites intencionales
 
 - La demo no ejecuta programas: solo edita. Ejecutar es del juego (Worker y traductor).

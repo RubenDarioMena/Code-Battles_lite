@@ -11,7 +11,7 @@ const raiz = fileURLToPath(new URL('../', import.meta.url));
 assert.deepEqual([...entradasPublicables], [
   'index.html', '404.html', 'css', 'campaign', 'shared', 'paquetes', 'cascaras/web',
   'herramientas/terreno', 'Prototypes/Tres vistas', 'Prototypes/Rocket Launcher',
-  'Prototypes/02_tres_vistas.html', ...['trazador.js', 'flujo.js', 'python.js'].map(a => `educational-animation/revision/motor/${a}`),
+  'Prototypes/Sexta', 'Prototypes/02_tres_vistas.html', ...['trazador.js', 'flujo.js', 'python.js'].map(a => `educational-animation/revision/motor/${a}`),
 ]);
 async function inventario(dir, base = dir) {
   const resultado = [];

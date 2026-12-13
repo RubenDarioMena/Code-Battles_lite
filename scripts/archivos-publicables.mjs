@@ -5,7 +5,7 @@ import path from 'node:path';
 export const entradasPublicables = Object.freeze([
   'index.html', '404.html', 'css', 'campaign', 'shared', 'paquetes', 'cascaras/web',
   'herramientas/terreno', 'Prototypes/Tres vistas', 'Prototypes/Rocket Launcher',
-  'Prototypes/02_tres_vistas.html',
+  'Prototypes/Sexta', 'Prototypes/02_tres_vistas.html',
   ...['trazador.js', 'flujo.js', 'python.js'].map(a => `educational-animation/revision/motor/${a}`),
 ]);
 

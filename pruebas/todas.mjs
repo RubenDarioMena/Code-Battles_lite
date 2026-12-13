@@ -9,7 +9,7 @@ import process from 'node:process';
 const raiz = fileURLToPath(new URL('../', import.meta.url));
 const origen = 'http://127.0.0.1:8771';
 const logica = [
-  'campaign-reglas', 'editor-contrato', 'editor-lenguajes', 'editor-python',
+  'pruebas/sexta.mjs', 'campaign-reglas', 'editor-contrato', 'editor-lenguajes', 'editor-python',
   'factory-reglas', 'fronteras', 'fronteras-autoprueba', 'i18n-catalogos', 'i18n', 'interaccion',
   'partida-campaign', 'partida-factory', 'partida-war', 'partida-referencias', 'python-conversion-regresiones', 'python-semantica-regresiones', 'python-traductor',
   'terreno', 'terreno-bloques', 'terreno-estudio', 'terreno-png',
