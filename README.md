@@ -2,6 +2,10 @@
 
 Juegos de programación para escritorio y móvil con una entrada común: **Factory** y **War**, sobre la aplicación común de Rocket Launcher, y **Campaign** (próximamente). Factory programa un robot de recogida con bloques, seudocódigo o JavaScript; War controla lanzadores con JavaScript o seudocódigo.
 
+## Comparar las cuatro vistas de Factory y War
+
+[Ver las ocho capturas de la misma partida por serie](docs/qa/tablero/README.md). Con el servidor de abajo, abre [Factory](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=factory&reto=3&vista=vector) o [War](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=war&vista=vector). Pulsa **Pausa**, cambia de vista arriba a la izquierda y pulsa **Seguir**. Se recuerda la elección por serie. El parámetro `vista` permite entrar directamente en `2d` (Plano), `vector`, `cenital` o `inclinada`. El botón ⤢ conserva la cámara libre (`3d`).
+
 ## Ejecutar
 
 Desde esta carpeta, sin instalar paquetes ni compilar:
@@ -41,6 +45,7 @@ La aplicación común vive en `Prototypes/Rocket Launcher/`. Las rutas siguiente
 | `js/war.js`, `js/factory.js` | Reglas de combate y logística. |
 | `js/war-retos.js`, `js/factory-retos.js` | Retos y normalización de escenarios. |
 | `js/vistas.js`, `js/factory-vista.js` | Mapa 3D/plano y dibujo de logística. |
+| `js/tablero.js`, `js/miniaturas.js` | Dibujo vectorial, indicadores de las vistas fijas y adaptación de los GLB de War. |
 | `js/factory-3d.js`, `modelos/t1.glb` | Escenario 3D de Factory: edificios y transporte T1 con tres LOD (generado por `arte/blender/exportar_t1.py`). |
 | `js/factory-form.js` | Formulario de enunciado, metas y mapa de «Tu reto». |
 | `js/layout.js` | Distribución, divisor, preferencias, teclado móvil y tooltips. |
@@ -86,7 +91,7 @@ Las simulaciones usan cuadrícula y paso fijo; defensa conserva su RNG con semil
 - Victoria al cumplir metas; las entregas llenas conservan la carga. `count` devuelve 0 para edificio vacío y null si no existe. [Reglamento completo](docs/REGLAMENTO.md).
 - Importación única de programas y preferencias desde `cmg-banco02:*`, sin escribir en ese banco. Los programas comunes usan `cmg-banco03:prog-factory-*`; el árbol antiguo se convierte a JS cuando era la fuente activa.
 - Récord por tiempo con versión de reglas, telemetría local separada y stock determinista por intento. War conserva sus claves y telemetría remota.
-- Vista 3D (por defecto) o plano, recordada por serie. R1 es el transporte T1 de Blender: el brazo alcanza el edificio al recoger o entregar y lleva la caja con el color del material. El nivel de detalle (LOD0–2) depende del tamaño del robot en pantalla. El cargador glTF r128 local se carga solo en Factory.
+- Plano por defecto, Vector, dos cámaras 3D fijas y cámara libre. R1 es el transporte T1 de Blender: el brazo alcanza el edificio al recoger o entregar y lleva la caja con el color del material. El nivel de detalle (LOD0–2) depende del tamaño del robot en pantalla. Ambas series cargan el lector glTF local al necesitar modelos 3D.
 - Comparación histórica: 28 casos, con [13 diferencias aprobadas](pruebas/factory-deltas.json) y 15 resultados idénticos. El [oráculo original](pruebas/factory-oraculo.md) se conserva.
 - El Factory original (`Prototypes/Tres vistas/`) está retirado: sus URL y `Prototypes/02_tres_vistas.html` redirigen aquí conservando query y hash. Su código queda en el historial de git (`b76411b`).
 
@@ -133,6 +138,7 @@ node --check pruebas/factory-comun.mjs
 node --check pruebas/factory-editor-comun.mjs
 node --check pruebas/factory-vistas-comunes.mjs
 node --check pruebas/factory-3d.mjs
+node --check pruebas/tablero.mjs
 node --check pruebas/entrada.mjs
 node --check scripts/preparar-netlify.mjs
 node --check pruebas/publicacion.mjs
@@ -153,6 +159,7 @@ const { probar } = await import("file:///Users/rubenmena/Documents/Dev/Code-batt
 const { probarFactoryComun } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/factory-comun.mjs");
 const { probarFactoryVistas } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/factory-vistas-comunes.mjs");
 const { probarFactoryEditorComun } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/factory-editor-comun.mjs");
+const { probarTablero } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/tablero.mjs");
 const { probarFactory3D } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/factory-3d.mjs");
 const { probarEntrada } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/entrada.mjs");
 const { probarPythonJuego } = await import("file:///Users/rubenmena/Documents/Dev/Code-battle-lite/pruebas/python-juego.mjs");
@@ -163,6 +170,7 @@ await probarFactoryComun(task.page("p1"));
 await probarFactoryVistas(task.page("p1"));
 await probarFactoryEditorComun(task.page("p1"));
 await probarFactory3D(task.page("p1"));
+await probarTablero(task.page("p1"));
 await probarPythonJuego(task.page("p1"));
 await probarPythonEjecucion(task.page("p1")); // E5: equivalencia JS/Python
 await probarEditorMovil(task.page("p1")); // teléfono: barra mínima, ProtoMouse, selección, variantes, ⓘ y Ajustes

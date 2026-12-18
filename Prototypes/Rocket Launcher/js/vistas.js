@@ -12,7 +12,19 @@
     const escena = new THREE.Scene();
     // Bruma del horizonte: solo toca lo que queda más allá del campo, para que el terreno se pierda a lo lejos.
     const horizonte = new THREE.Fog(0xffffff, 60, 140);
-    const camara = new THREE.PerspectiveCamera(38, 1.6, 0.1, 500);
+    const libre = new THREE.PerspectiveCamera(38, 1.6, 0.1, 500);
+    const orto = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 150);
+    let camara = libre, tablero = false, angulo = 0, escala = 1, construido = null;
+    function modo(vista) {
+      const antes = tablero;
+      tablero = vista !== "3d";
+      angulo = vista === "inclinada" ? 25 * Math.PI / 180 : 0;
+      camara = tablero ? orto : libre;
+      hemi.intensity = tablero ? .64 : .85;
+      sol.intensity = tablero ? .38 : .55;
+      if (estado.mundo && (antes !== tablero || construido !== estado.mundo)) construir();
+      else if (estado.mundo) anillosDe(estado.seleccion);
+    }
     // Una cámara por postura de la pantalla (horizontal, vertical y vertical con el campo girado 90°, la de
     // pantalla completa): cada una recuerda durante la sesión dónde la dejó el jugador.
     const camaras = {};
@@ -143,7 +155,12 @@
       const g = new THREE.BufferGeometry().setFromPoints(puntos.map(p => new THREE.Vector3(...p)));
       const l = new THREE.LineSegments(g, mat); return l;
     }
-    function limpiar(grupo) { while (grupo.children.length) { const c = grupo.children.pop(); c.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); }); } }
+    function limpiar(grupo) {
+      while (grupo.children.length) {
+        const c = grupo.children[0]; grupo.remove(c);
+        c.traverse(o => { if (o.geometry && !o.geometry.userData.compartida && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); });
+      }
+    }
 
     // ---------- Terreno de alrededor ----------
     // El campo de 32 × 18 sigue siendo el único sitio jugable; alrededor, el suelo y su cuadrícula continúan
@@ -208,24 +225,26 @@
     }
 
     function construir() {
+      construido = estado.mundo;
+      for (const o of efectos.values()) o.material.dispose();
       limpiar(fijo); limpiar(movil); objetos.clear(); misiles.clear(); efectos.clear(); anillos = null;
       prepararVisual();
       const suelo = mesh(new THREE.PlaneGeometry(estado.cols, estado.rows), M.suelo); suelo.rotation.x = -Math.PI / 2; suelo.position.set(estado.cols / 2, 0, estado.rows / 2); fijo.add(suelo);
-      construirTerreno(!ES_FACTORY);
+      if (!tablero) construirTerreno(!ES_FACTORY);
       const p1 = [], p2 = [];
       for (let i = 0; i <= estado.cols; i++) (i % 4 ? p1 : p2).push([i, .01, 0], [i, .01, estado.rows]);
       for (let j = 0; j <= estado.rows; j++) (j % 3 ? p1 : p2).push([0, .01, j], [estado.cols, .01, j]);
       fijo.add(lineas(p1, L.grid), lineas(p2, L.grid2));
       if (ES_FACTORY) {
-        escena.fog = horizonte;
-        factory = window.FACTORY_3D.construir({ estado, fijo, movil, objetos, M, mesh, G, lineas, L, leerVar });
+        escena.fog = tablero ? null : horizonte;
+        factory = window.FACTORY_3D.construir({ estado, tablero, fijo, movil, objetos, M, mesh, G, lineas, L, leerVar });
         window.FACTORY_3D.ultimo = factory;
         aplicarColores(); anillosDe(estado.seleccion);
         return;
       }
       const zona = mesh(new THREE.PlaneGeometry(LINEA_BASE, estado.rows), M.base); zona.rotation.x = -Math.PI / 2; zona.position.set(LINEA_BASE / 2, .015, estado.rows / 2); fijo.add(zona);
-      const br = lineas([[LINEA_BASE, .03, 0], [LINEA_BASE, .03, estado.rows]], L.brecha); br.computeLineDistances(); fijo.add(br);
-      escena.fog = estado.mundo.def.niebla ? new THREE.Fog(0xffffff, 10, 34) : horizonte;
+      const br = lineas([[LINEA_BASE, .03, 0], [LINEA_BASE, .03, estado.rows]], L.brecha); br.computeLineDistances(); if (!tablero) fijo.add(br);
+      escena.fog = tablero ? null : estado.mundo.def.niebla ? new THREE.Fog(0xffffff, 10, 34) : horizonte;
       for (const l of estado.mundo.lanzadores) {
         const g = new THREE.Group(); g.position.set(l.cx, 0, l.cy); g.userData.id = l.id;
         const base = mesh(G.caja(1.1, .45, 1.1), M.edificio); base.position.y = .225;
@@ -235,6 +254,11 @@
         const frente = mesh(G.caja(.05, .3, .5), rolM(l)); frente.position.set(.5, .45, 0); frente.rotation.z = .5;
         torre.add(pod, frente);
         g.add(base, tapa, torre); fijo.add(g);
+        if (tablero) {
+          base.visible = tapa.visible = false;
+          torre.position.y = 0;
+          window.MINIATURAS.instalar("lanzador", torre);
+        }
         objetos.set(l.id, { grupo: g, torre, pod, alto: 1.4 });
       }
       for (const s of estado.mundo.sensores) {
@@ -243,6 +267,7 @@
         const cabeza = mesh(new THREE.CylinderGeometry(.28, .28, .1, 16), rolM(s)); cabeza.position.y = 1.3;
         const pie = mesh(new THREE.CylinderGeometry(.35, .4, .08, 16), M.edificio); pie.position.y = .04;
         g.add(poste, cabeza, pie); fijo.add(g);
+        if (tablero) window.MINIATURAS.instalar("vibracion", g);
         objetos.set(s.id, { grupo: g, alto: 1.6 });
       }
       { const d = estado.mundo.deposito, g = new THREE.Group(); g.position.set(d.cx, 0, d.cy); g.userData.id = d.id;
@@ -250,17 +275,37 @@
         const t = mesh(G.caja(1.2, .05, 1.5), rolM(d)); t.position.y = .72;
         const m1 = mesh(G.caja(.9, .14, .14), M.misil); m1.position.set(0, .82, -.3);
         const m2 = m1.clone(); m2.position.z = .3;
+        if (tablero) {
+          t.material = M.borde;
+          m1.position.z = -.43; m2.position.z = .43;
+          const centro = m1.clone(); centro.position.z = 0; g.add(centro);
+          for (const lado of [-1, 1]) {
+            const guia = mesh(G.caja(.11, .16, 1.58), M.sel);
+            guia.position.set(lado * .59, .76, 0); g.add(guia);
+          }
+          for (const z of [-.43, 0, .43]) {
+            const punta = mesh(new THREE.ConeGeometry(.13, .23, 8), M.misil);
+            punta.rotation.z = -Math.PI / 2; punta.position.set(.4, .82, z); g.add(punta);
+          }
+        }
         g.add(c, t, m1, m2); fijo.add(g); objetos.set(d.id, { grupo: g, alto: 1.1 }); }
       for (const r of estado.mundo.reparadores) {
         const g = new THREE.Group(); g.userData.id = r.id;
         const c = mesh(G.caja(.46, .32, .46), rolM(r)); c.position.y = .2;
         const a = mesh(G.caja(.04, .35, .04), M.borde); a.position.set(.12, .5, .12);
+        if (tablero) {
+          c.scale.set(1.65, 1, 1.65);
+          a.visible = false;
+          const cruz = mesh(G.caja(.55, .06, .15), M.edificio); cruz.position.y = .4;
+          const otra = cruz.clone(); otra.rotation.y = Math.PI / 2;
+          g.add(cruz, otra);
+        }
         g.add(c, a); movil.add(g); objetos.set(r.id, { grupo: g, alto: .9 });
       }
       for (const e of estado.mundo.maquinas) {
         const o = objetos.get(e.id);
-        if (visual.halo !== "no") { o.halo = halo(e); o.grupo.add(o.halo.g); }
-        o.brillo = brillo(e, o.grupo);
+        if (!tablero && visual.halo !== "no") { o.halo = halo(e); o.grupo.add(o.halo.g); }
+        o.brillo = tablero ? { luces: [] } : brillo(e, o.grupo);
       }
       for (const l of estado.mundo.lanzadores) {
         const mira = mesh(G.toro, M.mira); mira.rotation.x = Math.PI / 2; mira.visible = false;
@@ -315,7 +360,7 @@
 
     function anillosDe(id) {
       if (anillos) { movil.remove(anillos); anillos.traverse(o => o.geometry && o.geometry.dispose()); anillos = null; }
-      if (!estado.mundo || !id) return;
+      if (tablero || !estado.mundo || !id) return;
       const e = estado.mundo.porId[id];
       const grupo = new THREE.Group();
       // La selección es el mismo círculo del halo, pero nítido y claro.
@@ -382,7 +427,10 @@
       for (const e of estado.mundo.enemigos) {
         vivos.add(e.id);
         let o = objetos.get(e.id);
-        if (!o) { o = enemigoMesh(e); objetos.set(e.id, o); movil.add(o.grupo); }
+        if (!o) {
+          o = enemigoMesh(e); objetos.set(e.id, o); movil.add(o.grupo);
+          if (tablero) window.MINIATURAS.instalar(e.tipo, o.cuerpoG || o.grupo);
+        }
         const x = e.x + e.vx * off, y = e.y + e.vy * off;
         o.grupo.position.set(x, 0, y);
         o.cuerpo.material = estado.mundo.t - e.golpeT < .25 ? M.golpe : o.mat;
@@ -392,7 +440,7 @@
           for (const r of o.rotores) r.rotation.y = ahora / 40;
         }
       }
-      for (const [id, o] of objetos) if (o.mat && !vivos.has(id)) { movil.remove(o.grupo); objetos.delete(id); }
+      for (const [id, o] of objetos) if (o.mat && !vivos.has(id)) { movil.remove(o.grupo); limpiar(o.grupo); objetos.delete(id); }
       const enVuelo = new Set();
       for (const mi of estado.mundo.misiles) {
         enVuelo.add(mi.id);
@@ -476,12 +524,26 @@
     const moverCamara = () => { if (camActual) camActual.movida = true; };
     function tamano(w, h) {
       anchoCampo = w; altoCampo = h;
-      renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      if (tablero) {
+        // La escala del suelo es constante. Desplazar el frustum deja sitio al reloj y las metas.
+        const { T, oy } = window.TABLERO.encuadre(w, h, estado, angulo);
+        escala = T;
+        const x = estado.cols / 2, z = estado.rows / 2;
+        orto.left = -w / (2 * T); orto.right = -orto.left;
+        orto.top = oy / T + z * Math.cos(angulo); orto.bottom = orto.top - h / T;
+        orto.position.set(x, 60 * Math.cos(angulo), z + 60 * Math.sin(angulo));
+        orto.up.set(0, 0, -1); orto.lookAt(x, 0, z);
+        orto.updateProjectionMatrix(); orto.updateMatrixWorld();
+        return;
+      }
+      camara.aspect = w / h; camara.updateProjectionMatrix();
       elegirCamara();
     }
     // Activar o salir de pantalla completa, o cambiar el ajuste, cambia de cámara sin cambiar de tamaño.
-    new MutationObserver(() => { if (cam) elegirCamara(); }).observe(app, { attributes: true, attributeFilter: ["data-pantalla-completa", "data-girar-campo"] });
+    new MutationObserver(() => { if (!tablero && cam) elegirCamara(); }).observe(app, { attributes: true, attributeFilter: ["data-pantalla-completa", "data-girar-campo"] });
     function render() {
+      if (tablero) { renderer.render(escena, camara); return; }
       if (!cam) elegirCamara();
       colocarCamara();
       if (escena.fog === horizonte) { horizonte.near = cam.dist + (ES_FACTORY ? 8 : 24); horizonte.far = cam.dist + (ES_FACTORY ? 40 : 110); }
@@ -497,6 +559,19 @@
     function elegir(px, py, w, h) {
       ndc.set(px / w * 2 - 1, -(py / h) * 2 + 1);
       ray.setFromCamera(ndc, camara);
+      if (tablero) {
+        // Los huecos entre piezas también pertenecen a la ficha. En móvil ampliar el toque,
+        // eligiendo siempre la unidad más próxima entre las que se solapen.
+        let mejor = null, distancia = Infinity;
+        for (const e of [...estado.mundo.maquinas, ...estado.mundo.enemigos]) {
+          const p = proyectar(e.cx ?? e.x, e.z || 0, e.cy ?? e.y, w, h);
+          const d = Math.hypot(px - p.x, py - p.y);
+          if (d < distancia && d < Math.max(12, escala * (e.clase ? radioDe(e) : .62))) {
+            mejor = e.id; distancia = d;
+          }
+        }
+        if (mejor) return mejor;
+      }
       const hits = ray.intersectObjects([...fijo.children, ...movil.children], true);
       for (const hit of hits) { let o = hit.object; while (o && !o.userData.id) o = o.parent; if (o) return o.userData.id; }
       return null;
@@ -519,12 +594,14 @@
     let gesto = null;
     canvas.addEventListener("contextmenu", (ev) => ev.preventDefault());
     canvas.addEventListener("pointerdown", (ev) => {
+      if (tablero) return;
       if (ev.pointerType !== "touch" && ev.button !== 1 && ev.button !== 2) return;
       canvas.setPointerCapture(ev.pointerId);
       punteros.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       gesto = { movido: 0, desplazar: ev.button === 2, tactil: ev.pointerType === "touch", dist0: null, ang0: null, giro: 0, girando: false };
     });
     canvas.addEventListener("pointermove", (ev) => {
+      if (tablero) return;
       const p = punteros.get(ev.pointerId); if (!p || !gesto) return;
       const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
       p.x = ev.clientX; p.y = ev.clientY;
@@ -559,7 +636,7 @@
     };
     canvas.addEventListener("pointerup", soltar);
     canvas.addEventListener("pointercancel", (ev) => { punteros.delete(ev.pointerId); gesto = null; });
-    canvas.addEventListener("wheel", (ev) => { ev.preventDefault(); moverCamara(); cam.dist = Math.min(ZOOM[1], Math.max(ZOOM[0], cam.dist * Math.exp(ev.deltaY * .0012))); }, { passive: false });
+    canvas.addEventListener("wheel", (ev) => { if (tablero) return; ev.preventDefault(); moverCamara(); cam.dist = Math.min(ZOOM[1], Math.max(ZOOM[0], cam.dist * Math.exp(ev.deltaY * .0012))); }, { passive: false });
     const limitar = () => { cam.x = Math.min(estado.cols + 4, Math.max(-4, cam.x)); cam.z = Math.min(estado.rows + 4, Math.max(-6, cam.z)); };
     function desplazar(dx, dy) {
       const k = cam.dist * .0022;
@@ -577,7 +654,7 @@
       const despues = suelo(px, py, w, h);
       if (antes && despues) { cam.x += antes.x - despues.x; cam.z += antes.y - despues.y; limitar(); }
     }
-    return { construir, actualizar, render, tamano, proyectar, elegir, suelo, centrar, recentrar, anillosDe, aplicarColores, girar, retrato, camara: () => ({ clave: camActual && camActual.k, ...cam, ...(factory ? { lod: factory.robot.nivel, px: factory.robot.px } : {}) }) };
+    return { modo, escala: () => escala, construir, actualizar, render, tamano, proyectar, elegir, suelo, centrar, recentrar, anillosDe, aplicarColores, girar, retrato, camara: () => ({ ...(tablero ? { clave: "ortografica", pitch: Math.PI / 2 - angulo, yaw: 0, escala } : { clave: camActual && camActual.k, ...cam }), ...(factory ? { lod: factory.robot.nivel, px: factory.robot.px } : {}) }) };
   }
   function crearPlano(estado, { $c2d, ctx2, ES_FACTORY, LINEA_BASE, TIPOS, MISIL, SENSOR, LAU, FUNCIONES, FR, HALO, INTENSIDAD, ARCO, LUCES, visual, funcionDe, radioDe, direccionDe, alcance, rgba, mezclaBlanco, r2 }) {
   function dibujar2D(off) {

@@ -10,8 +10,9 @@ export async function probarFactory3D(page) {
   try {
     await page.evaluate(() => { localStorage.removeItem('cmg-banco03:factory-vista'); localStorage.removeItem('cmg-banco03:vista'); });
     await page.goto(url);
+    await page.click('[data-vista="3d"]');
     await page.waitForFunction(() => window.FACTORY_3D?.ultimo?.robot?.niveles?.length === 3, undefined, { timeout: 20000 });
-    eq(await page.evaluate(() => [document.querySelector('[data-vista="3d"]').getAttribute('aria-pressed'), document.querySelector('#c3d').hidden]), ['true', false], 'Factory abre en 3D');
+    eq(await page.evaluate(() => [document.querySelector('[data-vista="3d"]').getAttribute('aria-pressed'), document.querySelector('#c3d').hidden]), ['true', false], 'Factory admite la cámara libre');
     eq(await page.evaluate(() => FACTORY_3D.ultimo.robot.niveles.map(l => [l.torreta, l.hombro, l.codo, l.muneca, l.dedoI, l.dedoD, l.carga].every(Boolean))), [true, true, true], 'los tres LOD tienen los mismos pivotes');
     const tris = await page.evaluate(() => FACTORY_3D.ultimo.robot.niveles.map(l => { let n = 0; l.raiz.traverse(o => { if (o.isMesh) n += o.geometry.index.count / 3; }); return n; }));
     eq(tris[0] > tris[1] && tris[1] > tris[2] && tris[0] <= 12000, true, `triángulos decrecientes por nivel (${tris.join(' / ')})`);

@@ -3,9 +3,7 @@
  * Solo dibujo: lee el mundo y nunca lo cambia. */
 (() => {
   "use strict";
-  const MODELO = "modelos/t1.glb?v=1";
-  // Cargador glTF de la misma versión que three.min.js (r128). Solo lo descarga Factory, al abrir el 3D.
-  const CARGADOR = "../../shared/vendor/GLTFLoader-r128.js";
+  const MODELO = "modelos/t1.glb?v=2";
   const ESCALA = .8;  // el T1 mide ~1 m de largo: cabe en su casilla con margen
   // LOD por tamaño en pantalla (px que ocupa el robot), no por distancia: así el teléfono, con menos
   // píxeles por metro, baja de nivel a la misma distancia aparente que el PC. Margen para no parpadear.
@@ -21,15 +19,7 @@
 
   let cargando = null;
   function cargar() {
-    if (cargando) return cargando;
-    const leer = (ok) => new THREE.GLTFLoader().load(MODELO, ok, undefined, () => ok(null));
-    cargando = new Promise((ok) => {
-      if (THREE.GLTFLoader) return leer(ok);
-      const s = document.createElement("script");
-      s.src = CARGADOR; s.onload = () => (THREE.GLTFLoader ? leer(ok) : ok(null)); s.onerror = () => ok(null);
-      document.head.append(s);
-    });
-    return cargando;
+    return cargando ||= window.MINIATURAS.cargar(MODELO).catch(() => null);
   }
 
   // El modelo trae materiales PBR lineales; el resto del escenario usa Lambert con colores sRGB.
@@ -66,6 +56,7 @@
     const lam = (hex) => new THREE.MeshLambertMaterial({ color: hex });
     const mats = { cobre: lam(MATERIAL.cobre), silicio: lam(MATERIAL.silicio), progreso: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
     const rol = M["rol-fabrica"];
+    const marfil = lam(0xe6dcc6), acero = lam(0x546575), petroleo = lam(0x257d83);
     const piezas = (n, mat) => Array.from({ length: n }, () => { const o = caja(.16, .16, .16, mat, 0, 0, 0); o.visible = false; return o; });
 
     // Puertas: un cuadro discontinuo en el suelo, como en el plano.
@@ -102,12 +93,34 @@
         cola.forEach((c, i) => { c.position.set(-.16 + (i % 3) * .16, .66 + Math.floor(i / 3) * .17, -.52); c.scale.setScalar(.8); g.add(c); });
         Object.assign(o, { eng, barra, cola });
       }
+      if (ctx.tablero) {
+        // Carriles de carga y cámara de proceso distintos incluso vistos a plomo.
+        g.children[0].material = petroleo;
+        g.children[1].material = acero;
+        const y = e.tipo === "bodega" ? .49 : .62;
+        for (const x of [-.38, .38]) g.add(caja(.11, .08, .8, marfil, x, y, 0));
+        if (o.pilas) {
+          for (const z of [-.34, .34]) g.add(caja(.64, .05, .07, petroleo, 0, y, z));
+          for (const { p } of o.pilas) p.forEach((pieza, i) => {
+            pieza.position.z = ((i % 3) - 1) * .18;
+            pieza.scale.setScalar(.95);
+          });
+        } else {
+          const anillo = mesh(new THREE.TorusGeometry(.225, .05, 6, 24), mats[e.acepta]);
+          anillo.rotation.x = Math.PI / 2; anillo.position.set(-.045, y + .045, 0);
+          g.add(anillo);
+          for (let i = 0; i < 3; i++) g.add(caja(.19, .04, .035, marfil, -.045, y, (i - 1) * .08));
+        }
+      }
       fijo.add(g); objetos.set(e.id, o); edificios.set(e.id, o);
     }
 
     // R1: el T1 cuando haya cargado el modelo; mientras tanto, un bloque del mismo tamaño.
     const r = mundo.robot, robot = { grupo: new THREE.Group(), niveles: [], nivel: -1, rumbo: Math.PI, ultimo: { x: r.cx, y: r.cy }, pose: { ...POSE_VACIO }, carga: [] };
     robot.grupo.userData.id = "R1";
+    const siguiente = r.tarea?.wps[0];
+    if (siguiente) robot.rumbo = Math.atan2(r.x - siguiente.x, r.y - siguiente.y);
+    if (r.carga) robot.pose = { ...POSE_LLEVAR };
     const provisional = caja(.6, .45, .8, M.borde, 0, .25, 0); robot.grupo.add(provisional);
     movil.add(robot.grupo); objetos.set("R1", { grupo: robot.grupo, alto: .9 });
     const propios = {};
@@ -141,7 +154,8 @@
   function elegirNivel(robot, camara, altoPx) {
     if (!robot.niveles.length) return;
     const d = camara.position.distanceTo(robot.grupo.position);
-    const px = 1.2 * ESCALA * altoPx / (2 * d * Math.tan(camara.fov * Math.PI / 360));
+    const px = 1.2 * ESCALA * altoPx / (camara.isOrthographicCamera
+      ? camara.top - camara.bottom : 2 * d * Math.tan(camara.fov * Math.PI / 360));
     let n = robot.nivel < 0 ? (px >= LOD_PX[0] ? 0 : px >= LOD_PX[1] ? 1 : 2) : robot.nivel;
     // Subir de detalle pide superar el umbral con margen; bajar, quedar por debajo con margen.
     if (n > 0 && px >= LOD_PX[n - 1] * (1 + MARGEN)) n--;
@@ -170,7 +184,7 @@
     const { estado, camara, altoPx } = ctx, mundo = estado.mundo, r = mundo.robot, robot = c.robot;
     for (const e of mundo.entidades) {
       const o = c.edificios.get(e.id);
-      if (o.pilas) for (const { mat, p } of o.pilas) { const n = e.stock[mat] || 0; p.forEach((cj, i) => { cj.visible = i < n; }); }
+      if (o.pilas) for (const { mat, p } of o.pilas) { const n = e.oculto && !mundo.revelado ? 0 : e.stock[mat] || 0; p.forEach((cj, i) => { cj.visible = i < n; }); }
       if (o.cola) {
         o.cola.forEach((cj, i) => { cj.visible = i < e.entrada; });
         o.barra.visible = e.procesando;
@@ -179,7 +193,9 @@
       }
     }
     // Rumbo del robot: el de su último desplazamiento, suavizado.
-    const mx = r.cx - robot.ultimo.x, mz = r.cy - robot.ultimo.y;
+    const siguiente = r.tarea?.wps[0];
+    const mx = siguiente ? siguiente.x - r.x : r.cx - robot.ultimo.x;
+    const mz = siguiente ? siguiente.y - r.y : r.cy - robot.ultimo.y;
     if (Math.hypot(mx, mz) > 1e-4) robot.objetivoRumbo = Math.atan2(-mx, -mz);
     robot.ultimo = { x: r.cx, y: r.cy };
     const k = 1 - Math.exp(-dtReal / .09);

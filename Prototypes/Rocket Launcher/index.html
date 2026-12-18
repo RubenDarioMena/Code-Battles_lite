@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../../shared/editor/tema.css?v=1">
 <link rel="stylesheet" href="../../shared/editor/editor.css?v=1">
 <link rel="stylesheet" href="css/base.css?v=4">
-<link rel="stylesheet" href="css/componentes.css?v=22">
+<link rel="stylesheet" href="css/componentes.css?v=23">
 <link rel="stylesheet" href="../../shared/css/edicion.css?v=7">
 <link rel="stylesheet" href="css/factory.css?v=1">
 <link rel="stylesheet" href="css/layout.css?v=24">
@@ -49,8 +49,11 @@
         <div class="capa" id="capa"></div>
         <div class="hud-sup">
           <div class="vistas" role="group" aria-label="Vista del campo">
-            <button type="button" data-vista="3d" aria-pressed="true">3D</button>
-            <button type="button" data-vista="2d" aria-pressed="false">Plano</button>
+            <button type="button" data-vista="2d" aria-pressed="true" title="Plano original">Plano</button>
+            <button type="button" data-vista="vector" aria-pressed="false" title="Ilustración vectorial cenital">Vector</button>
+            <button type="button" data-vista="cenital" aria-pressed="false" title="3D desde arriba" aria-label="3D cenital"><span>3D </span>cenital</button>
+            <button type="button" data-vista="inclinada" aria-pressed="false" title="3D a 25° de la vertical" aria-label="3D a 25 grados"><span>3D </span>25°</button>
+            <button type="button" data-vista="3d" aria-pressed="false" aria-label="Cámara 3D libre original" title="Cámara libre original">⤢</button>
             <button type="button" id="b-centrar" aria-label="Recentrar la cámara" data-tip="Recentrar la cámara">⌖</button>
           </div>
           <div class="reloj" id="reloj">t 0.0 s</div>
@@ -427,8 +430,10 @@
 <script src="../../shared/python/traductor.js?v=1" charset="utf-8"></script>
 <script src="../../shared/python/desde-js.js?v=2" charset="utf-8"></script>
 <script src="js/runtime.js?v=4" charset="utf-8"></script>
-<script src="js/vistas.js?v=2" charset="utf-8"></script>
-<script src="js/factory-3d.js?v=2" charset="utf-8"></script>
+<script src="js/miniaturas.js?v=1" charset="utf-8"></script>
+<script src="js/tablero.js?v=1" charset="utf-8"></script>
+<script src="js/vistas.js?v=3" charset="utf-8"></script>
+<script src="js/factory-3d.js?v=3" charset="utf-8"></script>
 <script src="js/factory-form.js?v=1" charset="utf-8"></script>
 <script src="js/proveedor.js?v=1" charset="utf-8"></script>
 <script src="../../shared/editor/lenguajes.js?v=2" charset="utf-8"></script>
@@ -448,7 +453,7 @@
 <script src="../../shared/editor/editor.js?v=4" charset="utf-8"></script>
 <script src="../../shared/editor/tips.js?v=1" charset="utf-8"></script>
 <script src="js/paleta.js?v=5" charset="utf-8"></script>
-<script src="js/juego.js?v=38" charset="utf-8"></script>
+<script src="js/juego.js?v=39" charset="utf-8"></script>
 <script src="js/layout.js?v=17" charset="utf-8"></script>
 <script src="js/remota.js?v=3" charset="utf-8"></script>
 <script>

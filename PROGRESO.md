@@ -1,3 +1,10 @@
+## Cuatro vistas jugables de Factory y War · rama `experimentos/legibilidad-factory-war`
+
+- Base `main` en `fb593e2`. Plano conserva el dibujo original y abre por defecto sin preferencias previas. Vector, 3D cenital y 3D a 25° comparten información de juego. El botón ⤢ mantiene la cámara libre. Cambiar la vista en pausa o en ejecución conserva el intento, la selección y el programa. Se recuerda por serie con las claves anteriores. Los registros de War siguen agrupando plano y vector como 2D y las tres cámaras como 3D.
+- [Comparación de Factory y War en pausa](docs/qa/tablero/README.md). El T1 de `assets-3d` lleva la carga. Las bodegas tapadas no revelan sus existencias mediante pilas 3D. Salva, Tesla, Brasa y Escarcha se adaptaron para War. Los modelos solo se solicitan en vistas 3D. Sin cambios en simulación, API, editor ni Campaign.
+- Verificación en el puerto 8771 con Chromium y Playwright. Interacción 124, reglas de Factory correctas, Factory común 28, vistas de programación 31, T1 y cámara libre 10, War 92 y nueva suite `pruebas/tablero.mjs` 21. Para War el adaptador de Playwright pulsa el cierre visible cuando hay dos botones con la misma etiqueta. Sintaxis de los scripts y paquete estático verificados, 9 páginas y 89 referencias locales.
+- En móvil emulado se comprobó la selección por toque de R1 y LAU-01 en las cuatro vistas y que el reloj cabe a 320, 360 y 390 px. También se probó la vuelta a Plano y Vector al desactivar WebGL. Pendiente medir fluidez y comodidad táctil en teléfonos reales, especialmente con enjambres superpuestos.
+
 ## Correcciones del review del editor móvil · 5 de noviembre de 2026
 
 - **Ficha accesible en todas las vistas.** JS, Seudo y Bloques comparten un contenedor para el programa y la ficha ⓘ. Ocultar el textarea ya no retira el acceso al Inspector y a la Consola; el asa mide ese contenedor común. Se conservan los mismos nodos, valores vivos y preferencias de alto.

@@ -172,7 +172,10 @@
   let telemetria = guardado.leer(ES_FACTORY ? "factory-telemetria" : "telemetria", []);
   let logistica = null, combate = null;
   let ruteo = { ...RUTEO_DEF, ...guardado.leer("ruteo", {}) };
-  let vista = guardado.leer(ES_FACTORY ? "factory-vista" : "vista", "3d");
+  const claveVista = ES_FACTORY ? "factory-vista" : "vista";
+  let vista = new URLSearchParams(location.search).get("vista") || guardado.leer(claveVista, "2d");
+  const ortogonal = () => vista === "cenital" || vista === "inclinada";
+  const en3D = () => vista === "3d" || ortogonal();
   let colores = guardado.leer("colores", true);
   let tamLetra = guardado.leer("letra", 14);
   let semillaFija = !!guardado.leer("semillaFija", false);
@@ -380,7 +383,7 @@
     const cpd = m.derribos ? coste() / m.derribos : null;
     const lanz = Object.fromEntries(m.lanzadores.map(l => [l.id, { ...l.st, fallaMax: r3(l.st.fallaMax), tRafaga: r2(l.st.tRafaga) }]));
     telemetria.push({
-      sandbox: "03_lanzamisiles", reto: retoIdx + 1, titulo: def.titulo, intento, semilla, vista, inicio,
+      sandbox: "03_lanzamisiles", reto: retoIdx + 1, titulo: def.titulo, intento, semilla, vista: en3D() ? "3d" : "2d", inicio,
       resultado, motivo, mensaje: texto, linea: linea ?? null, programa: idProg ?? null,
       tiempoJuego: r2(m.t), brechas: m.brechas, derribos: m.derribos, enemigos: m.total, misiles: m.consumidos, impactos: m.impactos,
       precision: m.consumidos ? r3(m.impactos / m.consumidos) : null, atascos: m.atascos, reparaciones: m.reparaciones,
@@ -532,18 +535,18 @@
   const unidadPorId = (id) => mundo.porId[id] || mundo.enemigos.find(e => e.id === id);
   function puntoPantalla(e) {
     const r = $campo.getBoundingClientRect();
-    const p = vista === "3d" && V3
+    const p = en3D() && V3
       ? V3.proyectar(e.cx ?? e.x, e.z || 0, e.cy ?? e.y, r.width, r.height)
       : proyectar2D(e.cx ?? e.x, e.cy ?? e.y);
     return { x: p.x + r.left, y: p.y + r.top, visible: p.visible && p.x >= 0 && p.x <= r.width && p.y >= 0 && p.y <= r.height };
   }
   function unidadEn(cx, cy) {
     const r = $campo.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
-    return vista === "3d" && V3 ? V3.elegir(x, y, r.width, r.height) : elegir2D(x, y);
+    return en3D() && V3 ? V3.elegir(x, y, r.width, r.height) : elegir2D(x, y);
   }
   function coordenadasEn(cx, cy) {
     const r = $campo.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
-    const p = vista === "3d" && V3 ? V3.suelo(x, y, r.width, r.height) : { x: (x - geo2.ox) / geo2.T, y: (y - geo2.oy) / geo2.T, z: 0 };
+    const p = en3D() && V3 ? V3.suelo(x, y, r.width, r.height) : { x: (x - geo2.ox) / geo2.T, y: (y - geo2.oy) / geo2.T, z: 0 };
     return p && p.x >= 0 && p.x <= COLS && p.y >= 0 && p.y <= ROWS ? { x: r2(p.x), y: r2(p.y), z: 0 } : null;
   }
   document.addEventListener("focusin", (ev) => {
@@ -673,7 +676,7 @@
     for (const k of Object.keys(VARIANTES)) q.set(k, visual[k]);
     history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
     leerColores();
-    if (V3 && mundo) V3.construir();
+    if (V3 && mundo && en3D()) V3.construir();
   }
   if (new URLSearchParams(location.search).has("poc")) {
     const d = document.createElement("details"); d.className = "poc"; d.open = innerWidth > 760;
@@ -695,7 +698,8 @@
     const vivos = new Set(), puestas = [];
     for (const e of mundo.maquinas) {
       const alto = e.clase === "lanzador" ? 1.45 : e.clase === "vibracion" ? 1.7 : e.clase === "deposito" ? 1.1 : .9;
-      const p = vista === "3d" && V3 ? V3.proyectar(e.cx, alto, e.cy, W, H) : proyectar2D(e.cx, e.cy - radioDe(e));
+      const p = en3D() && V3 ? V3.proyectar(e.cx, alto, e.cy, W, H) : proyectar2D(e.cx, e.cy - radioDe(e));
+      if (ortogonal()) p.y -= V3.escala() * radioDe(e);
       vivos.add(e.id);
       let o = etiquetas.get(e.id);
       if (!o) {
@@ -992,13 +996,13 @@
       llamadaPendiente: () => !!ejec && [...ejec.progs.values()].some(p => p.encargo),
     });
     else combate = window.WAR.conectar(mundo, { registrar, terminar, avisoSistema, globo });
-    if (V3) V3.construir();
+    if (V3 && en3D()) { V3.construir(); tamanoCampo(); }
     for (const o of etiquetas.values()) { o.etq.remove(); o.g.remove(); }
     etiquetas.clear(); globos.clear();
     seleccionadas = new Set([...seleccionadas].filter(id => unidadPorId(id)));
     if (!seleccionadas.size) seleccionadas.add(programablesDe(def)[0].id);
     seleccion = [...seleccionadas][0];
-    if (V3) V3.anillosDe(seleccion);
+    if (V3 && en3D()) V3.anillosDe(seleccion);
     const programables = [...seleccionadas].filter(id => Object.hasOwn(programas, id));
     configurarEdicion(programables.length ? programables : [progSel]);
     historia.clear();
@@ -1108,15 +1112,34 @@
     pintarControles();
   });
 
-  // Vista 3D o plano
+  // El visor cambia en caliente. Ni la selección ni el programa pertenecen a la cámara.
   function aplicarVista(v) {
-    vista = V3 ? v : "2d";
-    guardado.escribir(ES_FACTORY ? "factory-vista" : "vista", v);
-    $("c3d").hidden = vista !== "3d"; $("c2d").hidden = vista !== "2d";
-    $("sin3d").hidden = !!V3;
+    if (!["2d", "vector", "cenital", "inclinada", "3d"].includes(v)) v = "2d";
+    vista = v;
+    const sin3D = en3D() && !V3;
+    if (sin3D) vista = "2d";
+    if (!sin3D) guardado.escribir(claveVista, vista);
+    $("c3d").hidden = !en3D();
+    $c2d.hidden = vista === "3d";
+    $c2d.classList.toggle("superpuesto", ortogonal());
+    $c2d.setAttribute("aria-hidden", String(ortogonal()));
+    $("sin3d").hidden = !sin3D;
     $("b-centrar").hidden = vista !== "3d";
     document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
+    if (en3D()) V3.modo(vista);
     tamanoCampo();
+    if (mundo) {
+      pintarInspector();
+      const url = new URL(location.href);
+      if (url.searchParams.has("vista")) {
+        url.searchParams.set("vista", vista);
+        history.replaceState(null, "", url);
+        for (const enlace of document.querySelectorAll("a[data-serie]")) {
+          const destino = new URL(enlace.href);
+          destino.searchParams.set("vista", vista); enlace.href = destino.href;
+        }
+      }
+    }
   }
   document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => aplicarVista(b.dataset.vista)));
   $("b-centrar").addEventListener("click", () => V3 && V3.recentrar());
@@ -1138,7 +1161,7 @@
     const ids = (Array.isArray(id) ? id : id ? [id] : []).filter(id => unidadPorId(id));
     seleccionadas = new Set(ids);
     seleccion = ids[0] || null;
-    if (V3) V3.anillosDe(seleccion);
+    if (V3 && en3D()) V3.anillosDe(seleccion);
     document.querySelectorAll(".maq-chip").forEach(b => b.setAttribute("aria-pressed", seleccionadas.has(b.dataset.id)));
     if (!seleccion || opciones.inspeccionar === false) insEstado = "cerrado";
     else if (opciones.inspeccionar === "conservar") { /* mismo estado, con la unidad nueva */ }
@@ -2071,7 +2094,9 @@
     else if (!mundo.activo) acum = 0;
     vigia(now);
     const off = mundo.activo && !pausa && !algunoCorre() ? Math.min(acum, DT) : 0;
-    if (vista === "3d" && V3) { V3.actualizar(off, now); V3.render(); } else dibujar2D(off);
+    if (en3D()) { V3.actualizar(off, now); V3.render(); }
+    if (vista === "2d") dibujar2D(off);
+    else if (vista !== "3d") window.TABLERO.dibujar(ctx2, estadoVista, off, ortogonal() ? V3 : null, { alcance, radioDe, MISIL, LINEA_BASE, TIPOS });
     pintarCapa(off, now);
     caducarAvisos(now);
     pintarHud();
