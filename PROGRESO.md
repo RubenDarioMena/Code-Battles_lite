@@ -1,3 +1,10 @@
+## Seis vistas y efectos comparables · rama `experimentos/legibilidad-factory-war`
+
+- **Nocturna** (10°) y **Glaciar** (32°) suman dos escenarios ortográficos a los retos de ambas series. Usan los modelos del juego, luces, sombras y suelo generado localmente. Se puede entrar con `?vista=nocturna` o `?vista=glaciar`. [Comparación del disparo y doce capturas](docs/qa/tablero/README.md).
+- **FX** alterna los efectos adicionales con la partida activa o en pausa. Plano y Vector tienen dibujos propios. Cenital y 25° usan cuatro módulos de `paquetes/vfx` de `assets-3d` en `706c673`, verificados byte a byte. Nocturna y Glaciar usan faros, estelas y destellos diferenciados. La preferencia de movimiento reducido los desactiva inicialmente. No cambian el reloj, las reglas, la semilla, el editor ni los programas.
+- Comprobaciones actuales en Chromium con Playwright en el puerto 8771. Tablero 45, incluidos cambios de cámara y comparación de píxeles al apagar y reactivar FX en pausa. Factory 3D 10. Se abrieron 26 combinaciones de reto y cámara nueva. Se probaron además los accesos directos con movimiento reducido. Interacción 124 y reglas de Factory correctas. Sintaxis y paquete estático correctos, 9 páginas y 91 referencias locales.
+- En móvil emulado se seleccionaron R1 y LAU-01 en las seis vistas y se comprobó el ancho del selector a 320, 360, 390, 440 y 490 px, además de la alternativa sin WebGL. Queda medir la fluidez de las sombras con enjambres y la comodidad de los botones en teléfonos reales.
+
 ## Cuatro vistas jugables de Factory y War · rama `experimentos/legibilidad-factory-war`
 
 - Base `main` en `fb593e2`. Plano conserva el dibujo original y abre por defecto sin preferencias previas. Vector, 3D cenital y 3D a 25° comparten información de juego. El botón ⤢ mantiene la cámara libre. Cambiar la vista en pausa o en ejecución conserva el intento, la selección y el programa. Se recuerda por serie con las claves anteriores. Los registros de War siguen agrupando plano y vector como 2D y las tres cámaras como 3D.

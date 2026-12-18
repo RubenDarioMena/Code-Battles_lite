@@ -2,9 +2,9 @@
 
 Juegos de programación para escritorio y móvil con una entrada común: **Factory** y **War**, sobre la aplicación común de Rocket Launcher, y **Campaign** (próximamente). Factory programa un robot de recogida con bloques, seudocódigo o JavaScript; War controla lanzadores con JavaScript o seudocódigo.
 
-## Comparar las cuatro vistas de Factory y War
+## Comparar las seis vistas de Factory y War
 
-[Ver las ocho capturas de la misma partida por serie](docs/qa/tablero/README.md). Con el servidor de abajo, abre [Factory](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=factory&reto=3&vista=vector) o [War](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=war&vista=vector). Pulsa **Pausa**, cambia de vista arriba a la izquierda y pulsa **Seguir**. Se recuerda la elección por serie. El parámetro `vista` permite entrar directamente en `2d` (Plano), `vector`, `cenital` o `inclinada`. El botón ⤢ conserva la cámara libre (`3d`).
+[Comparar los efectos y las doce capturas](docs/qa/tablero/README.md). Con el servidor de abajo, abre [Factory](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=factory&reto=3&vista=vector) o [War](http://localhost:8770/Prototypes/Rocket%20Launcher/?serie=war&vista=vector). Pulsa **Pausa**, cambia de vista arriba a la izquierda y pulsa **Seguir**. Con **FX** puedes apagar los efectos adicionales sin cambiar la partida. Se recuerda la elección por serie. El parámetro `vista` permite entrar directamente en `2d` (Plano), `vector`, `cenital`, `inclinada`, `nocturna` o `glaciar`. El botón ⤢ conserva la cámara libre (`3d`).
 
 ## Ejecutar
 

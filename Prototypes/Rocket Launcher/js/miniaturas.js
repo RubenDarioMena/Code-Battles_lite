@@ -51,7 +51,7 @@
     g.userData.compartida = true;
     return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
   }
-  function instalar(tipo, grupo) {
+  function instalar(tipo, grupo, ambiente) {
     const [archivo, largo, tono] = fichas[tipo];
     if (!modelos.has(tipo)) {
       modelos.set(tipo, cargar("modelos/" + archivo + ".glb?v=1")
@@ -63,6 +63,13 @@
       if (!modelo) return; // Las primitivas originales siguen siendo jugables sin el archivo.
       for (const parte of provisional) parte.visible = false;
       const copia = modelo.clone();
+      if (ambiente) {
+        copia.castShadow = true;
+        copia.material = modelo.material.clone();
+        copia.userData.local = true;
+        copia.material.color.set(ambiente.chasis);
+        copia.scale.y = 1.2;
+      }
       copia.rotation.y = tipo === "lanzador" ? -Math.PI / 2 : Math.PI / 2;
       grupo.add(copia);
     });

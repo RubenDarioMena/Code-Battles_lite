@@ -174,7 +174,13 @@
   let ruteo = { ...RUTEO_DEF, ...guardado.leer("ruteo", {}) };
   const claveVista = ES_FACTORY ? "factory-vista" : "vista";
   let vista = new URLSearchParams(location.search).get("vista") || guardado.leer(claveVista, "2d");
-  const ortogonal = () => vista === "cenital" || vista === "inclinada";
+  const ortogonal = () => Object.hasOwn(window.BIOMAS.angulos, vista);
+  const botonFX = $("b-fx");
+  const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
+  const ajustarFX = () => botonFX.setAttribute("aria-pressed", String(!movimientoReducido.matches));
+  ajustarFX();
+  movimientoReducido.addEventListener("change", ajustarFX);
+  botonFX.addEventListener("click", () => botonFX.setAttribute("aria-pressed", botonFX.getAttribute("aria-pressed") !== "true"));
   const en3D = () => vista === "3d" || ortogonal();
   let colores = guardado.leer("colores", true);
   let tamLetra = guardado.leer("letra", 14);
@@ -1114,12 +1120,13 @@
 
   // El visor cambia en caliente. Ni la selección ni el programa pertenecen a la cámara.
   function aplicarVista(v) {
-    if (!["2d", "vector", "cenital", "inclinada", "3d"].includes(v)) v = "2d";
+    if (!["2d", "vector", ...Object.keys(window.BIOMAS.angulos), "3d"].includes(v)) v = "2d";
     vista = v;
     const sin3D = en3D() && !V3;
     if (sin3D) vista = "2d";
     if (!sin3D) guardado.escribir(claveVista, vista);
     $("c3d").hidden = !en3D();
+    botonFX.hidden = vista === "3d";
     $c2d.hidden = vista === "3d";
     $c2d.classList.toggle("superpuesto", ortogonal());
     $c2d.setAttribute("aria-hidden", String(ortogonal()));
@@ -2095,8 +2102,12 @@
     vigia(now);
     const off = mundo.activo && !pausa && !algunoCorre() ? Math.min(acum, DT) : 0;
     if (en3D()) { V3.actualizar(off, now); V3.render(); }
-    if (vista === "2d") dibujar2D(off);
-    else if (vista !== "3d") window.TABLERO.dibujar(ctx2, estadoVista, off, ortogonal() ? V3 : null, { alcance, radioDe, MISIL, LINEA_BASE, TIPOS });
+    const fx = botonFX.getAttribute("aria-pressed") === "true";
+    if (vista === "2d") {
+      dibujar2D(off);
+      if (fx) window.EFECTOS.dibujar(ctx2, estadoVista, off, vista, null, MISIL.radio);
+    }
+    else if (vista !== "3d") window.TABLERO.dibujar(ctx2, estadoVista, off, ortogonal() ? V3 : null, { alcance, radioDe, MISIL, LINEA_BASE, TIPOS, vista, fx });
     pintarCapa(off, now);
     caducarAvisos(now);
     pintarHud();

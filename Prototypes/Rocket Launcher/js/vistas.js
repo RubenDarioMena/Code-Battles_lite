@@ -15,14 +15,17 @@
     const libre = new THREE.PerspectiveCamera(38, 1.6, 0.1, 500);
     const orto = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 150);
     let camara = libre, tablero = false, angulo = 0, escala = 1, construido = null;
+    let ambiente = null;
     function modo(vista) {
-      const antes = tablero;
+      const anterior = ambiente, antes = tablero;
+      ambiente = window.BIOMAS.estilo(vista);
       tablero = vista !== "3d";
-      angulo = vista === "inclinada" ? 25 * Math.PI / 180 : 0;
+      angulo = (window.BIOMAS.angulos[vista] || 0) * Math.PI / 180;
       camara = tablero ? orto : libre;
       hemi.intensity = tablero ? .64 : .85;
       sol.intensity = tablero ? .38 : .55;
-      if (estado.mundo && (antes !== tablero || construido !== estado.mundo)) construir();
+      window.BIOMAS.iluminar(ambiente, renderer, escena, hemi, sol, estado);
+      if (estado.mundo && (anterior !== ambiente || antes !== tablero || construido !== estado.mundo)) construir();
       else if (estado.mundo) anillosDe(estado.seleccion);
     }
     // Una cámara por postura de la pantalla (horizontal, vertical y vertical con el campo girado 90°, la de
@@ -64,10 +67,13 @@
         if (m.userData.claro) m.color.lerp(blanco, m.userData.claro);
         if (m.userData.hacia) m.color.lerp(new THREE.Color(leerVar(m.userData.hacia) || "#888"), m.userData.u);
       }
-      escena.background = new THREE.Color(leerVar("bg") || "#e9ece6");
+      escena.background = new THREE.Color(ambiente?.fondo || leerVar("bg") || "#e9ece6");
       if (escena.fog) escena.fog.color.copy(escena.background);
       horizonte.color.copy(escena.background);
       pintarMontes();
+      if (ambiente) {
+        M.sombra.color.set(0x051338); L.miraAlt.color.set(0xffffff);
+      }
       if (factory) factory.colores();
     }
     const G = {
@@ -158,7 +164,11 @@
     function limpiar(grupo) {
       while (grupo.children.length) {
         const c = grupo.children[0]; grupo.remove(c);
-        c.traverse(o => { if (o.geometry && !o.geometry.userData.compartida && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); });
+        c.traverse(o => {
+          if (o.isInstancedMesh) o.dispose();
+          if (o.userData.local) { o.material.map?.dispose(); o.material.dispose(); }
+          if (o.geometry && !o.geometry.userData.compartida && !Object.values(G).includes(o.geometry)) o.geometry.dispose();
+        });
       }
     }
 
@@ -229,15 +239,19 @@
       for (const o of efectos.values()) o.material.dispose();
       limpiar(fijo); limpiar(movil); objetos.clear(); misiles.clear(); efectos.clear(); anillos = null;
       prepararVisual();
-      const suelo = mesh(new THREE.PlaneGeometry(estado.cols, estado.rows), M.suelo); suelo.rotation.x = -Math.PI / 2; suelo.position.set(estado.cols / 2, 0, estado.rows / 2); fijo.add(suelo);
+      if (ambiente) window.BIOMAS.construir(ambiente, estado, fijo);
+      else {
+        const suelo = mesh(new THREE.PlaneGeometry(estado.cols, estado.rows), M.suelo);
+        suelo.rotation.x = -Math.PI / 2; suelo.position.set(estado.cols / 2, 0, estado.rows / 2); fijo.add(suelo);
+      }
       if (!tablero) construirTerreno(!ES_FACTORY);
       const p1 = [], p2 = [];
       for (let i = 0; i <= estado.cols; i++) (i % 4 ? p1 : p2).push([i, .01, 0], [i, .01, estado.rows]);
       for (let j = 0; j <= estado.rows; j++) (j % 3 ? p1 : p2).push([0, .01, j], [estado.cols, .01, j]);
-      fijo.add(lineas(p1, L.grid), lineas(p2, L.grid2));
+      if (!ambiente) fijo.add(lineas(p1, L.grid), lineas(p2, L.grid2));
       if (ES_FACTORY) {
         escena.fog = tablero ? null : horizonte;
-        factory = window.FACTORY_3D.construir({ estado, tablero, fijo, movil, objetos, M, mesh, G, lineas, L, leerVar });
+        factory = window.FACTORY_3D.construir({ estado, tablero, ambiente, fijo, movil, objetos, M, mesh, G, lineas, L, leerVar });
         window.FACTORY_3D.ultimo = factory;
         aplicarColores(); anillosDe(estado.seleccion);
         return;
@@ -257,7 +271,7 @@
         if (tablero) {
           base.visible = tapa.visible = false;
           torre.position.y = 0;
-          window.MINIATURAS.instalar("lanzador", torre);
+          window.MINIATURAS.instalar("lanzador", torre, ambiente);
         }
         objetos.set(l.id, { grupo: g, torre, pod, alto: 1.4 });
       }
@@ -267,7 +281,7 @@
         const cabeza = mesh(new THREE.CylinderGeometry(.28, .28, .1, 16), rolM(s)); cabeza.position.y = 1.3;
         const pie = mesh(new THREE.CylinderGeometry(.35, .4, .08, 16), M.edificio); pie.position.y = .04;
         g.add(poste, cabeza, pie); fijo.add(g);
-        if (tablero) window.MINIATURAS.instalar("vibracion", g);
+        if (tablero) window.MINIATURAS.instalar("vibracion", g, ambiente);
         objetos.set(s.id, { grupo: g, alto: 1.6 });
       }
       { const d = estado.mundo.deposito, g = new THREE.Group(); g.position.set(d.cx, 0, d.cy); g.userData.id = d.id;
@@ -428,8 +442,10 @@
         vivos.add(e.id);
         let o = objetos.get(e.id);
         if (!o) {
-          o = enemigoMesh(e); objetos.set(e.id, o); movil.add(o.grupo);
-          if (tablero) window.MINIATURAS.instalar(e.tipo, o.cuerpoG || o.grupo);
+          o = enemigoMesh(e);
+          if (ambiente && o.sombra) o.sombra.visible = false;
+          objetos.set(e.id, o); movil.add(o.grupo);
+          if (tablero) window.MINIATURAS.instalar(e.tipo, o.cuerpoG || o.grupo, ambiente);
         }
         const x = e.x + e.vx * off, y = e.y + e.vy * off;
         o.grupo.position.set(x, 0, y);

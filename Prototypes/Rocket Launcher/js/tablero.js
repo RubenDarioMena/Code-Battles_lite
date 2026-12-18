@@ -1,4 +1,4 @@
-/* Tablero cenital. El vector y las dos cámaras ortográficas comparten los datos
+/* Tablero cenital. El vector y las cámaras ortográficas comparten los datos
  * dibujados en píxeles. Ninguna animación añade estado a las reglas del juego. */
 (() => {
   "use strict";
@@ -46,6 +46,7 @@
     }
     function aro(p, r, color, grosor = 1.5, avance = 1) {
       c.beginPath(); c.ellipse(p.x, p.y, T * r, pasoY * r, 0, -Math.PI / 2, TAU * (avance - .25));
+      if (reglas.vista === "glaciar") pintar(null, "#0a164caa", grosor + 2);
       pintar(null, color, grosor);
     }
     function placa(p, dy, texto, color, tam = 11, ancho = Infinity) {
@@ -155,6 +156,8 @@
     }
     if (!visor) suelo();
     caja(origen.x, origen.y, fin.x - origen.x, fin.y - origen.y, 1, null, "#495f69");
+    // Primero los efectos del mundo. Las cifras de carga y los indicadores de puntería van encima.
+    if (reglas.fx) window.EFECTOS.dibujar(c, estado, off, reglas.vista, visor, MISIL.radio);
     if (m.robot) factory();
     else war();
     c.restore();
@@ -253,6 +256,11 @@
         if (e.lugar && !e.atascado && e.modo !== "idle") {
           const a = e.lugar, q = punto(a.x, a.y, a.z || 0);
           if (!visor) aro(q, .43, col.accent);
+          if (reglas.vista === "glaciar") {
+            aro(q, .43, "#eefaff");
+            trazo(q.x - .6 * T, q.y, q.x + .6 * T, q.y, oscuro, 3);
+            trazo(q.x, q.y - .6 * T, q.x, q.y + .6 * T, oscuro, 3);
+          }
           trazo(q.x - .6 * T, q.y, q.x + .6 * T, q.y, col.accent);
           trazo(q.x, q.y - .6 * T, q.x, q.y + .6 * T, col.accent);
           if (a.z > .05) placa(q, -T * .75, "↑" + a.z, col.accent);
@@ -290,7 +298,7 @@
         c.save(); c.globalAlpha = 1 - u;
         if (x.z > .05) c.setLineDash([4, 3]);
         aro(p, radio * (animar ? .25 + .75 * Math.min(1, u * 2) : 1), x.atasco ? acero : col.explosion, 2.5);
-        if (animar && !x.atasco) pieza(p, 0, T * radio, () => {
+        if (animar && !reglas.fx && !x.atasco) pieza(p, 0, T * radio, () => {
           for (let i = 0; i < 9; i++) {
             c.rotate(TAU / 9); trazo(42 * u, 0, 90 * u, 0, hueso, 6);
           }

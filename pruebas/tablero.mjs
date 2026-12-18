@@ -28,7 +28,7 @@ export async function probarTablero(page) {
       }, serie);
       await page.waitForFunction(() => {
         const m = window.__banco.mundo;
-        if (m.robot ? !m.robot.carga : !m.enemigos.length) return false;
+        if (m.robot ? !m.robot.carga : !m.explosiones.some(e => e.golpe && m.t - e.t0 < .4)) return false;
         document.getElementById("b-pausa").click();
         return true;
       });
@@ -37,13 +37,27 @@ export async function probarTablero(page) {
         return JSON.stringify([b.mundo.t, b.mundo.robot?.carga, b.mundo.enemigos, b.programas, b.seleccionadas]);
       });
       const antes = await datos();
-      for (const vista of ["vector", "cenital", "inclinada", "2d"]) {
+      const angulos = { cenital: 0, inclinada: 25, nocturna: 10, glaciar: 32 };
+      for (const vista of ["vector", ...Object.keys(angulos), "2d"]) {
         await page.click('[data-vista="' + vista + '"]');
         await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))));
+        const fx = await page.evaluate(async () => {
+          const boton = document.querySelector("#b-fx");
+          const imagen = async () => {
+            await new Promise(ok => requestAnimationFrame(() => ok()));
+            return document.querySelector("#c2d").toDataURL();
+          };
+          const con = await imagen();
+          boton.click();
+          const sin = await imagen();
+          boton.click();
+          return { distintos: con !== sin, estable: con === await imagen() };
+        });
+        verificar(fx.distintos && fx.estable, "FX visibles y reproducibles en pausa en " + vista);
         verificar(await datos() === antes, "Conserva el intento en " + vista);
         const camara = await page.evaluate(() => window.cmg.camara());
-        if (vista === "cenital" || vista === "inclinada") {
-          verificar(camara?.clave === "ortografica" && Math.abs(90 - camara.pitch * 180 / Math.PI - (vista === "cenital" ? 0 : 25)) < .01, "Inclinación correcta");
+        if (vista in angulos) {
+          verificar(camara?.clave === "ortografica" && Math.abs(90 - camara.pitch * 180 / Math.PI - angulos[vista]) < .01, "Inclinación correcta");
           verificar(await page.evaluate(() => !document.querySelector("#c3d").hidden && getComputedStyle(document.querySelector("#c2d")).pointerEvents === "none"), "El HUD no intercepta gestos");
         }
       }

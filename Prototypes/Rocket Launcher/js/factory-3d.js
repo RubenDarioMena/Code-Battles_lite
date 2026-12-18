@@ -56,7 +56,8 @@
     const lam = (hex) => new THREE.MeshLambertMaterial({ color: hex });
     const mats = { cobre: lam(MATERIAL.cobre), silicio: lam(MATERIAL.silicio), progreso: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
     const rol = M["rol-fabrica"];
-    const marfil = lam(0xe6dcc6), acero = lam(0x546575), petroleo = lam(0x257d83);
+    const a = ctx.ambiente;
+    const marfil = lam(a?.carril ?? 0xe6dcc6), acero = lam(a?.techo ?? 0x546575), petroleo = lam(a?.pared ?? 0x257d83);
     const piezas = (n, mat) => Array.from({ length: n }, () => { const o = caja(.16, .16, .16, mat, 0, 0, 0); o.visible = false; return o; });
 
     // Puertas: un cuadro discontinuo en el suelo, como en el plano.
@@ -112,6 +113,7 @@
           for (let i = 0; i < 3; i++) g.add(caja(.19, .04, .035, marfil, -.045, y, (i - 1) * .08));
         }
       }
+      if (a) g.traverse(h => { if (h.isMesh) h.castShadow = true; });
       fijo.add(g); objetos.set(e.id, o); edificios.set(e.id, o);
     }
 
@@ -132,6 +134,7 @@
         if (!raiz) continue;
         const copia = raiz.clone(true);
         adaptarMateriales(copia, propios);
+        if (a) copia.traverse(h => { if (h.isMesh) h.castShadow = true; });
         copia.position.set(0, 0, 0); copia.scale.setScalar(ESCALA); copia.visible = false;
         const nodo = (k) => copia.getObjectByName(`L${n}_${k}`);
         robot.niveles.push({ raiz: copia, torreta: nodo("torreta"), hombro: nodo("hombro"), codo: nodo("codo"), muneca: nodo("muneca"), dedoI: nodo("dedo_i"), dedoD: nodo("dedo_d"), carga: nodo("carga") });
@@ -139,12 +142,13 @@
       }
       // La carga se tiñe con el material que lleva; el turquesa del modelo es el de su función.
       for (const k of ["naranja", "naranja_oscuro"]) if (propios[k]) robot.carga.push({ m: propios[k], oscuro: k === "naranja_oscuro" });
+      if (a && propios.crema) propios.crema.color.set(a.cabina);
       robot.rol = propios.rol;
       colores();
       robot.nivel = -1;
     });
     function colores() {
-      const c = leerVar("rol-utilitaria");
+      const c = a?.carril || leerVar("rol-utilitaria");
       if (robot.rol && c) robot.rol.color.set(c);
       mats.progreso.color.set(leerVar("accent") || "#7fa3ff");
     }
